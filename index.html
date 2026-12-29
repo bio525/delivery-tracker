@@ -863,11 +863,8 @@
   const DOW = ["일", "월", "화", "수", "목", "금", "토"];
   const KEY_PREFIX = "d_";
 
-  // Seed data: shown if key is not present in localStorage (never overwrites saved values on load)
-  const SEED = {
-    "2026-12-26": { r1: 186, r2: 283, extra: 0, off: false, note: "기존 메모(1회전 186 / 평온 283, 이의전)" },
-    "2026-12-30": { r1: 0, r2: 0, extra: 0, off: true, note: "쉬는 날" }
-  };
+  // Seed data: empty (clean slate)
+  const SEED = {};
 
   // Cycles: 2027-01 (2026-12-26 ~ 2027-01-25) through 2027-12 (2027-11-26 ~ 2027-12-25)
   const CYCLES = [];

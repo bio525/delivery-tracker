@@ -1,4 +1,4 @@
-const CACHE = "delivery-tracker-v2";
+const CACHE = "delivery-tracker-v3";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
