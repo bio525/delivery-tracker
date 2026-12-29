@@ -596,6 +596,112 @@
     color: var(--quiet);
     white-space: nowrap;
   }
+  .hero-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .hero-income {
+    font-size: 14px;
+    font-weight: 700;
+    color: #93C5FD;
+    white-space: nowrap;
+  }
+  .hero-goal {
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .hero-goal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.88);
+    margin-bottom: 6px;
+  }
+  .goal-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+  }
+  .goal-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #34D399;
+    transition: width 220ms ease-out;
+  }
+  .btn-util {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 120ms ease-out;
+  }
+  .btn-util:active { transform: scale(0.96); }
+  .cfg-sec {
+    margin-bottom: 14px;
+  }
+  .cfg-sec-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .backup-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .btn-backup {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    border-radius: 12px;
+    height: 44px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 120ms ease-out;
+  }
+  .btn-backup:active { transform: scale(0.97); }
+  .btn-backup.wide {
+    grid-column: 1 / -1;
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .cfg-msg {
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 600;
+    min-height: 16px;
+    margin-top: 6px;
+  }
   .hero-breakdown {
     font-size: 13px;
     color: rgba(255, 255, 255, 0.82);
@@ -818,6 +924,9 @@
   <symbol id="glyph-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
   <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
   <symbol id="glyph-chart-bar" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></symbol>
+  <symbol id="glyph-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="glyph-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="glyph-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></symbol>
   <symbol id="glyph-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
 </svg>
 <div class="wrap">
@@ -848,7 +957,17 @@
           <span class="hero-num" id="kpiTotal">0</span>
           <span class="hero-unit">개</span>
         </div>
-        <div class="hero-breakdown" id="kpiBreakdown">배송 0 · 반품 0 · 기타 0</div>
+        <div class="hero-meta-row">
+          <div class="hero-breakdown" id="kpiBreakdown" style="margin-top:0;">배송 0 · 반품 0 · 기타 0</div>
+          <div class="hero-income" id="kpiIncome" style="display:none;">예상 0원</div>
+        </div>
+        <div class="hero-goal" id="kpiGoalBox" style="display:none;">
+          <div class="hero-goal-top">
+            <span id="kpiGoalText">목표 0개</span>
+            <span id="kpiGoalPct" style="font-weight:700;">0%</span>
+          </div>
+          <div class="goal-track"><div class="goal-fill" id="kpiGoalFill" style="width:0%"></div></div>
+        </div>
       </div>
 
       <div class="hero-stats">
@@ -912,7 +1031,10 @@
     <div class="list-head">
       <h2>일별 기록</h2>
       <div class="list-head-right">
-        <span class="sub">날짜를 누르면 수정</span>
+        <button type="button" class="btn-reset" style="color:var(--text)" id="btnOpenCfg">
+          <svg class="glyph" style="width:14px;height:14px" aria-hidden="true"><use href="#glyph-settings"></use></svg>
+          단가·백업
+        </button>
         <button type="button" class="btn-reset" id="btnOpenReset">
           <svg class="glyph" style="width:14px;height:14px" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
           초기화
@@ -1010,6 +1132,65 @@
   </div>
 </div>
 
+<!-- Config & Backup Sheet -->
+<div class="backdrop" id="cfgBackdrop" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
+    <div class="sheet-head">
+      <h3 id="cfgTitle">단가 · 목표 · 백업</h3>
+      <button type="button" class="icon-btn" id="cfgClose" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+
+    <div class="cfg-sec">
+      <div class="cfg-sec-title">건당 단가 (원) — 예상 정산금 계산</div>
+      <div class="field-row" style="margin-bottom:0;">
+        <div class="field">
+          <label for="cfgP1">배송</label>
+          <input type="number" id="cfgP1" inputmode="numeric" min="0" placeholder="예: 800">
+        </div>
+        <div class="field">
+          <label for="cfgP2">반품</label>
+          <input type="number" id="cfgP2" inputmode="numeric" min="0" placeholder="예: 800">
+        </div>
+        <div class="field">
+          <label for="cfgPE">기타</label>
+          <input type="number" id="cfgPE" inputmode="numeric" min="0" placeholder="0">
+        </div>
+      </div>
+    </div>
+
+    <div class="cfg-sec">
+      <div class="cfg-sec-title">이번 달 목표 개수 (26일~익월 25일)</div>
+      <div class="field" style="margin-bottom:0;">
+        <input type="number" id="cfgGoal" inputmode="numeric" min="0" placeholder="예: 6000 (비우면 숨김)">
+      </div>
+    </div>
+
+    <button type="button" class="btn-save" id="btnSaveCfg" style="width:100%;margin-bottom:16px;">단가 · 목표 저장</button>
+
+    <div class="cfg-sec" style="margin-bottom:4px;">
+      <div class="cfg-sec-title">백업 · 내보내기</div>
+      <div class="backup-grid">
+        <button type="button" class="btn-backup wide" id="btnExportCsv">
+          <svg class="glyph" style="width:16px;height:16px" aria-hidden="true"><use href="#glyph-download"></use></svg>
+          엑셀(CSV)로 내려받기
+        </button>
+        <button type="button" class="btn-backup" id="btnBackupJson">
+          <svg class="glyph" style="width:16px;height:16px" aria-hidden="true"><use href="#glyph-download"></use></svg>
+          백업 저장
+        </button>
+        <label class="btn-backup" style="cursor:pointer;">
+          <svg class="glyph" style="width:16px;height:16px" aria-hidden="true"><use href="#glyph-upload"></use></svg>
+          백업 복원
+          <input type="file" id="inRestoreJson" accept=".json,application/json" style="display:none;">
+        </label>
+      </div>
+      <div class="cfg-msg" id="cfgMsg"></div>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
   const DOW = ["일", "월", "화", "수", "목", "금", "토"];
@@ -1067,7 +1248,18 @@
     return 0;
   }
 
-  function getRecord(iso) {
+  function getPrices() {
+    try {
+      const o = JSON.parse(localStorage.getItem("cfg_prices") || "{}");
+      return { p1: Number(o.p1) || 0, p2: Number(o.p2) || 0, pe: Number(o.pe) || 0 };
+    } catch (e) { return { p1: 0, p2: 0, pe: 0 }; }
+  }
+  function getGoal() {
+    const n = Number(localStorage.getItem("cfg_goal") || "0");
+    return n > 0 ? Math.round(n) : 0;
+  }
+
+    function getRecord(iso) {
     const raw = localStorage.getItem(KEY_PREFIX + iso);
     if (raw !== null) {
       try {
@@ -1122,6 +1314,23 @@
     cycleDays: document.getElementById("cycleDays"),
     kpiTotal: document.getElementById("kpiTotal"),
     kpiBreakdown: document.getElementById("kpiBreakdown"),
+    kpiIncome: document.getElementById("kpiIncome"),
+    kpiGoalBox: document.getElementById("kpiGoalBox"),
+    kpiGoalText: document.getElementById("kpiGoalText"),
+    kpiGoalPct: document.getElementById("kpiGoalPct"),
+    kpiGoalFill: document.getElementById("kpiGoalFill"),
+    btnOpenCfg: document.getElementById("btnOpenCfg"),
+    cfgBackdrop: document.getElementById("cfgBackdrop"),
+    cfgClose: document.getElementById("cfgClose"),
+    cfgP1: document.getElementById("cfgP1"),
+    cfgP2: document.getElementById("cfgP2"),
+    cfgPE: document.getElementById("cfgPE"),
+    cfgGoal: document.getElementById("cfgGoal"),
+    btnSaveCfg: document.getElementById("btnSaveCfg"),
+    btnExportCsv: document.getElementById("btnExportCsv"),
+    btnBackupJson: document.getElementById("btnBackupJson"),
+    inRestoreJson: document.getElementById("inRestoreJson"),
+    cfgMsg: document.getElementById("cfgMsg"),
     kpiWork: document.getElementById("kpiWork"),
     kpiAvg: document.getElementById("kpiAvg"),
     kpiMax: document.getElementById("kpiMax"),
@@ -1619,6 +1828,31 @@
 
     els.kpiTotal.textContent = num(stats.total);
     els.kpiBreakdown.textContent = `배송 ${num(stats.totalR1)} · 반품 ${num(stats.totalR2)} · 기타 ${num(stats.totalExtra)}`;
+    const pr = getPrices();
+    const income = stats.totalR1 * pr.p1 + stats.totalR2 * pr.p2 + stats.totalExtra * pr.pe;
+    if (pr.p1 > 0 || pr.p2 > 0 || pr.pe > 0) {
+      els.kpiIncome.style.display = "block";
+      els.kpiIncome.textContent = `예상 ${num(income)}원`;
+    } else {
+      els.kpiIncome.style.display = "none";
+    }
+    const goal = getGoal();
+    if (goal > 0) {
+      const pct = Math.min(100, Math.round((stats.total / goal) * 100));
+      const rawPct = Math.round((stats.total / goal) * 100);
+      const lastRecIdx = stats.rows.reduce((m, r, i) => r.hasCount ? i : m, -1);
+      const remDays = stats.rows.slice(lastRecIdx + 1).filter(r => !(r.rec && r.rec.off)).length;
+      const need = Math.max(0, goal - stats.total);
+      let gTxt = `목표 ${num(goal)}개`;
+      if (need === 0) gTxt += " 달성!";
+      else if (remDays > 0) gTxt += ` · 잔여 하루 약 ${num(Math.ceil(need / remDays))}개`;
+      els.kpiGoalBox.style.display = "block";
+      els.kpiGoalText.textContent = gTxt;
+      els.kpiGoalPct.textContent = `${rawPct}%`;
+      els.kpiGoalFill.style.width = `${pct}%`;
+    } else {
+      els.kpiGoalBox.style.display = "none";
+    }
     els.kpiWork.textContent = `${stats.workDays}일`;
     els.kpiAvg.textContent = `${num(stats.avg)}개`;
     els.kpiMax.textContent = stats.maxVal > 0 ? `${num(stats.maxVal)} (${stats.maxDate})` : "-";
@@ -1847,6 +2081,111 @@
     selectedBarIdx = -1;
     closeResetSheet();
     render();
+  });
+
+  // Config & Backup handlers
+  function openCfgSheet() {
+    const pr = getPrices();
+    els.cfgP1.value = pr.p1 ? pr.p1 : "";
+    els.cfgP2.value = pr.p2 ? pr.p2 : "";
+    els.cfgPE.value = pr.pe ? pr.pe : "";
+    const g = getGoal();
+    els.cfgGoal.value = g ? g : "";
+    els.cfgMsg.textContent = "";
+    els.cfgBackdrop.classList.add("open");
+    els.cfgBackdrop.setAttribute("aria-hidden", "false");
+  }
+  function closeCfgSheet() {
+    els.cfgBackdrop.classList.remove("open");
+    els.cfgBackdrop.setAttribute("aria-hidden", "true");
+  }
+  els.btnOpenCfg.addEventListener("click", openCfgSheet);
+  els.cfgClose.addEventListener("click", closeCfgSheet);
+  els.cfgBackdrop.addEventListener("click", e => {
+    if (e.target === els.cfgBackdrop) closeCfgSheet();
+  });
+  els.btnSaveCfg.addEventListener("click", () => {
+    const p1 = Math.max(0, Math.round(Number(els.cfgP1.value) || 0));
+    const p2 = Math.max(0, Math.round(Number(els.cfgP2.value) || 0));
+    const pe = Math.max(0, Math.round(Number(els.cfgPE.value) || 0));
+    const g = Math.max(0, Math.round(Number(els.cfgGoal.value) || 0));
+    if (p1 || p2 || pe) localStorage.setItem("cfg_prices", JSON.stringify({ p1, p2, pe }));
+    else localStorage.removeItem("cfg_prices");
+    if (g) localStorage.setItem("cfg_goal", String(g));
+    else localStorage.removeItem("cfg_goal");
+    els.cfgMsg.textContent = "저장했어요!";
+    render();
+    setTimeout(closeCfgSheet, 320);
+  });
+
+  function triggerDownload(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+  }
+
+  els.btnExportCsv.addEventListener("click", () => {
+    const cycle = CYCLES[currentIdx];
+    const stats = calcCycleStats(cycle);
+    const pr = getPrices();
+    const lines = ["날짜,요일,배송,반품,기타/추가,합계,누계,예상정산금(원),휴무여부,메모"];
+    stats.rows.forEach(r => {
+      const inc = r.r1 * pr.p1 + r.r2 * pr.p2 + r.extra * pr.pe;
+      const offStr = r.rec && r.rec.off ? "쉬는날" : "";
+      const note = (r.rec && r.rec.note ? r.rec.note : "").replace(/"/g, """");
+      lines.push([
+        r.iso, r.dow, r.r1 || "", r.r2 || "", r.extra || "",
+        r.hasCount ? r.sum : "", r.hasCount ? r.cum : "",
+        (pr.p1 || pr.p2 || pr.pe) && r.hasCount ? inc : "",
+        offStr, `"${note}"`
+      ].join(","));
+    });
+    const bom = "\uFEFF";
+    triggerDownload(`배송개수_${cycle.year}_${String(cycle.month).padStart(2,"0")}.csv`, bom + lines.join("\r\n"), "text/csv;charset=utf-8");
+    els.cfgMsg.textContent = "엑셀(CSV) 파일을 내려받았어요!";
+  });
+
+  els.btnBackupJson.addEventListener("click", () => {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith(KEY_PREFIX) || k === "cfg_prices" || k === "cfg_goal")) {
+        data[k] = localStorage.getItem(k);
+      }
+    }
+    const today = getTodayISO();
+    triggerDownload(`배송개수_백업_${today}.json`, JSON.stringify(data, null, 2), "application/json");
+    els.cfgMsg.textContent = "백업 파일을 저장했어요!";
+  });
+
+  els.inRestoreJson.addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const obj = JSON.parse(String(reader.result || "{}"));
+        let count = 0;
+        Object.keys(obj).forEach(k => {
+          if (k.startsWith(KEY_PREFIX) || k === "cfg_prices" || k === "cfg_goal") {
+            localStorage.setItem(k, typeof obj[k] === "string" ? obj[k] : JSON.stringify(obj[k]));
+            count += 1;
+          }
+        });
+        render();
+        els.cfgMsg.textContent = `백업 ${count}건 복원 완료!`;
+      } catch (err) {
+        els.cfgMsg.style.color = "var(--red)";
+        els.cfgMsg.textContent = "백업 파일을 읽지 못했어요.";
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file, "utf-8");
   });
 
   render();
