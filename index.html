@@ -152,7 +152,7 @@
 
   /* Hero KPI Card */
   .hero {
-    background: linear-gradient(135deg, #142A4A 0%, #1E3A5F 52%, #2563EB 100%);
+    background: #1E293B;
     color: #FFFFFF;
     border-radius: 20px;
     padding: 22px 20px;
@@ -786,6 +786,7 @@
 <div class="wrap">
   <header class="top">
     <div class="title-block">
+      <div style="font-size:12px;font-weight:600;color:var(--quiet);margin-bottom:2px;">경환제공</div>
       <h1>배송개수 관리</h1>
     </div>
     <nav class="period-nav" aria-label="주기 선택">
@@ -1249,7 +1250,7 @@
     }
 
     const lastIdx = allActive[allActive.length - 1].idx;
-    const remainingWorkEstimate = stats.rows.slice(lastIdx + 1).filter(r => r.dowIdx !== 0).length;
+    const remainingWorkEstimate = stats.rows.slice(lastIdx + 1).filter(r => !(r.rec && r.rec.off)).length;
     const projTotal = stats.total + Math.round(nextPred * remainingWorkEstimate);
 
     const memoLines = [];
@@ -1285,7 +1286,7 @@
           <div class="v">약 ${num(projTotal)}개</div>
         </div>
       </div>
-      <div class="ai-foot">※ ${useNormal && excluded.length ? `정상 ${base.length}일 기준(예외 ${excluded.length}일 제외)` : `기록된 ${base.length}일치 기준`} 통계 추세 추정치 (일요일 제외 잔여 ${remainingWorkEstimate}일)</div>
+      <div class="ai-foot">※ ${useNormal && excluded.length ? `정상 ${base.length}일 기준(예외 ${excluded.length}일 제외)` : `기록된 ${base.length}일치 기준`} 통계 추세 추정치 (지정한 쉬는 날 제외 잔여 ${remainingWorkEstimate}일)</div>
     `;
 
     return { base, reg, excludedIds };
@@ -1317,7 +1318,6 @@
         let stepAdded = 0;
         for (let k = lastActiveIdx + 1; k < stats.rows.length && stepAdded < 3; k++) {
           if (stats.rows[k].rec && stats.rows[k].rec.off) continue;
-          if (stats.rows[k].dowIdx === 0) continue;
           const pred = Math.max(0, Math.round(aiInfo.reg.intercept + aiInfo.reg.slope * (aiInfo.base.length + stepAdded)));
           points[k] = {
             label: String(stats.rows[k].date.getDate()),
