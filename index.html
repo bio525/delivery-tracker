@@ -1744,12 +1744,11 @@
     if (open) {
       render();
       setTimeout(() => els.chartPanel.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
-  if (sessionStorage.getItem("dt_chart_open") === "1") {
-    els.chartPanel.classList.add("open");
-    els.btnToggleChart.setAttribute("aria-expanded", "true");
-  }
+  sessionStorage.removeItem("dt_chart_open");
   els.btnToggleChart.addEventListener("click", () => {
     setChartOpen(!els.chartPanel.classList.contains("open"));
   });
