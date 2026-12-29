@@ -797,11 +797,11 @@
     </label>
     <div class="field-row" id="countFields">
       <div class="field">
-        <label for="inR1">1회전</label>
+        <label for="inR1">배송</label>
         <input type="number" id="inR1" inputmode="numeric" min="0" placeholder="0">
       </div>
       <div class="field">
-        <label for="inR2">2회전</label>
+        <label for="inR2">반품</label>
         <input type="number" id="inR2" inputmode="numeric" min="0" placeholder="0">
       </div>
       <div class="field">
@@ -811,7 +811,7 @@
     </div>
     <div class="field full">
       <label for="inNote">메모</label>
-      <input type="text" id="inNote" placeholder="예: 1회전 지연, 특이사항">
+      <input type="text" id="inNote" placeholder="예: 반품 회수, 특이사항">
     </div>
     <div class="preview-sum">
       <span>이 날 합계</span>
@@ -865,7 +865,7 @@
 
   // Seed data: shown if key is not present in localStorage (never overwrites saved values on load)
   const SEED = {
-    "2026-12-26": { r1: 186, r2: 283, extra: 0, off: false, note: "오전 1회전 186 / 오후 원문 '평온 283, 이의전(2회전 추정)'" },
+    "2026-12-26": { r1: 186, r2: 283, extra: 0, off: false, note: "기존 메모(1회전 186 / 평온 283, 이의전)" },
     "2026-12-30": { r1: 0, r2: 0, extra: 0, off: true, note: "쉬는 날" }
   };
 
@@ -1191,8 +1191,8 @@
         detail = `<span class="tag-off">${r.rec.note ? r.rec.note : "쉬는 날"}</span>`;
       } else if (r.hasCount) {
         const parts = [];
-        if (r.rec.r1) parts.push(`1차 ${r.rec.r1}`);
-        if (r.rec.r2) parts.push(`2차 ${r.rec.r2}`);
+        if (r.rec.r1) parts.push(`배송 ${r.rec.r1}`);
+        if (r.rec.r2) parts.push(`반품 ${r.rec.r2}`);
         if (r.rec.extra) parts.push(`기타 ${r.rec.extra}`);
         detail = parts.join(" · ") + (r.rec.note ? ` · ${r.rec.note}` : "");
       } else if (r.rec && r.rec.note) {
