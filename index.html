@@ -1018,6 +1018,57 @@
     color: #64748B;
     font-weight: 600;
   }
+  .install-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .install-bar.show { display: flex; }
+  .install-bar-txt {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1E3A8A;
+    line-height: 1.3;
+  }
+  .install-bar-sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: #475569;
+    margin-top: 2px;
+  }
+  .btn-install {
+    appearance: none;
+    border: 0;
+    background: #1E293B;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 14px;
+    border-radius: 10px;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-install:active { opacity: 0.85; }
+  .install-help {
+    display: none;
+    font-size: 12px;
+    color: #1E293B;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin: -4px 0 12px;
+    line-height: 1.45;
+  }
+  .install-help.show { display: block; }
 </style>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous"></script>
 </head>
@@ -1062,6 +1113,11 @@
   </header>
   <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan</div>
 
+  <div class="install-bar" id="installBar">
+    <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
+    <button type="button" class="btn-install" id="btnInstallApp">앱 설치</button>
+  </div>
+  <div class="install-help" id="installHelp"></div>
   <section class="top-grid">
     <div class="hero">
       <div>
@@ -2493,6 +2549,59 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   });
 }
+</script>
+<script>
+(function() {
+  const bar = document.getElementById("installBar");
+  const btn = document.getElementById("btnInstallApp");
+  const help = document.getElementById("installHelp");
+  if (!bar || !btn || !help) return;
+
+  const isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  const isKakao = /KAKAOTALK/i.test(ua);
+  let deferredPrompt = null;
+
+  bar.classList.add("show");
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    bar.classList.add("show");
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    bar.classList.remove("show");
+    help.classList.remove("show");
+  });
+
+  btn.addEventListener("click", async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      try {
+        const res = await deferredPrompt.userChoice;
+        if (res && res.outcome === "accepted") {
+          bar.classList.remove("show");
+          help.classList.remove("show");
+        }
+      } catch (_) {}
+      deferredPrompt = null;
+      return;
+    }
+    if (isKakao) {
+      help.textContent = "카톡 안에서는 바로 설치가 안 돼요. 오른쪽 위(⋮) → [다른 브라우저로 열기]를 누른 뒤 [앱 설치]를 눌러 주세요!";
+    } else if (isIOS) {
+      help.textContent = "아이폰은 화면 아래 공유(□↑) → [홈 화면에 추가]를 누르시면 설치돼요!";
+    } else {
+      help.textContent = "브라우저 오른쪽 위(⋮) → [앱 설치] 또는 [홈 화면에 추가]를 눌러 주세요!";
+    }
+    help.classList.toggle("show");
+  });
+})();
 </script>
 </body>
 </html>
