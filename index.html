@@ -1691,69 +1691,72 @@
       avgVal = nonZero.length ? Math.round(nonZero.reduce((a, p) => a + p.value, 0) / nonZero.length) : 0;
     }
 
-    const maxSingle = Math.max(10, avgVal, ...points.map(p => Math.max(p.r1, p.r2, p.extra, p.forecast ? p.value : 0)));
-    const maxV = Math.ceil((maxSingle * 1.24) / 10) * 10;
+    const rawMax = Math.max(10, avgVal, ...points.map(p => p.value));
+    const maxV = Math.ceil((rawMax * 1.24) / 10) * 10;
     const isDense = points.length > 15;
     const padL = 38;
     const padR = 14;
     const padT = 26;
     const padB = 34;
-    const H = 248;
+    const H = 240;
     const plotH = H - padT - padB;
-    const minW = isDense ? Math.max(820, padL + padR + points.length * 44) : Math.max(340, padL + padR + points.length * 76);
+    const minW = isDense ? Math.max(700, padL + padR + points.length * 26) : Math.max(320, padL + padR + points.length * 56);
     const step = (minW - padL - padR) / Math.max(1, points.length);
-    const gap = isDense ? 2 : 4;
-    const barW = Math.max(9, Math.min(26, (step * 0.68 - gap) / 2));
+    const barW = Math.max(12, Math.min(40, step * 0.62));
 
-    let svg = `<svg class="chart-svg" viewBox="0 0 ${minW} ${H}" style="min-width:${minW}px" role="img" aria-label="배송 반품 나란히 막대 그래프">`;
+    let svg = `<svg class="chart-svg" viewBox="0 0 ${minW} ${H}" style="min-width:${minW}px" role="img" aria-label="다크 네이비 배송 반품 그래프">`;
 
     [0, 0.5, 1].forEach(frac => {
       const gy = padT + plotH - frac * plotH;
       const gval = Math.round(maxV * frac);
-      svg += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${minW - padR}" y2="${gy.toFixed(1)}" stroke="var(--fill-hover)" stroke-width="${frac === 0 ? 1.5 : 1}"/>`;
-      svg += `<text x="${padL - 6}" y="${(gy + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--faint)">${num(gval)}</text>`;
+      svg += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${minW - padR}" y2="${gy.toFixed(1)}" stroke="#334155" stroke-width="${frac === 0 ? 1.5 : 0.9}"/>`;
+      svg += `<text x="${padL - 6}" y="${(gy + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#94A3B8">${num(gval)}</text>`;
     });
 
     const trendPts = [];
+    const maxActualVal = Math.max(0, ...points.filter(p => !p.forecast).map(p => p.value));
     points.forEach((p, idx) => {
       const cx = padL + step * idx + step / 2;
+      const totalH = p.value > 0 ? Math.max(5, (p.value / maxV) * plotH) : 0;
+      const x = cx - barW / 2;
+      const topY = padT + plotH - totalH;
       const isSel = selectedBarIdx === idx;
-      const op = (selectedBarIdx === -1 || isSel) ? (p.excluded ? 0.48 : 1) : 0.28;
-      const baseLine = padT + plotH;
+      if (!p.forecast && !p.excluded && p.value > 0) trendPts.push({ cx, y: topY, x: trendPts.length, val: p.value });
 
       svg += `<g class="bar-hit" data-idx="${idx}">`;
       svg += `<rect x="${cx - step / 2}" y="${padT}" width="${step}" height="${plotH + padB}" fill="transparent"/>`;
-
-      if (p.forecast && p.value > 0) {
-        const fh = Math.max(6, (p.value / maxV) * plotH);
-        const fx = cx - barW;
-        const fy = baseLine - fh;
-        svg += `<rect x="${fx.toFixed(1)}" y="${fy.toFixed(1)}" width="${(barW * 2 + gap).toFixed(1)}" height="${fh.toFixed(1)}" rx="5" fill="var(--bar-dim)" stroke="var(--bar)" stroke-width="1.5" stroke-dasharray="3 2"/>`;
-        svg += `<text x="${cx.toFixed(1)}" y="${(fy - 6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--blue)">${num(p.value)}</text>`;
-      } else {
-        const h1 = p.r1 > 0 ? Math.max(4, (p.r1 / maxV) * plotH) : 0;
-        const h2 = p.r2 > 0 ? Math.max(4, (p.r2 / maxV) * plotH) : 0;
-        const x1 = cx - gap / 2 - barW;
-        const x2 = cx + gap / 2;
-        if (!p.excluded && p.r1 > 0) trendPts.push({ cx: x1 + barW / 2, y: baseLine - h1, x: trendPts.length, val: p.r1 });
-
-        if (h1 > 0) {
-          const y1 = baseLine - h1;
-          svg += `<rect x="${x1.toFixed(1)}" y="${y1.toFixed(1)}" width="${barW.toFixed(1)}" height="${h1.toFixed(1)}" rx="4" fill="#2563EB" opacity="${op}"${p.excluded ? " stroke="#D97706" stroke-width="1.8"" : ""}/>`;
-          if (!isDense || isSel || p.r1 > 0) {
-            svg += `<text x="${(x1 + barW / 2).toFixed(1)}" y="${(y1 - 5).toFixed(1)}" text-anchor="middle" font-size="${isDense ? 9 : 10}" font-weight="700" fill="${p.excluded ? "#D97706" : "#1D4ED8"}">${num(p.r1)}</text>`;
+      if (p.value > 0) {
+        if (p.forecast) {
+          svg += `<rect x="${x.toFixed(1)}" y="${topY.toFixed(1)}" width="${barW.toFixed(1)}" height="${totalH.toFixed(1)}" rx="${Math.min(5, barW / 2)}" fill="rgba(96,165,250,0.18)" stroke="#60A5FA" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+        } else {
+          const op = (selectedBarIdx === -1 || isSel) ? (p.excluded ? 0.5 : 1) : 0.3;
+          const h1 = p.r1 > 0 ? (p.r1 / p.value) * totalH : 0;
+          const h2 = p.r2 > 0 ? (p.r2 / p.value) * totalH : 0;
+          const hEx = p.extra > 0 ? (p.extra / p.value) * totalH : 0;
+          let curY = padT + plotH;
+          if (h1 > 0) {
+            curY -= h1;
+            svg += `<rect x="${x.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${h1.toFixed(1)}" rx="${(h2 === 0 && hEx === 0) ? Math.min(5, barW / 2) : 2}" fill="#60A5FA" opacity="${op}"/>`;
+          }
+          if (h2 > 0) {
+            curY -= h2;
+            svg += `<rect x="${x.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${h2.toFixed(1)}" rx="${hEx === 0 ? Math.min(5, barW / 2) : 2}" fill="#FB923C" opacity="${op}"/>`;
+          }
+          if (hEx > 0) {
+            curY -= hEx;
+            svg += `<rect x="${x.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${hEx.toFixed(1)}" rx="${Math.min(5, barW / 2)}" fill="#94A3B8" opacity="${op}"/>`;
+          }
+          if (p.excluded) {
+            svg += `<rect x="${x.toFixed(1)}" y="${topY.toFixed(1)}" width="${barW.toFixed(1)}" height="${totalH.toFixed(1)}" rx="${Math.min(5, barW / 2)}" fill="none" stroke="#FBBF24" stroke-width="2"/>`;
           }
         }
-        if (h2 > 0) {
-          const y2 = baseLine - h2;
-          svg += `<rect x="${x2.toFixed(1)}" y="${y2.toFixed(1)}" width="${barW.toFixed(1)}" height="${h2.toFixed(1)}" rx="4" fill="#FB923C" opacity="${op}"${p.excluded ? " stroke="#D97706" stroke-width="1.8"" : ""}/>`;
-          if (!isDense || isSel || p.r2 > 0) {
-            svg += `<text x="${(x2 + barW / 2).toFixed(1)}" y="${(y2 - 5).toFixed(1)}" text-anchor="middle" font-size="${isDense ? 9 : 10}" font-weight="700" fill="${p.excluded ? "#D97706" : "#EA580C"}">${num(p.r2)}</text>`;
-          }
+        if (!isDense || isSel || (!p.forecast && p.value === maxActualVal) || p.forecast || p.excluded) {
+          const valColor = p.forecast ? '#93C5FD' : (p.excluded ? '#FBBF24' : '#F8FAFC');
+          svg += `<text x="${cx.toFixed(1)}" y="${(topY - 6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${valColor}">${num(p.value)}</text>`;
         }
       }
-
-      svg += `<text x="${cx.toFixed(1)}" y="${H - 11}" text-anchor="middle" font-size="${isDense ? 10 : 12}" font-weight="${isSel ? 700 : 500}" fill="${isSel ? "var(--text)" : (p.forecast ? "var(--blue)" : (p.excluded ? "var(--amber)" : "var(--quiet)"))}">${p.label}</text>`;
+      const lblColor = isSel ? '#FFFFFF' : (p.forecast ? '#93C5FD' : (p.excluded ? '#FBBF24' : '#CBD5E1'));
+      svg += `<text x="${cx.toFixed(1)}" y="${H - 11}" text-anchor="middle" font-size="${isDense ? 10 : 12}" font-weight="${isSel ? 700 : 500}" fill="${lblColor}">${p.label}</text>`;
       svg += `</g>`;
     });
 
@@ -1763,18 +1766,18 @@
       const lastPt = trendPts[trendPts.length - 1];
       const y1 = padT + plotH - (Math.max(0, reg.intercept) / maxV) * plotH;
       const y2 = padT + plotH - (Math.max(0, reg.intercept + reg.slope * lastPt.x) / maxV) * plotH;
-      svg += `<line x1="${firstPt.cx.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${lastPt.cx.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>`;
-      svg += `<circle cx="${firstPt.cx.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.5" fill="#10B981"/>`;
-      svg += `<circle cx="${lastPt.cx.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.5" fill="#10B981"/>`;
+      svg += `<line x1="${firstPt.cx.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${lastPt.cx.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#34D399" stroke-width="2.2" stroke-linecap="round"/>`;
+      svg += `<circle cx="${firstPt.cx.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.5" fill="#34D399"/>`;
+      svg += `<circle cx="${lastPt.cx.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.5" fill="#34D399"/>`;
     }
 
     if (avgVal > 0) {
       const ay = padT + plotH - (avgVal / maxV) * plotH;
-      svg += `<line x1="${padL}" y1="${ay.toFixed(1)}" x2="${minW - padR}" y2="${ay.toFixed(1)}" stroke="var(--avg-line)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+      svg += `<line x1="${padL}" y1="${ay.toFixed(1)}" x2="${minW - padR}" y2="${ay.toFixed(1)}" stroke="#34D399" stroke-width="1.8" stroke-dasharray="5 4"/>`;
       const tag = `평균 ${num(avgVal)}`;
       const tagW = tag.length * 7.5 + 12;
-      svg += `<rect x="${minW - padR - tagW}" y="${(ay - 10).toFixed(1)}" width="${tagW}" height="18" rx="9" fill="var(--avg-line)"/>`;
-      svg += `<text x="${(minW - padR - tagW / 2).toFixed(1)}" y="${(ay + 2.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">${tag}</text>`;
+      svg += `<rect x="${minW - padR - tagW}" y="${(ay - 10).toFixed(1)}" width="${tagW}" height="18" rx="9" fill="#34D399"/>`;
+      svg += `<text x="${(minW - padR - tagW / 2).toFixed(1)}" y="${(ay + 2.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">${tag}</text>`;
     }
     svg += `</svg>`;
     els.chartBox.innerHTML = svg;
