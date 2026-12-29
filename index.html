@@ -911,7 +911,7 @@
     </div>
     <div class="field full">
       <label for="inNote">메모</label>
-      <input type="text" id="inNote" placeholder="예: 반품 회수, 특이사항">
+      <input type="text" id="inNote" placeholder="예: 아픔, 병원, 조퇴, 눈, 성수기">
     </div>
     <div class="preview-sum">
       <span>이 날 합계</span>
@@ -1171,29 +1171,66 @@
     return { slope, intercept };
   }
 
+  const EXCEPT_KW = ["아픔","아파","아팠","감기","몸살","병원","진료","조퇴","반차","외출","사고","고장","수리","지연","폭설","태풍","경조사","결혼","장례","피곤","컨디션","허리","무리","일찍","휴무","휴가","연차","병가","응급"];
+  const PEAK_KW = ["명절","설날","추석","성수기","행사","폭주","세일","특수","블프","연말","크리스마스","대목","물량많","물량 많"];
+  const WEATHER_KW = ["눈","폭우","비옴","비 옴","한파","폭염","빙판","살얼음","우천","장마"];
+
+  function classifyMemo(note) {
+    const t = (note || "").trim();
+    if (!t) return null;
+    for (const kw of EXCEPT_KW) {
+      if (t.includes(kw)) return { type: "exclude", kw };
+    }
+    for (const kw of PEAK_KW) {
+      if (t.includes(kw)) return { type: "peak", kw };
+    }
+    for (const kw of WEATHER_KW) {
+      if (t.includes(kw)) return { type: "weather", kw };
+    }
+    return null;
+  }
+
   function renderAiCard(cycle, stats) {
-    const active = [];
+    const allActive = [];
+    const normalActive = [];
+    const excluded = [];
+    const noted = [];
+
     stats.rows.forEach((r, idx) => {
-      if (r.hasCount) active.push({ x: active.length, idx, val: r.sum, date: r.date });
+      if (!r.hasCount) return;
+      const cls = classifyMemo(r.rec && r.rec.note);
+      const item = { x: allActive.length, idx, val: r.sum, date: r.date, cls };
+      allActive.push(item);
+      if (cls && cls.type === "exclude") {
+        excluded.push(item);
+      } else {
+        normalActive.push({ ...item, x: normalActive.length });
+        if (cls) noted.push(item);
+      }
     });
 
-    if (active.length < 2) {
+    if (allActive.length < 2) {
       els.aiCard.innerHTML = `
         <div class="ai-top">
           <span class="ai-title">추세 분석 · 물량 예측</span>
           <span class="ai-badge">데이터 대기 중</span>
         </div>
-        <div class="ai-desc">최소 <strong>2일 이상</strong> 기록되면 배송 물량이 늘어나는지 줄어드는지 추세와 예상치를 계산해 드릴게요.</div>
+        <div class="ai-desc">최소 <strong>2일 이상</strong> 기록되면 배송 물량이 늘어나는지 줄어드는지 추세와 예상치를 계산해 드릴게요. (메모에 <strong>아픔·병원·조퇴·눈</strong> 등을 적으면 예측에서 자동 참고해요.)</div>
       `;
-      return;
+      return { base: allActive, reg: null, excludedIds: new Set() };
     }
 
-    const reg = calcLinearTrend(active.map(a => ({ x: a.x, y: a.val })));
+    const useNormal = normalActive.length >= 2;
+    const base = useNormal ? normalActive : allActive;
+    const excludedIds = new Set(useNormal ? excluded.map(e => e.idx) : []);
+
+    const reg = calcLinearTrend(base.map(a => ({ x: a.x, y: a.val })));
     const slope = reg.slope;
-    const nextPred = Math.max(0, Math.round(reg.intercept + slope * active.length));
-    const recent3 = active.slice(-3);
+    const nextPred = Math.max(0, Math.round(reg.intercept + slope * base.length));
+    const recent3 = base.slice(-3);
     const recentAvg = Math.round(recent3.reduce((s, a) => s + a.val, 0) / recent3.length);
-    const pctThreshold = Math.max(5, stats.avg * 0.03);
+    const baseAvg = Math.round(base.reduce((s, a) => s + a.val, 0) / base.length);
+    const pctThreshold = Math.max(5, baseAvg * 0.03);
 
     let badgeCls = "flat";
     let badgeTxt = "보합세 →";
@@ -1201,16 +1238,28 @@
     if (slope > pctThreshold) {
       badgeCls = "up";
       badgeTxt = `증가 추세 ▲ (+${num(Math.round(slope))}/일)`;
-      descTxt = `기록된 흐름상 물량이 하루 약 <strong>${num(Math.round(slope))}개씩 늘어나는 추세</strong>예요.`;
+      descTxt = `정상일 흐름상 물량이 하루 약 <strong>${num(Math.round(slope))}개씩 늘어나는 추세</strong>예요.`;
     } else if (slope < -pctThreshold) {
       badgeCls = "down";
       badgeTxt = `감소 추세 ▼ (${num(Math.round(slope))}/일)`;
-      descTxt = `기록된 흐름상 물량이 하루 약 <strong>${num(Math.abs(Math.round(slope)))}개씩 줄어드는 추세</strong>예요.`;
+      descTxt = `정상일 흐름상 물량이 하루 약 <strong>${num(Math.abs(Math.round(slope)))}개씩 줄어드는 추세</strong>예요.`;
     }
 
-    const lastIdx = active[active.length - 1].idx;
+    const lastIdx = allActive[allActive.length - 1].idx;
     const remainingWorkEstimate = stats.rows.slice(lastIdx + 1).filter(r => r.dowIdx !== 0).length;
     const projTotal = stats.total + Math.round(nextPred * remainingWorkEstimate);
+
+    const memoLines = [];
+    if (excluded.length > 0 && useNormal) {
+      const exStr = excluded.slice(0, 3).map(e => `${fmtMD(e.date)}(${e.cls.kw})`).join(", ");
+      memoLines.push(`예외일 제외: ${exStr}${excluded.length > 3 ? ` 외 ${excluded.length - 3}일` : ""}`);
+    } else if (excluded.length > 0 && !useNormal) {
+      memoLines.push(`예외일(${excluded.map(e => fmtMD(e.date)).join(", ")})을 빼면 정상 기록이 부족해 전체로 추정했어요`);
+    }
+    if (noted.length > 0) {
+      const ntStr = noted.slice(0, 3).map(n => `${fmtMD(n.date)}(${n.cls.kw})`).join(", ");
+      memoLines.push(`참고 메모: ${ntStr}`);
+    }
 
     els.aiCard.innerHTML = `
       <div class="ai-top">
@@ -1218,6 +1267,7 @@
         <span class="ai-badge ${badgeCls}">${badgeTxt}</span>
       </div>
       <div class="ai-desc">${descTxt}</div>
+      ${memoLines.length ? `<div class="ai-foot" style="color:var(--amber);font-weight:600;">${memoLines.join(" · ")}</div>` : ""}
       <div class="ai-metrics">
         <div class="ai-m">
           <div class="l">다음 근무일 예상</div>
@@ -1232,12 +1282,14 @@
           <div class="v">약 ${num(projTotal)}개</div>
         </div>
       </div>
-      <div class="ai-foot">※ 기록된 ${active.length}일치 통계 추세 추정치 (일요일 제외 잔여 ${remainingWorkEstimate}일 기준)</div>
+      <div class="ai-foot">※ ${useNormal && excluded.length ? `정상 ${base.length}일 기준(예외 ${excluded.length}일 제외)` : `기록된 ${base.length}일치 기준`} 통계 추세 추정치 (일요일 제외 잔여 ${remainingWorkEstimate}일)</div>
     `;
+
+    return { base, reg, excludedIds };
   }
 
   function renderChart(cycle, stats) {
-    renderAiCard(cycle, stats);
+    const aiInfo = renderAiCard(cycle, stats);
 
     let points = [];
     let avgVal = 0;
@@ -1254,42 +1306,43 @@
           label: `${Math.floor(i / 7) + 1}주차`,
           sub: `${range} · 일평균 ${num(wAvg)}개`,
           value: wSum,
-          forecast: false
+          forecast: false,
+          excluded: false
         });
       }
       points = buckets;
       const nonZero = points.filter(p => p.value > 0);
       avgVal = nonZero.length ? Math.round(nonZero.reduce((a, p) => a + p.value, 0) / nonZero.length) : 0;
     } else if (chartMode === "monthly") {
-      points = stats.rows.map(r => ({
-        label: String(r.date.getDate()),
-        sub: `${fmtMD(r.date)}(${r.dow})` + (r.rec && r.rec.off ? " · 쉬는 날" : ""),
-        value: r.sum,
-        forecast: false
-      }));
-      // Overlay next 3 upcoming forecast bars if >= 2 recorded days exist
-      const active = [];
-      stats.rows.forEach((r, idx) => {
-        if (r.hasCount) active.push({ x: active.length, idx, val: r.sum });
+      points = stats.rows.map((r, idx) => {
+        const isEx = aiInfo.excludedIds.has(idx);
+        const cls = classifyMemo(r.rec && r.rec.note);
+        return {
+          label: String(r.date.getDate()),
+          sub: `${fmtMD(r.date)}(${r.dow})` + (r.rec && r.rec.off ? " · 쉬는 날" : (isEx && cls ? ` · 예외(${cls.kw})` : "")),
+          value: r.sum,
+          forecast: false,
+          excluded: isEx
+        };
       });
-      if (active.length >= 2) {
-        const reg = calcLinearTrend(active.map(a => ({ x: a.x, y: a.val })));
-        const lastIdx = active[active.length - 1].idx;
+      if (aiInfo.reg && aiInfo.base.length >= 2) {
+        const lastActiveIdx = stats.rows.reduce((m, r, i) => r.hasCount ? i : m, -1);
         let stepAdded = 0;
-        for (let k = lastIdx + 1; k < stats.rows.length && stepAdded < 3; k++) {
+        for (let k = lastActiveIdx + 1; k < stats.rows.length && stepAdded < 3; k++) {
           if (stats.rows[k].rec && stats.rows[k].rec.off) continue;
           if (stats.rows[k].dowIdx === 0) continue;
-          const pred = Math.max(0, Math.round(reg.intercept + reg.slope * (active.length + stepAdded)));
+          const pred = Math.max(0, Math.round(aiInfo.reg.intercept + aiInfo.reg.slope * (aiInfo.base.length + stepAdded)));
           points[k] = {
             label: String(stats.rows[k].date.getDate()),
             sub: `${fmtMD(stats.rows[k].date)}(${stats.rows[k].dow}) · 예상`,
             value: pred,
-            forecast: true
+            forecast: true,
+            excluded: false
           };
           stepAdded += 1;
         }
       }
-      avgVal = stats.avg;
+      avgVal = aiInfo.base.length ? Math.round(aiInfo.base.reduce((s, a) => s + a.val, 0) / aiInfo.base.length) : stats.avg;
     } else {
       points = CYCLES.map(c => {
         const st = calcCycleStats(c);
@@ -1297,7 +1350,8 @@
           label: c.shortLabel,
           sub: `${c.label} · ${st.workDays}일 · 일평균 ${num(st.avg)}개`,
           value: st.total,
-          forecast: false
+          forecast: false,
+          excluded: false
         };
       });
       const nonZero = points.filter(p => p.value > 0);
@@ -1326,7 +1380,6 @@
       </linearGradient>
     </defs>`;
 
-    // Y-axis gridlines (0, 50%, 100%)
     [0, 0.5, 1].forEach(frac => {
       const gy = padT + plotH - frac * plotH;
       const gval = Math.round(maxV * frac);
@@ -1334,8 +1387,7 @@
       svg += `<text x="${padL - 6}" y="${(gy + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--faint)">${num(gval)}</text>`;
     });
 
-    // Bars
-    const actualPtsForTrend = [];
+    const trendPts = [];
     const maxActualVal = Math.max(0, ...points.filter(p => !p.forecast).map(p => p.value));
     points.forEach((p, idx) => {
       const cx = padL + step * idx + step / 2;
@@ -1343,30 +1395,31 @@
       const x = cx - barW / 2;
       const y = padT + plotH - h;
       const isSel = selectedBarIdx === idx;
-      if (!p.forecast && p.value > 0) actualPtsForTrend.push({ cx, y, x: actualPtsForTrend.length, val: p.value });
+      if (!p.forecast && !p.excluded && p.value > 0) trendPts.push({ cx, y, x: trendPts.length, val: p.value });
 
       svg += `<g class="bar-hit" data-idx="${idx}">`;
       svg += `<rect x="${cx - step / 2}" y="${padT}" width="${step}" height="${plotH + padB}" fill="transparent"/>`;
       if (p.value > 0) {
         if (p.forecast) {
           svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(6, barW / 2)}" fill="var(--bar-dim)" stroke="var(--bar)" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+        } else if (p.excluded) {
+          svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(6, barW / 2)}" fill="rgba(245, 158, 11, 0.28)" stroke="#D97706" stroke-width="1.5"/>`;
         } else {
           const op = (selectedBarIdx === -1 || isSel) ? 1 : 0.35;
           svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(6, barW / 2)}" fill="url(#${gradId})" opacity="${op}"/>`;
         }
-        if (!isDense || isSel || (!p.forecast && p.value === maxActualVal) || p.forecast) {
-          svg += `<text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${p.forecast ? "var(--blue)" : "var(--text)"}">${num(p.value)}</text>`;
+        if (!isDense || isSel || (!p.forecast && p.value === maxActualVal) || p.forecast || p.excluded) {
+          svg += `<text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${p.forecast ? "var(--blue)" : (p.excluded ? "var(--amber)" : "var(--text)")}">${num(p.value)}</text>`;
         }
       }
-      svg += `<text x="${cx.toFixed(1)}" y="${H - 11}" text-anchor="middle" font-size="${isDense ? 10 : 12}" font-weight="${isSel ? 700 : 500}" fill="${isSel ? "var(--text)" : (p.forecast ? "var(--blue)" : "var(--quiet)")}">${p.label}</text>`;
+      svg += `<text x="${cx.toFixed(1)}" y="${H - 11}" text-anchor="middle" font-size="${isDense ? 10 : 12}" font-weight="${isSel ? 700 : 500}" fill="${isSel ? "var(--text)" : (p.forecast ? "var(--blue)" : (p.excluded ? "var(--amber)" : "var(--quiet)"))}">${p.label}</text>`;
       svg += `</g>`;
     });
 
-    // Trendline over actual bars (when >= 2 actual points)
-    if (actualPtsForTrend.length >= 2) {
-      const reg = calcLinearTrend(actualPtsForTrend.map(pt => ({ x: pt.x, y: pt.val })));
-      const firstPt = actualPtsForTrend[0];
-      const lastPt = actualPtsForTrend[actualPtsForTrend.length - 1];
+    if (trendPts.length >= 2) {
+      const reg = calcLinearTrend(trendPts.map(pt => ({ x: pt.x, y: pt.val })));
+      const firstPt = trendPts[0];
+      const lastPt = trendPts[trendPts.length - 1];
       const y1 = padT + plotH - (Math.max(0, reg.intercept) / maxV) * plotH;
       const y2 = padT + plotH - (Math.max(0, reg.intercept + reg.slope * lastPt.x) / maxV) * plotH;
       svg += `<line x1="${firstPt.cx.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${lastPt.cx.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>`;
@@ -1374,7 +1427,6 @@
       svg += `<circle cx="${lastPt.cx.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.5" fill="#10B981"/>`;
     }
 
-    // Avg dashed line + pill badge
     if (avgVal > 0) {
       const ay = padT + plotH - (avgVal / maxV) * plotH;
       svg += `<line x1="${padL}" y1="${ay.toFixed(1)}" x2="${minW - padR}" y2="${ay.toFixed(1)}" stroke="var(--avg-line)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
@@ -1393,7 +1445,7 @@
     } else if (chartMode === "weekly") {
       els.chartInfo.innerHTML = `주간 평균 <strong>${num(avgVal)}개</strong>`;
     } else if (chartMode === "monthly") {
-      els.chartInfo.innerHTML = `일일 평균 <strong>${num(avgVal)}개</strong> (근무일 기준)`;
+      els.chartInfo.innerHTML = aiInfo.excludedIds.size ? `정상일 평균 <strong>${num(avgVal)}개</strong> (예외 제외)` : `일일 평균 <strong>${num(avgVal)}개</strong> (근무일 기준)`;
     } else {
       els.chartInfo.innerHTML = `월 평균 <strong>${num(avgVal)}개</strong>`;
     }
