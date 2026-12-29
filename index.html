@@ -932,7 +932,7 @@
 <div class="wrap">
   <header class="top">
     <div class="title-block">
-      <h1>배송개수 관리</h1>
+      <h1 id="appMainTitle">배송개수 관리</h1>
     </div>
     <nav class="period-nav" aria-label="주기 선택">
       <button type="button" class="icon-btn" id="prevCycle" aria-label="이전 주기">
@@ -1143,6 +1143,13 @@
     </div>
 
     <div class="cfg-sec">
+      <div class="cfg-sec-title">내 이름 (제목 표시)</div>
+      <div class="field" style="margin-bottom:0;">
+        <input type="text" id="cfgName" maxlength="20" placeholder="예: 김경환 (비우면 기본 제목)">
+      </div>
+    </div>
+
+    <div class="cfg-sec">
       <div class="cfg-sec-title">건당 단가 (원) — 예상 정산금 계산</div>
       <div class="field-row" style="margin-bottom:0;">
         <div class="field">
@@ -1248,6 +1255,9 @@
     return 0;
   }
 
+  function getOwnerName() {
+    return (localStorage.getItem("cfg_name") || "").trim();
+  }
   function getPrices() {
     try {
       const o = JSON.parse(localStorage.getItem("cfg_prices") || "{}");
@@ -1322,6 +1332,8 @@
     btnOpenCfg: document.getElementById("btnOpenCfg"),
     cfgBackdrop: document.getElementById("cfgBackdrop"),
     cfgClose: document.getElementById("cfgClose"),
+    appMainTitle: document.getElementById("appMainTitle"),
+    cfgName: document.getElementById("cfgName"),
     cfgP1: document.getElementById("cfgP1"),
     cfgP2: document.getElementById("cfgP2"),
     cfgPE: document.getElementById("cfgPE"),
@@ -1805,6 +1817,9 @@
     });
   }
   function render() {
+    const owner = getOwnerName();
+    els.appMainTitle.textContent = owner ? `${owner} 배송개수 관리` : "배송개수 관리";
+    document.title = owner ? `${owner} 배송개수 관리` : "배송개수 관리";
     const cycle = CYCLES[currentIdx];
     const stats = calcCycleStats(cycle);
     const todayISO = getTodayISO();
@@ -2074,6 +2089,7 @@
 
   // Config & Backup handlers
   function openCfgSheet() {
+    els.cfgName.value = getOwnerName();
     const pr = getPrices();
     els.cfgP1.value = pr.p1 ? pr.p1 : "";
     els.cfgP2.value = pr.p2 ? pr.p2 : "";
@@ -2094,6 +2110,9 @@
     if (e.target === els.cfgBackdrop) closeCfgSheet();
   });
   els.btnSaveCfg.addEventListener("click", () => {
+    const ownerName = (els.cfgName.value || "").trim();
+    if (ownerName) localStorage.setItem("cfg_name", ownerName);
+    else localStorage.removeItem("cfg_name");
     const p1 = Math.max(0, Math.round(Number(els.cfgP1.value) || 0));
     const p2 = Math.max(0, Math.round(Number(els.cfgP2.value) || 0));
     const pe = Math.max(0, Math.round(Number(els.cfgPE.value) || 0));
@@ -2143,7 +2162,7 @@
     const data = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && (k.startsWith(KEY_PREFIX) || k === "cfg_prices" || k === "cfg_goal")) {
+      if (k && (k.startsWith(KEY_PREFIX) || k === "cfg_prices" || k === "cfg_goal" || k === "cfg_name")) {
         data[k] = localStorage.getItem(k);
       }
     }
@@ -2161,7 +2180,7 @@
         const obj = JSON.parse(String(reader.result || "{}"));
         let count = 0;
         Object.keys(obj).forEach(k => {
-          if (k.startsWith(KEY_PREFIX) || k === "cfg_prices" || k === "cfg_goal") {
+          if (k.startsWith(KEY_PREFIX) || k === "cfg_prices" || k === "cfg_goal" || k === "cfg_name") {
             localStorage.setItem(k, typeof obj[k] === "string" ? obj[k] : JSON.stringify(obj[k]));
             count += 1;
           }
