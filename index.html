@@ -2041,7 +2041,8 @@
   els.btnShareDay.addEventListener("click", async () => {
     const iso = els.inDate.value;
     if (!iso) return;
-    const d = parseISO(iso);
+    const [sy, sm, sd] = iso.split("-").map(Number);
+    const d = new Date(sy, sm - 1, sd);
     const dow = DOW[d.getDay()];
     const owner = getOwnerName();
     const head = `${owner ? `[${owner}] ` : ""}${fmtMD(d)}(${dow}) 배송 현황`;
