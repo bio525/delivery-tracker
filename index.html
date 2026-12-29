@@ -2137,7 +2137,7 @@
     stats.rows.forEach(r => {
       const inc = r.r1 * pr.p1 + r.r2 * pr.p2 + r.extra * pr.pe;
       const offStr = r.rec && r.rec.off ? "쉬는날" : "";
-      const note = (r.rec && r.rec.note ? r.rec.note : "").replace(/"/g, """");
+      const note = (r.rec && r.rec.note ? r.rec.note : "").replace(/"/g, '""');
       lines.push([
         r.iso, r.dow, r.r1 || "", r.r2 || "", r.extra || "",
         r.hasCount ? r.sum : "", r.hasCount ? r.cum : "",
