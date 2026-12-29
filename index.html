@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>배송개수 관리</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#142A4A">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --fill-hover: #E9ECEF;
+    --text: #111214;
+    --quiet: #5F656E;
+    --faint: #8A9099;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --blue: #2563EB;
+    --blue-soft: rgba(37, 99, 235, 0.14);
+    --red: #DC2626;
+    --amber: #B45309;
+    --green: #15803D;
+    --bar: #2563EB;
+    --bar-dim: rgba(37, 99, 235, 0.25);
+    --avg-line: #DC2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, 0.08);
+      --fill-hover: rgba(255, 255, 255, 0.13);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --blue: #60A5FA;
+      --blue-soft: rgba(96, 165, 250, 0.18);
+      --red: #F87171;
+      --amber: #FBBF24;
+      --green: #4ADE80;
+      --bar: #60A5FA;
+      --bar-dim: rgba(96, 165, 250, 0.28);
+      --avg-line: #F87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .glyph {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Header */
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .title-block h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .period-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--card);
+    border-radius: 999px;
+    padding: 4px;
+  }
+  .icon-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .icon-btn:active { transform: scale(0.94); background: var(--fill); }
+  .icon-btn:disabled { opacity: 0.3; pointer-events: none; }
+  .period-label {
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+
+  /* Top Grid on wide screens */
+  .top-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 760px) {
+    .top-grid {
+      grid-template-columns: 320px 1fr;
+      align-items: stretch;
+    }
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+    min-width: 0;
+  }
+
+  /* Hero KPI Card */
+  .hero {
+    background: linear-gradient(135deg, #142A4A 0%, #1E3A5F 52%, #2563EB 100%);
+    color: #FFFFFF;
+    border-radius: 20px;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    overflow: hidden;
+  }
+  .hero-range {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hero-main {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .hero-num {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .hero-unit {
+    font-size: 20px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .hero-stat {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 10px 10px;
+  }
+  .hero-stat .lbl {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.75);
+    margin-bottom: 3px;
+  }
+  .hero-stat .val {
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .hero-cta {
+    appearance: none;
+    border: 0;
+    background: #FFFFFF;
+    color: #111214;
+    border-radius: 12px;
+    height: 46px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .hero-cta:active { transform: scale(0.97); opacity: 0.92; }
+
+  /* Chart Card */
+  .chart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--fill);
+    border-radius: 999px;
+    padding: 4px;
+    gap: 2px;
+  }
+  .seg button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 58px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+  }
+  .seg button:active { transform: scale(0.96); }
+  .seg button.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .chart-info {
+    font-size: 13px;
+    color: var(--quiet);
+    min-height: 20px;
+  }
+  .chart-info strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .chart-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -4px;
+    padding: 0 4px 4px;
+  }
+  .chart-box {
+    min-width: 100%;
+    height: 196px;
+    position: relative;
+  }
+  .chart-svg {
+    display: block;
+    width: 100%;
+    height: 196px;
+  }
+  .bar-hit { cursor: pointer; }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--quiet);
+    margin-top: 6px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dot-bar {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--bar);
+  }
+  .dot-avg {
+    width: 12px;
+    height: 0;
+    border-top: 2px dashed var(--avg-line);
+  }
+
+  /* List Card */
+  .list-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  .list-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .list-head .sub {
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .list-head-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-reset {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--red);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 120ms ease-out;
+  }
+  .btn-reset:active { transform: scale(0.96); }
+  .reset-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .reset-opt {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    min-height: 50px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .reset-opt:active { transform: scale(0.98); }
+  .reset-opt.danger { color: var(--red); }
+  .reset-opt span {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--quiet);
+    margin-top: 2px;
+  }
+  .cols-head {
+    display: grid;
+    grid-template-columns: 90px 1fr 70px 76px;
+    gap: 8px;
+    padding: 6px 10px 8px;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .cols-head .num { text-align: right; }
+
+  .day-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .day-row {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 90px 1fr 70px 76px;
+    align-items: center;
+    gap: 8px;
+    min-height: 50px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 120ms ease-out, transform 120ms ease-out;
+  }
+  .day-row:active { transform: scale(0.985); background: var(--fill); }
+  .day-row.today { background: var(--blue-soft); }
+  .day-date {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .dow {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .dow.sat { color: var(--blue); }
+  .dow.sun { color: var(--red); }
+  .day-detail {
+    min-width: 0;
+    font-size: 13px;
+    color: var(--quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tag-off {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--amber);
+  }
+  .day-sum {
+    text-align: right;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .day-sum.empty {
+    color: var(--faint);
+    font-weight: 400;
+  }
+  .day-cum {
+    text-align: right;
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .day-cum .avg {
+    display: block;
+    font-size: 11px;
+    color: var(--faint);
+  }
+
+  /* Footer prompt link */
+  .footer-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 46px;
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: transform 120ms ease-out;
+  }
+  .footer-link:active { transform: scale(0.98); }
+
+  /* Sheet Modal */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease-out;
+  }
+  .backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .sheet {
+    width: 100%;
+    max-width: 480px;
+    background: var(--card);
+    border-radius: 24px 24px 0 0;
+    padding: 20px 20px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+    transform: translateY(20px);
+    transition: transform 180ms ease-out;
+  }
+  .backdrop.open .sheet { transform: translateY(0); }
+  @media (min-width: 760px) {
+    .backdrop { align-items: center; }
+    .sheet { border-radius: 24px; padding-bottom: 22px; }
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .sheet-head h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin-bottom: 6px;
+  }
+  .field input[type="number"],
+  .field input[type="text"],
+  .field input[type="date"] {
+    appearance: none;
+    width: 100%;
+    height: 46px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 0 12px;
+    outline: none;
+  }
+  .field input:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  .field.full {
+    margin-bottom: 14px;
+  }
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    min-height: 46px;
+    cursor: pointer;
+  }
+  .switch-row span {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .toggle {
+    appearance: none;
+    width: 46px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--faint);
+    position: relative;
+    cursor: pointer;
+    transition: background 150ms ease-out;
+  }
+  .toggle::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    transition: transform 150ms ease-out;
+  }
+  .toggle:checked { background: var(--key); }
+  .toggle:checked::after { transform: translateX(18px); }
+  .preview-sum {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 8px 4px 16px;
+    font-size: 14px;
+    color: var(--quiet);
+  }
+  .preview-sum strong {
+    font-size: 20px;
+    color: var(--text);
+  }
+  .sheet-actions {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+  }
+  .btn-del {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--red);
+    border-radius: 12px;
+    height: 48px;
+    padding: 0 16px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-save {
+    appearance: none;
+    border: 0;
+    background: var(--key);
+    color: var(--on-key);
+    border-radius: 12px;
+    height: 48px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .btn-save:active, .btn-del:active { transform: scale(0.97); }
+  .confirm-bar {
+    margin-top: 10px;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .confirm-bar.show { display: flex; }
+  .confirm-bar button {
+    appearance: none;
+    border: 0;
+    border-radius: 8px;
+    height: 34px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .confirm-no { background: var(--card); color: var(--text); }
+  .confirm-yes { background: var(--red); color: #FFFFFF; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="glyph-chevron-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="glyph-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="glyph-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+  <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="glyph-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+</svg>
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <h1>배송개수 관리</h1>
+    </div>
+    <nav class="period-nav" aria-label="주기 선택">
+      <button type="button" class="icon-btn" id="prevCycle" aria-label="이전 주기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+      </button>
+      <span class="period-label" id="cycleTitle">2027년 1월</span>
+      <button type="button" class="icon-btn" id="nextCycle" aria-label="다음 주기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+      </button>
+    </nav>
+  </header>
+
+  <section class="top-grid">
+    <div class="hero">
+      <div>
+        <div class="hero-range">
+          <span id="cycleRange">2026.12.26 ~ 2027.01.25</span>
+          <span id="cycleDays">31일</span>
+        </div>
+        <div class="hero-main" style="margin-top:8px;">
+          <span class="hero-num" id="kpiTotal">0</span>
+          <span class="hero-unit">개</span>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="lbl">근무일</div>
+          <div class="val" id="kpiWork">0일</div>
+        </div>
+        <div class="hero-stat">
+          <div class="lbl">일일 평균</div>
+          <div class="val" id="kpiAvg">0개</div>
+        </div>
+        <div class="hero-stat">
+          <div class="lbl">최고 기록</div>
+          <div class="val" id="kpiMax">-</div>
+        </div>
+      </div>
+
+      <button type="button" class="hero-cta" id="quickAdd">
+        <svg class="glyph" style="width:18px;height:18px" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        오늘 배송 기록하기
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="chart-head">
+        <div class="seg" role="tablist" aria-label="그래프 기간 선택">
+          <button type="button" data-mode="weekly" role="tab">주간</button>
+          <button type="button" data-mode="monthly" role="tab" class="active">월간</button>
+          <button type="button" data-mode="yearly" role="tab">연간</button>
+        </div>
+        <div class="chart-info" id="chartInfo">막대를 누르면 상세 개수가 보여요</div>
+      </div>
+      <div class="chart-scroll">
+        <div class="chart-box" id="chartBox"></div>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="dot-bar"></span>배송 개수</span>
+        <span class="legend-item"><span class="dot-avg"></span>평균선</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="list-head">
+      <h2>일별 기록</h2>
+      <div class="list-head-right">
+        <span class="sub">날짜를 누르면 수정</span>
+        <button type="button" class="btn-reset" id="btnOpenReset">
+          <svg class="glyph" style="width:14px;height:14px" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+          초기화
+        </button>
+      </div>
+    </div>
+    <div class="cols-head">
+      <span>날짜</span>
+      <span>상세 / 메모</span>
+      <span class="num">합계</span>
+      <span class="num">누계/평균</span>
+    </div>
+    <div class="day-list" id="dayList"></div>
+  </section>
+</div>
+
+<!-- Edit Sheet -->
+<div class="backdrop" id="backdrop" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h3 id="sheetTitle">기록 입력</h3>
+      <button type="button" class="icon-btn" id="sheetClose" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="field full">
+      <label for="inDate">날짜</label>
+      <input type="date" id="inDate">
+    </div>
+    <label class="switch-row" for="inOff">
+      <span>쉬는 날로 표시</span>
+      <input type="checkbox" class="toggle" id="inOff">
+    </label>
+    <div class="field-row" id="countFields">
+      <div class="field">
+        <label for="inR1">1회전</label>
+        <input type="number" id="inR1" inputmode="numeric" min="0" placeholder="0">
+      </div>
+      <div class="field">
+        <label for="inR2">2회전</label>
+        <input type="number" id="inR2" inputmode="numeric" min="0" placeholder="0">
+      </div>
+      <div class="field">
+        <label for="inExtra">기타/추가</label>
+        <input type="number" id="inExtra" inputmode="numeric" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="field full">
+      <label for="inNote">메모</label>
+      <input type="text" id="inNote" placeholder="예: 1회전 지연, 특이사항">
+    </div>
+    <div class="preview-sum">
+      <span>이 날 합계</span>
+      <strong id="previewSum">0개</strong>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="btn-del" id="btnDel">
+        <svg class="glyph" style="width:17px;height:17px" aria-hidden="true"><use href="#glyph-trash"></use></svg>
+        삭제
+      </button>
+      <button type="button" class="btn-save" id="btnSave">저장하기</button>
+    </div>
+    <div class="confirm-bar" id="confirmBar">
+      <span>이 날 기록을 지울까요?</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="confirm-no" id="confirmNo">취소</button>
+        <button type="button" class="confirm-yes" id="confirmYes">지우기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Sheet -->
+<div class="backdrop" id="resetBackdrop" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <div class="sheet-head">
+      <h3 id="resetTitle">기록 초기화</h3>
+      <button type="button" class="icon-btn" id="resetClose" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <p style="margin:0 0 14px;font-size:14px;color:var(--quiet);line-height:1.45;">지운 기록은 되돌릴 수 없어요. 어떤 범위를 비울지 골라 주세요.</p>
+    <div class="reset-opts">
+      <button type="button" class="reset-opt" id="btnResetCycle">
+        <span id="resetCycleTitle" style="display:inline;font-size:15px;font-weight:600;color:var(--text);">이번 달만 초기화</span>
+        <span>현재 보고 있는 주기(26일~익월 25일)의 기록만 모두 비워요</span>
+      </button>
+      <button type="button" class="reset-opt danger" id="btnResetAll">
+        전체 기록 초기화
+        <span>1월~12월 모든 주기의 기록을 0으로 완전히 비워요</span>
+      </button>
+    </div>
+    <button type="button" class="btn-save" id="resetCancel" style="width:100%;background:var(--fill);color:var(--text);">취소</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DOW = ["일", "월", "화", "수", "목", "금", "토"];
+  const KEY_PREFIX = "d_";
+
+  // Seed data: shown if key is not present in localStorage (never overwrites saved values on load)
+  const SEED = {
+    "2026-12-26": { r1: 186, r2: 283, extra: 0, off: false, note: "오전 1회전 186 / 오후 원문 '평온 283, 이의전(2회전 추정)'" },
+    "2026-12-30": { r1: 0, r2: 0, extra: 0, off: true, note: "쉬는 날" }
+  };
+
+  // Cycles: 2027-01 (2026-12-26 ~ 2027-01-25) through 2027-12 (2027-11-26 ~ 2027-12-25)
+  const CYCLES = [];
+  for (let m = 1; m <= 12; m++) {
+    const startYear = m === 1 ? 2026 : 2027;
+    const startMonth = m === 1 ? 12 : m - 1;
+    CYCLES.push({
+      year: 2027,
+      month: m,
+      label: `2027년 ${m}월`,
+      shortLabel: `${m}월`,
+      start: new Date(startYear, startMonth - 1, 26),
+      end: new Date(2027, m - 1, 25)
+    });
+  }
+
+  function fmtISO(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+  function fmtDot(d) {
+    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function fmtMD(d) {
+    return `${d.getMonth() + 1}/${d.getDate()}`;
+  }
+  function getTodayISO() {
+    const now = new Date();
+    return fmtISO(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+  }
+
+  function getCycleDays(cycle) {
+    const out = [];
+    const cur = new Date(cycle.start.getTime());
+    while (cur <= cycle.end) {
+      out.push(new Date(cur.getTime()));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+
+  function findCycleIndexForDate(iso) {
+    for (let i = 0; i < CYCLES.length; i++) {
+      if (iso >= fmtISO(CYCLES[i].start) && iso <= fmtISO(CYCLES[i].end)) return i;
+    }
+    return 0;
+  }
+
+  function getRecord(iso) {
+    const raw = localStorage.getItem(KEY_PREFIX + iso);
+    if (raw !== null) {
+      try {
+        const obj = JSON.parse(raw);
+        if (obj && obj.deleted) return null;
+        return obj;
+      } catch (e) {
+        return null;
+      }
+    }
+    return SEED[iso] || null;
+  }
+
+  function saveRecord(iso, obj) {
+    localStorage.setItem(KEY_PREFIX + iso, JSON.stringify(obj));
+  }
+
+  function deleteRecord(iso) {
+    if (SEED[iso]) {
+      // keep tombstone so seed doesn't reappear
+      localStorage.setItem(KEY_PREFIX + iso, JSON.stringify({ deleted: true }));
+    } else {
+      localStorage.removeItem(KEY_PREFIX + iso);
+    }
+  }
+
+  function getSum(rec) {
+    if (!rec || rec.off) return 0;
+    return (Number(rec.r1) || 0) + (Number(rec.r2) || 0) + (Number(rec.extra) || 0);
+  }
+
+  function num(n) {
+    return Number(n || 0).toLocaleString("ko-KR");
+  }
+
+  // UI state (per device -> sessionStorage)
+  let currentIdx = (() => {
+    const saved = sessionStorage.getItem("dt_cycle");
+    if (saved !== null && CYCLES[Number(saved)]) return Number(saved);
+    return findCycleIndexForDate(getTodayISO());
+  })();
+  let chartMode = sessionStorage.getItem("dt_mode") || "monthly";
+  let selectedBarIdx = -1;
+  let editingISO = "";
+
+  const els = {
+    prevCycle: document.getElementById("prevCycle"),
+    nextCycle: document.getElementById("nextCycle"),
+    cycleTitle: document.getElementById("cycleTitle"),
+    cycleRange: document.getElementById("cycleRange"),
+    cycleDays: document.getElementById("cycleDays"),
+    kpiTotal: document.getElementById("kpiTotal"),
+    kpiWork: document.getElementById("kpiWork"),
+    kpiAvg: document.getElementById("kpiAvg"),
+    kpiMax: document.getElementById("kpiMax"),
+    chartInfo: document.getElementById("chartInfo"),
+    chartBox: document.getElementById("chartBox"),
+    dayList: document.getElementById("dayList"),
+    quickAdd: document.getElementById("quickAdd"),
+    backdrop: document.getElementById("backdrop"),
+    sheetClose: document.getElementById("sheetClose"),
+    sheetTitle: document.getElementById("sheetTitle"),
+    inDate: document.getElementById("inDate"),
+    inOff: document.getElementById("inOff"),
+    countFields: document.getElementById("countFields"),
+    inR1: document.getElementById("inR1"),
+    inR2: document.getElementById("inR2"),
+    inExtra: document.getElementById("inExtra"),
+    inNote: document.getElementById("inNote"),
+    previewSum: document.getElementById("previewSum"),
+    btnSave: document.getElementById("btnSave"),
+    btnDel: document.getElementById("btnDel"),
+    confirmBar: document.getElementById("confirmBar"),
+    confirmNo: document.getElementById("confirmNo"),
+    confirmYes: document.getElementById("confirmYes"),
+    btnOpenReset: document.getElementById("btnOpenReset"),
+    resetBackdrop: document.getElementById("resetBackdrop"),
+    resetClose: document.getElementById("resetClose"),
+    resetCancel: document.getElementById("resetCancel"),
+    resetCycleTitle: document.getElementById("resetCycleTitle"),
+    btnResetCycle: document.getElementById("btnResetCycle"),
+    btnResetAll: document.getElementById("btnResetAll")
+  };
+
+  function calcCycleStats(cycle) {
+    const days = getCycleDays(cycle);
+    let total = 0;
+    let workDays = 0;
+    let maxVal = 0;
+    let maxDate = "";
+    const rows = days.map(d => {
+      const iso = fmtISO(d);
+      const rec = getRecord(iso);
+      const sum = getSum(rec);
+      const hasCount = rec && !rec.off && sum > 0;
+      if (hasCount) {
+        total += sum;
+        workDays += 1;
+        if (sum > maxVal) {
+          maxVal = sum;
+          maxDate = fmtMD(d);
+        }
+      }
+      return {
+        date: d,
+        iso,
+        dow: DOW[d.getDay()],
+        dowIdx: d.getDay(),
+        rec,
+        sum,
+        hasCount,
+        cum: hasCount ? total : null,
+        avg: hasCount ? Math.round(total / workDays) : null
+      };
+    });
+    return {
+      rows,
+      total,
+      workDays,
+      avg: workDays ? Math.round(total / workDays) : 0,
+      maxVal,
+      maxDate
+    };
+  }
+
+  function renderChart(cycle, stats) {
+    let points = [];
+    let avgVal = 0;
+
+    if (chartMode === "weekly") {
+      // Group cycle days into 5 weeks (1주차~5주차)
+      const buckets = [];
+      for (let i = 0; i < stats.rows.length; i += 7) {
+        const slice = stats.rows.slice(i, i + 7);
+        const wSum = slice.reduce((a, r) => a + r.sum, 0);
+        const wWork = slice.filter(r => r.hasCount).length;
+        const wAvg = wWork ? Math.round(wSum / wWork) : 0;
+        const range = `${fmtMD(slice[0].date)}~${fmtMD(slice[slice.length - 1].date)}`;
+        buckets.push({
+          label: `${Math.floor(i / 7) + 1}주차`,
+          sub: `${range} · 일평균 ${num(wAvg)}개`,
+          value: wSum
+        });
+      }
+      points = buckets;
+      const nonZero = points.filter(p => p.value > 0);
+      avgVal = nonZero.length ? Math.round(nonZero.reduce((a, p) => a + p.value, 0) / nonZero.length) : 0;
+    } else if (chartMode === "monthly") {
+      points = stats.rows.map(r => ({
+        label: String(r.date.getDate()),
+        sub: `${fmtMD(r.date)}(${r.dow})` + (r.rec && r.rec.off ? " · 쉬는 날" : ""),
+        value: r.sum
+      }));
+      avgVal = stats.avg;
+    } else {
+      // yearly: 12 cycles
+      points = CYCLES.map(c => {
+        const st = calcCycleStats(c);
+        return {
+          label: c.shortLabel,
+          sub: `${c.label} · ${st.workDays}일 · 일평균 ${num(st.avg)}개`,
+          value: st.total
+        };
+      });
+      const nonZero = points.filter(p => p.value > 0);
+      avgVal = nonZero.length ? Math.round(nonZero.reduce((a, p) => a + p.value, 0) / nonZero.length) : 0;
+    }
+
+    const maxV = Math.max(10, avgVal, ...points.map(p => p.value)) * 1.18;
+    const isDense = points.length > 15;
+    const minW = isDense ? Math.max(640, points.length * 22) : Math.max(300, points.length * 46);
+    const H = 196;
+    const padT = 24;
+    const padB = 30;
+    const padL = 8;
+    const padR = 8;
+    const plotH = H - padT - padB;
+    const step = (minW - padL - padR) / points.length;
+    const barW = Math.max(10, Math.min(34, step * 0.62));
+
+    let svg = `<svg class="chart-svg" viewBox="0 0 ${minW} ${H}" style="min-width:${minW}px" role="img" aria-label="배송개수 그래프">`;
+    // Baseline
+    svg += `<line x1="${padL}" y1="${padT + plotH}" x2="${minW - padR}" y2="${padT + plotH}" stroke="var(--fill-hover)" stroke-width="1"/>`;
+
+    // Bars
+    points.forEach((p, idx) => {
+      const cx = padL + step * idx + step / 2;
+      const h = p.value > 0 ? Math.max(4, (p.value / maxV) * plotH) : 0;
+      const x = cx - barW / 2;
+      const y = padT + plotH - h;
+      const isSel = selectedBarIdx === idx;
+      const fill = p.value === 0 ? "transparent" : (selectedBarIdx === -1 || isSel ? "var(--bar)" : "var(--bar-dim)");
+
+      svg += `<g class="bar-hit" data-idx="${idx}">`;
+      // tall tap hit area
+      svg += `<rect x="${cx - step / 2}" y="${padT}" width="${step}" height="${plotH + padB}" fill="transparent"/>`;
+      if (p.value > 0) {
+        svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(6, barW / 2)}" fill="${fill}"/>`;
+        if (!isDense || isSel || p.value === Math.max(...points.map(pt => pt.value))) {
+          svg += `<text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">${num(p.value)}</text>`;
+        }
+      }
+      // Show label (for monthly show every day)
+      svg += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="${isDense ? 10 : 12}" font-weight="${isSel ? 700 : 500}" fill="${isSel ? "var(--text)" : "var(--quiet)"}">${p.label}</text>`;
+      svg += `</g>`;
+    });
+
+    // Avg dashed line
+    if (avgVal > 0) {
+      const ay = padT + plotH - (avgVal / maxV) * plotH;
+      svg += `<line x1="${padL}" y1="${ay.toFixed(1)}" x2="${minW - padR}" y2="${ay.toFixed(1)}" stroke="var(--avg-line)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    }
+
+    svg += `</svg>`;
+    els.chartBox.innerHTML = svg;
+
+    // Update info text
+    if (selectedBarIdx >= 0 && points[selectedBarIdx]) {
+      const sp = points[selectedBarIdx];
+      els.chartInfo.innerHTML = `<strong>${sp.label}</strong> (${sp.sub}) · <strong>${num(sp.value)}개</strong>`;
+    } else if (chartMode === "weekly") {
+      els.chartInfo.innerHTML = `주간 평균 <strong>${num(avgVal)}개</strong>`;
+    } else if (chartMode === "monthly") {
+      els.chartInfo.innerHTML = `일일 평균 <strong>${num(avgVal)}개</strong> (근무일 기준)`;
+    } else {
+      els.chartInfo.innerHTML = `월 평균 <strong>${num(avgVal)}개</strong>`;
+    }
+
+    els.chartBox.querySelectorAll(".bar-hit").forEach(g => {
+      g.addEventListener("click", () => {
+        const idx = Number(g.dataset.idx);
+        selectedBarIdx = selectedBarIdx === idx ? -1 : idx;
+        renderChart(cycle, stats);
+      });
+    });
+  }
+
+  function render() {
+    const cycle = CYCLES[currentIdx];
+    const stats = calcCycleStats(cycle);
+    const todayISO = getTodayISO();
+
+    els.prevCycle.disabled = currentIdx === 0;
+    els.nextCycle.disabled = currentIdx === CYCLES.length - 1;
+    els.cycleTitle.textContent = cycle.label;
+    els.cycleRange.textContent = `${fmtDot(cycle.start)} ~ ${fmtDot(cycle.end)}`;
+    els.cycleDays.textContent = `${stats.rows.length}일`;
+
+    els.kpiTotal.textContent = num(stats.total);
+    els.kpiWork.textContent = `${stats.workDays}일`;
+    els.kpiAvg.textContent = `${num(stats.avg)}개`;
+    els.kpiMax.textContent = stats.maxVal > 0 ? `${num(stats.maxVal)} (${stats.maxDate})` : "-";
+
+    // Segmented buttons
+    document.querySelectorAll(".seg button").forEach(btn => {
+      const act = btn.dataset.mode === chartMode;
+      btn.classList.toggle("active", act);
+      btn.setAttribute("aria-selected", act ? "true" : "false");
+    });
+
+    renderChart(cycle, stats);
+
+    // Day list
+    let html = "";
+    stats.rows.forEach(r => {
+      const isToday = r.iso === todayISO;
+      const dowClass = r.dowIdx === 6 ? "sat" : (r.dowIdx === 0 ? "sun" : "");
+      let detail = "";
+      if (r.rec && r.rec.off) {
+        detail = `<span class="tag-off">${r.rec.note ? r.rec.note : "쉬는 날"}</span>`;
+      } else if (r.hasCount) {
+        const parts = [];
+        if (r.rec.r1) parts.push(`1차 ${r.rec.r1}`);
+        if (r.rec.r2) parts.push(`2차 ${r.rec.r2}`);
+        if (r.rec.extra) parts.push(`기타 ${r.rec.extra}`);
+        detail = parts.join(" · ") + (r.rec.note ? ` · ${r.rec.note}` : "");
+      } else if (r.rec && r.rec.note) {
+        detail = r.rec.note;
+      }
+
+      const sumText = r.hasCount ? `${num(r.sum)}` : (r.rec && r.rec.off ? "휴무" : "-");
+      const sumCls = r.hasCount ? "" : "empty";
+      const cumHtml = r.hasCount ? `${num(r.cum)}<span class="avg">평균 ${num(r.avg)}</span>` : "";
+
+      html += `
+        <button type="button" class="day-row${isToday ? " today" : ""}" data-iso="${r.iso}">
+          <span class="day-date">${fmtMD(r.date)} <span class="dow ${dowClass}">${r.dow}</span></span>
+          <span class="day-detail">${detail}</span>
+          <span class="day-sum ${sumCls}">${sumText}</span>
+          <span class="day-cum">${cumHtml}</span>
+        </button>`;
+    });
+    els.dayList.innerHTML = html;
+
+    els.dayList.querySelectorAll(".day-row").forEach(btn => {
+      btn.addEventListener("click", () => openSheet(btn.dataset.iso));
+    });
+  }
+
+  function updatePreview() {
+    const isOff = els.inOff.checked;
+    els.countFields.style.opacity = isOff ? "0.4" : "1";
+    els.countFields.style.pointerEvents = isOff ? "none" : "auto";
+    if (isOff) {
+      els.previewSum.textContent = "쉬는 날";
+    } else {
+      const s = (Number(els.inR1.value) || 0) + (Number(els.inR2.value) || 0) + (Number(els.inExtra.value) || 0);
+      els.previewSum.textContent = `${num(s)}개`;
+    }
+  }
+
+  function loadSheetForDate(iso) {
+    editingISO = iso;
+    const rec = getRecord(iso);
+    els.inDate.value = iso;
+    els.inOff.checked = Boolean(rec && rec.off);
+    els.inR1.value = rec && rec.r1 ? rec.r1 : "";
+    els.inR2.value = rec && rec.r2 ? rec.r2 : "";
+    els.inExtra.value = rec && rec.extra ? rec.extra : "";
+    els.inNote.value = rec && rec.note ? rec.note : "";
+    els.confirmBar.classList.remove("show");
+    els.btnDel.style.visibility = rec ? "visible" : "hidden";
+    updatePreview();
+  }
+
+  function openSheet(iso) {
+    loadSheetForDate(iso);
+    els.backdrop.classList.add("open");
+    els.backdrop.setAttribute("aria-hidden", "false");
+  }
+  function closeSheet() {
+    els.backdrop.classList.remove("open");
+    els.backdrop.setAttribute("aria-hidden", "true");
+    els.confirmBar.classList.remove("show");
+  }
+
+  // Events
+  els.prevCycle.addEventListener("click", () => {
+    if (currentIdx > 0) {
+      currentIdx -= 1;
+      selectedBarIdx = -1;
+      sessionStorage.setItem("dt_cycle", String(currentIdx));
+      render();
+    }
+  });
+  els.nextCycle.addEventListener("click", () => {
+    if (currentIdx < CYCLES.length - 1) {
+      currentIdx += 1;
+      selectedBarIdx = -1;
+      sessionStorage.setItem("dt_cycle", String(currentIdx));
+      render();
+    }
+  });
+  document.querySelectorAll(".seg button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      chartMode = btn.dataset.mode;
+      selectedBarIdx = -1;
+      sessionStorage.setItem("dt_mode", chartMode);
+      render();
+    });
+  });
+
+  els.quickAdd.addEventListener("click", () => openSheet(getTodayISO()));
+  els.sheetClose.addEventListener("click", closeSheet);
+  els.backdrop.addEventListener("click", e => {
+    if (e.target === els.backdrop) closeSheet();
+  });
+  els.inDate.addEventListener("change", () => {
+    if (els.inDate.value) loadSheetForDate(els.inDate.value);
+  });
+  [els.inOff, els.inR1, els.inR2, els.inExtra].forEach(el => {
+    el.addEventListener("input", updatePreview);
+    el.addEventListener("change", updatePreview);
+  });
+
+  els.btnSave.addEventListener("click", () => {
+    const iso = els.inDate.value || editingISO;
+    if (!iso) return;
+    const off = els.inOff.checked;
+    const r1 = off ? 0 : Math.max(0, Math.round(Number(els.inR1.value) || 0));
+    const r2 = off ? 0 : Math.max(0, Math.round(Number(els.inR2.value) || 0));
+    const extra = off ? 0 : Math.max(0, Math.round(Number(els.inExtra.value) || 0));
+    const note = els.inNote.value.trim();
+
+    if (!off && r1 === 0 && r2 === 0 && extra === 0 && !note) {
+      deleteRecord(iso);
+    } else {
+      saveRecord(iso, { r1, r2, extra, off, note });
+    }
+    currentIdx = findCycleIndexForDate(iso);
+    sessionStorage.setItem("dt_cycle", String(currentIdx));
+    closeSheet();
+    render();
+  });
+
+  els.btnDel.addEventListener("click", () => {
+    els.confirmBar.classList.add("show");
+  });
+  els.confirmNo.addEventListener("click", () => {
+    els.confirmBar.classList.remove("show");
+  });
+  els.confirmYes.addEventListener("click", () => {
+    if (editingISO) deleteRecord(editingISO);
+    closeSheet();
+    render();
+  });
+
+  // Reset modal handlers
+  function openResetSheet() {
+    const cycle = CYCLES[currentIdx];
+    els.resetCycleTitle.textContent = `${cycle.label}만 초기화`;
+    els.resetBackdrop.classList.add("open");
+    els.resetBackdrop.setAttribute("aria-hidden", "false");
+  }
+  function closeResetSheet() {
+    els.resetBackdrop.classList.remove("open");
+    els.resetBackdrop.setAttribute("aria-hidden", "true");
+  }
+  els.btnOpenReset.addEventListener("click", openResetSheet);
+  els.resetClose.addEventListener("click", closeResetSheet);
+  els.resetCancel.addEventListener("click", closeResetSheet);
+  els.resetBackdrop.addEventListener("click", e => {
+    if (e.target === els.resetBackdrop) closeResetSheet();
+  });
+  els.btnResetCycle.addEventListener("click", () => {
+    const cycle = CYCLES[currentIdx];
+    getCycleDays(cycle).forEach(d => {
+      deleteRecord(fmtISO(d));
+    });
+    selectedBarIdx = -1;
+    closeResetSheet();
+    render();
+  });
+  els.btnResetAll.addEventListener("click", () => {
+    CYCLES.forEach(c => {
+      getCycleDays(c).forEach(d => {
+        deleteRecord(fmtISO(d));
+      });
+    });
+    // Also remove any other d_* keys outside 2027 cycles
+    const toClear = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(KEY_PREFIX)) toClear.push(k);
+    }
+    toClear.forEach(k => {
+      const iso = k.slice(KEY_PREFIX.length);
+      if (SEED[iso]) {
+        localStorage.setItem(k, JSON.stringify({ deleted: true }));
+      } else {
+        localStorage.removeItem(k);
+      }
+    });
+    selectedBarIdx = -1;
+    closeResetSheet();
+    render();
+  });
+
+  render();
+})();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

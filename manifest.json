@@ -1,0 +1,24 @@
+{
+  "name": "배송개수 관리",
+  "short_name": "배송개수",
+  "description": "매일 배송개수 기록, 26일~익월 25일 누계/평균, 주간·월간·연간 그래프",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101114",
+  "theme_color": "#142A4A",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
