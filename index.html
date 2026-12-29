@@ -386,9 +386,9 @@
   }
   .cols-head {
     display: grid;
-    grid-template-columns: 90px 1fr 70px 76px;
-    gap: 8px;
-    padding: 6px 10px 8px;
+    grid-template-columns: 70px 46px 46px 52px 1fr;
+    gap: 6px;
+    padding: 6px 8px 8px;
     font-size: 12px;
     color: var(--quiet);
   }
@@ -407,11 +407,11 @@
     font-family: inherit;
     width: 100%;
     display: grid;
-    grid-template-columns: 90px 1fr 70px 76px;
+    grid-template-columns: 70px 46px 46px 52px 1fr;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     min-height: 50px;
-    padding: 8px 10px;
+    padding: 8px 8px;
     border-radius: 12px;
     text-align: left;
     cursor: pointer;
@@ -419,38 +419,51 @@
   }
   .day-row:active { transform: scale(0.985); background: var(--fill); }
   .day-row.today { background: var(--blue-soft); }
+  .day-date-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
   .day-date {
     display: flex;
     align-items: baseline;
-    gap: 5px;
-    font-size: 15px;
+    gap: 4px;
+    font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
   }
   .dow {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--quiet);
   }
   .dow.sat { color: var(--blue); }
   .dow.sun { color: var(--red); }
-  .day-detail {
-    min-width: 0;
-    font-size: 13px;
+  .day-sub {
+    font-size: 10px;
     color: var(--quiet);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .tag-off {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 600;
     color: var(--amber);
+    font-weight: 600;
+  }
+  .day-cell {
+    text-align: right;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .day-cell.empty {
+    color: var(--faint);
+    font-weight: 400;
   }
   .day-sum {
     text-align: right;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     white-space: nowrap;
   }
@@ -467,8 +480,13 @@
   }
   .day-cum .avg {
     display: block;
-    font-size: 11px;
+    font-size: 10px;
     color: var(--faint);
+  }
+  .hero-breakdown {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.82);
+    margin-top: 6px;
   }
 
   /* Footer prompt link */
@@ -715,6 +733,7 @@
           <span class="hero-num" id="kpiTotal">0</span>
           <span class="hero-unit">개</span>
         </div>
+        <div class="hero-breakdown" id="kpiBreakdown">배송 0 · 반품 0 · 기타 0</div>
       </div>
 
       <div class="hero-stats">
@@ -770,7 +789,8 @@
     </div>
     <div class="cols-head">
       <span>날짜</span>
-      <span>상세 / 메모</span>
+      <span class="num">배송</span>
+      <span class="num">반품</span>
       <span class="num">합계</span>
       <span class="num">누계/평균</span>
     </div>
@@ -968,6 +988,7 @@
     cycleRange: document.getElementById("cycleRange"),
     cycleDays: document.getElementById("cycleDays"),
     kpiTotal: document.getElementById("kpiTotal"),
+    kpiBreakdown: document.getElementById("kpiBreakdown"),
     kpiWork: document.getElementById("kpiWork"),
     kpiAvg: document.getElementById("kpiAvg"),
     kpiMax: document.getElementById("kpiMax"),
@@ -1003,16 +1024,25 @@
   function calcCycleStats(cycle) {
     const days = getCycleDays(cycle);
     let total = 0;
+    let totalR1 = 0;
+    let totalR2 = 0;
+    let totalExtra = 0;
     let workDays = 0;
     let maxVal = 0;
     let maxDate = "";
     const rows = days.map(d => {
       const iso = fmtISO(d);
       const rec = getRecord(iso);
+      const r1 = rec && !rec.off ? (Number(rec.r1) || 0) : 0;
+      const r2 = rec && !rec.off ? (Number(rec.r2) || 0) : 0;
+      const extra = rec && !rec.off ? (Number(rec.extra) || 0) : 0;
       const sum = getSum(rec);
       const hasCount = rec && !rec.off && sum > 0;
       if (hasCount) {
         total += sum;
+        totalR1 += r1;
+        totalR2 += r2;
+        totalExtra += extra;
         workDays += 1;
         if (sum > maxVal) {
           maxVal = sum;
@@ -1025,6 +1055,9 @@
         dow: DOW[d.getDay()],
         dowIdx: d.getDay(),
         rec,
+        r1,
+        r2,
+        extra,
         sum,
         hasCount,
         cum: hasCount ? total : null,
@@ -1034,6 +1067,9 @@
     return {
       rows,
       total,
+      totalR1,
+      totalR2,
+      totalExtra,
       workDays,
       avg: workDays ? Math.round(total / workDays) : 0,
       maxVal,
@@ -1165,6 +1201,7 @@
     els.cycleDays.textContent = `${stats.rows.length}일`;
 
     els.kpiTotal.textContent = num(stats.total);
+    els.kpiBreakdown.textContent = `배송 ${num(stats.totalR1)} · 반품 ${num(stats.totalR2)} · 기타 ${num(stats.totalExtra)}`;
     els.kpiWork.textContent = `${stats.workDays}일`;
     els.kpiAvg.textContent = `${num(stats.avg)}개`;
     els.kpiMax.textContent = stats.maxVal > 0 ? `${num(stats.maxVal)} (${stats.maxDate})` : "-";
@@ -1183,28 +1220,33 @@
     stats.rows.forEach(r => {
       const isToday = r.iso === todayISO;
       const dowClass = r.dowIdx === 6 ? "sat" : (r.dowIdx === 0 ? "sun" : "");
-      let detail = "";
+      let subHtml = "";
       if (r.rec && r.rec.off) {
-        detail = `<span class="tag-off">${r.rec.note ? r.rec.note : "쉬는 날"}</span>`;
-      } else if (r.hasCount) {
-        const parts = [];
-        if (r.rec.r1) parts.push(`배송 ${r.rec.r1}`);
-        if (r.rec.r2) parts.push(`반품 ${r.rec.r2}`);
-        if (r.rec.extra) parts.push(`기타 ${r.rec.extra}`);
-        detail = parts.join(" · ") + (r.rec.note ? ` · ${r.rec.note}` : "");
-      } else if (r.rec && r.rec.note) {
-        detail = r.rec.note;
+        subHtml = `<span class="day-sub tag-off">${r.rec.note ? r.rec.note : "쉬는 날"}</span>`;
+      } else {
+        const notes = [];
+        if (r.extra > 0) notes.push(`기타 ${num(r.extra)}`);
+        if (r.rec && r.rec.note) notes.push(r.rec.note);
+        if (notes.length) subHtml = `<span class="day-sub">${notes.join(" · ")}</span>`;
       }
 
+      const r1Text = r.rec && !r.rec.off && r.r1 > 0 ? num(r.r1) : "-";
+      const r2Text = r.rec && !r.rec.off && r.r2 > 0 ? num(r.r2) : "-";
+      const r1Cls = r.rec && !r.rec.off && r.r1 > 0 ? "" : " empty";
+      const r2Cls = r.rec && !r.rec.off && r.r2 > 0 ? "" : " empty";
       const sumText = r.hasCount ? `${num(r.sum)}` : (r.rec && r.rec.off ? "휴무" : "-");
-      const sumCls = r.hasCount ? "" : "empty";
+      const sumCls = r.hasCount ? "" : " empty";
       const cumHtml = r.hasCount ? `${num(r.cum)}<span class="avg">평균 ${num(r.avg)}</span>` : "";
 
       html += `
         <button type="button" class="day-row${isToday ? " today" : ""}" data-iso="${r.iso}">
-          <span class="day-date">${fmtMD(r.date)} <span class="dow ${dowClass}">${r.dow}</span></span>
-          <span class="day-detail">${detail}</span>
-          <span class="day-sum ${sumCls}">${sumText}</span>
+          <span class="day-date-col">
+            <span class="day-date">${fmtMD(r.date)} <span class="dow ${dowClass}">${r.dow}</span></span>
+            ${subHtml}
+          </span>
+          <span class="day-cell${r1Cls}">${r1Text}</span>
+          <span class="day-cell${r2Cls}">${r2Text}</span>
+          <span class="day-sum${sumCls}">${sumText}</span>
           <span class="day-cum">${cumHtml}</span>
         </button>`;
     });
