@@ -943,10 +943,95 @@
   }
   .confirm-no { background: var(--card); color: var(--text); }
   .confirm-yes { background: var(--red); color: #FFFFFF; }
+  .gate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #0F172A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .gate-overlay.hidden { display: none; }
+  .gate-card {
+    width: 100%;
+    max-width: 340px;
+    background: #1E293B;
+    border-radius: 20px;
+    padding: 28px 22px 24px;
+    text-align: center;
+    color: #F8FAFC;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  .gate-card h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .gate-sub {
+    margin: 0 0 20px;
+    font-size: 13px;
+    color: #94A3B8;
+  }
+  .gate-input {
+    width: 100%;
+    height: 52px;
+    border-radius: 12px;
+    border: 1.5px solid #334155;
+    background: #0F172A;
+    color: #FFFFFF;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-align: center;
+    outline: none;
+    box-sizing: border-box;
+    font-family: inherit;
+    margin-bottom: 12px;
+  }
+  .gate-input:focus { border-color: #60A5FA; }
+  .gate-btn {
+    width: 100%;
+    height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: #2563EB;
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .gate-btn:active { transform: scale(0.98); opacity: 0.92; }
+  .gate-err {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #F87171;
+  }
+  .gate-credit {
+    margin-top: 16px;
+    font-size: 11px;
+    color: #64748B;
+    font-weight: 600;
+  }
 </style>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous"></script>
 </head>
 <body>
+<div class="gate-overlay" id="inviteGate" role="dialog" aria-modal="true" aria-label="초대 코드 입력">
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <h2>배송개수 관리</h2>
+    <p class="gate-sub">초대 코드를 입력하시면 바로 시작할 수 있어요</p>
+    <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
+    <button type="submit" class="gate-btn">입장하기</button>
+    <div class="gate-err" id="gateErr"></div>
+    <div class="gate-credit">Made by Kyoung Hwan</div>
+  </form>
+</div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
   <symbol id="glyph-chevron-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
   <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
@@ -1232,6 +1317,42 @@
 </div>
 
 <script>
+(function() {
+  const GATE_KEY = "auth_gate_v1";
+  const TARGET_HASH = "53de0466a1ffeaf34f328ae5dcf02eeb88fce69db5a762d7b7b42c593def7296";
+  const gate = document.getElementById("inviteGate");
+  if (!gate) return;
+  if (localStorage.getItem(GATE_KEY) === "ok") {
+    gate.classList.add("hidden");
+    return;
+  }
+  const form = document.getElementById("gateForm");
+  const input = document.getElementById("gateInput");
+  const err = document.getElementById("gateErr");
+  async function sha256Hex(str) {
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    return "";
+  }
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const val = (input.value || "").trim();
+    if (!val) { err.textContent = "코드를 입력해 주세요."; return; }
+    const h = await sha256Hex("dt_gate:" + val);
+    if (h === TARGET_HASH) {
+      localStorage.setItem(GATE_KEY, "ok");
+      gate.classList.add("hidden");
+      err.textContent = "";
+    } else {
+      err.textContent = "초대 코드가 맞지 않아요.";
+      input.value = "";
+      input.focus();
+    }
+  });
+})();
+
 (() => {
   const DOW = ["일", "월", "화", "수", "목", "금", "토"];
   const KEY_PREFIX = "d_";
@@ -2075,8 +2196,7 @@
             link: {
               mobileWebUrl: "https://bio525.github.io/delivery-tracker/",
               webUrl: "https://bio525.github.io/delivery-tracker/"
-            },
-            buttonTitle: "앱 열기"
+            }
           });
           els.shareToast.textContent = "카카오톡 공유 창을 열었어요!";
           return;
