@@ -2094,15 +2094,37 @@
     updatePreview();
   }
 
+  // Android Back Button (popstate) support for sheets & chart panel
+  let _fromPop = false;
+  function pushOverlay(name) {
+    try {
+      if (history.state && history.state.dtOverlay === name) return;
+      history.pushState({ dtOverlay: name }, "");
+    } catch (_) {}
+  }
+  function releaseOverlay(name) {
+    if (_fromPop) return;
+    try {
+      if (history.state && history.state.dtOverlay === name) {
+        history.back();
+      }
+    } catch (_) {}
+  }
+
   function openSheet(iso) {
     loadSheetForDate(iso);
-    els.backdrop.classList.add("open");
-    els.backdrop.setAttribute("aria-hidden", "false");
+    if (!els.backdrop.classList.contains("open")) {
+      els.backdrop.classList.add("open");
+      els.backdrop.setAttribute("aria-hidden", "false");
+      pushOverlay("edit");
+    }
   }
   function closeSheet() {
+    const wasOpen = els.backdrop.classList.contains("open");
     els.backdrop.classList.remove("open");
     els.backdrop.setAttribute("aria-hidden", "true");
     els.confirmBar.classList.remove("show");
+    if (wasOpen) releaseOverlay("edit");
   }
 
   // Events
@@ -2132,13 +2154,16 @@
   });
 
   function setChartOpen(open) {
+    const wasOpen = els.chartPanel.classList.contains("open");
     els.chartPanel.classList.toggle("open", open);
     els.btnToggleChart.setAttribute("aria-expanded", open ? "true" : "false");
     sessionStorage.setItem("dt_chart_open", open ? "1" : "0");
     if (open) {
+      if (!wasOpen) pushOverlay("chart");
       render();
       setTimeout(() => els.chartPanel.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
     } else {
+      if (wasOpen) releaseOverlay("chart");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
@@ -2269,12 +2294,17 @@
   function openResetSheet() {
     const cycle = CYCLES[currentIdx];
     els.resetCycleTitle.textContent = `${cycle.label}만 초기화`;
-    els.resetBackdrop.classList.add("open");
-    els.resetBackdrop.setAttribute("aria-hidden", "false");
+    if (!els.resetBackdrop.classList.contains("open")) {
+      els.resetBackdrop.classList.add("open");
+      els.resetBackdrop.setAttribute("aria-hidden", "false");
+      pushOverlay("reset");
+    }
   }
   function closeResetSheet() {
+    const wasOpen = els.resetBackdrop.classList.contains("open");
     els.resetBackdrop.classList.remove("open");
     els.resetBackdrop.setAttribute("aria-hidden", "true");
+    if (wasOpen) releaseOverlay("reset");
   }
   els.btnOpenReset.addEventListener("click", openResetSheet);
   els.resetClose.addEventListener("click", closeResetSheet);
@@ -2326,12 +2356,17 @@
     const g = getGoal();
     els.cfgGoal.value = g ? g : "";
     els.cfgMsg.textContent = "";
-    els.cfgBackdrop.classList.add("open");
-    els.cfgBackdrop.setAttribute("aria-hidden", "false");
+    if (!els.cfgBackdrop.classList.contains("open")) {
+      els.cfgBackdrop.classList.add("open");
+      els.cfgBackdrop.setAttribute("aria-hidden", "false");
+      pushOverlay("cfg");
+    }
   }
   function closeCfgSheet() {
+    const wasOpen = els.cfgBackdrop.classList.contains("open");
     els.cfgBackdrop.classList.remove("open");
     els.cfgBackdrop.setAttribute("aria-hidden", "true");
+    if (wasOpen) releaseOverlay("cfg");
   }
   els.btnOpenCfg.addEventListener("click", openCfgSheet);
   els.cfgClose.addEventListener("click", closeCfgSheet);
@@ -2423,6 +2458,31 @@
       e.target.value = "";
     };
     reader.readAsText(file, "utf-8");
+  });
+
+
+  window.addEventListener("popstate", () => {
+    _fromPop = true;
+    try {
+      if (els.resetBackdrop.classList.contains("open")) {
+        closeResetSheet();
+      } else if (els.cfgBackdrop.classList.contains("open")) {
+        closeCfgSheet();
+      } else if (els.backdrop.classList.contains("open")) {
+        closeSheet();
+      } else if (els.chartPanel.classList.contains("open")) {
+        setChartOpen(false);
+      }
+    } finally {
+      _fromPop = false;
+    }
+  });
+  window.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (els.resetBackdrop.classList.contains("open")) closeResetSheet();
+    else if (els.cfgBackdrop.classList.contains("open")) closeCfgSheet();
+    else if (els.backdrop.classList.contains("open")) closeSheet();
+    else if (els.chartPanel.classList.contains("open")) setChartOpen(false);
   });
 
   render();
