@@ -249,9 +249,9 @@
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
-    min-width: 58px;
+    min-width: 50px;
     height: 36px;
-    padding: 0 14px;
+    padding: 0 11px;
     border-radius: 999px;
     cursor: pointer;
     transition: background 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
@@ -837,9 +837,10 @@
     <div class="card">
       <div class="chart-head">
         <div class="seg" role="tablist" aria-label="그래프 기간 선택">
+          <button type="button" data-mode="daily" role="tab" class="active">일별</button>
           <button type="button" data-mode="weekly" role="tab">주간</button>
-          <button type="button" data-mode="monthly" role="tab" class="active">월간</button>
-          <button type="button" data-mode="yearly" role="tab">연간</button>
+          <button type="button" data-mode="monthly" role="tab">월별</button>
+          <button type="button" data-mode="yearly" role="tab">년도별</button>
         </div>
         <div class="chart-info" id="chartInfo">막대를 누르면 상세 개수가 보여요</div>
       </div>
@@ -847,7 +848,8 @@
         <div class="chart-box" id="chartBox"></div>
       </div>
       <div class="legend" style="flex-wrap:wrap;gap:12px;">
-        <span class="legend-item"><span class="dot-bar"></span>실적</span>
+        <span class="legend-item"><span class="dot-bar" style="background:#2563EB"></span>배송</span>
+        <span class="legend-item"><span class="dot-bar" style="background:#EA580C"></span>반품</span>
         <span class="legend-item"><span class="dot-fc"></span>예상(추세)</span>
         <span class="legend-item"><span class="dot-avg"></span>평균선</span>
         <span class="legend-item"><span class="dot-trend"></span>추세선</span>
@@ -1057,7 +1059,8 @@
     if (saved !== null && CYCLES[Number(saved)]) return Number(saved);
     return findCycleIndexForDate(getTodayISO());
   })();
-  let chartMode = sessionStorage.getItem("dt_mode") || "monthly";
+  let chartMode = sessionStorage.getItem("dt_mode") || "daily";
+  if (!["daily","weekly","monthly","yearly"].includes(chartMode)) chartMode = "daily";
   let selectedBarIdx = -1;
   let editingISO = "";
 
@@ -1294,32 +1297,16 @@
     let points = [];
     let avgVal = 0;
 
-    if (chartMode === "weekly") {
-      const buckets = [];
-      for (let i = 0; i < stats.rows.length; i += 7) {
-        const slice = stats.rows.slice(i, i + 7);
-        const wSum = slice.reduce((a, r) => a + r.sum, 0);
-        const wWork = slice.filter(r => r.hasCount).length;
-        const wAvg = wWork ? Math.round(wSum / wWork) : 0;
-        const range = `${fmtMD(slice[0].date)}~${fmtMD(slice[slice.length - 1].date)}`;
-        buckets.push({
-          label: `${Math.floor(i / 7) + 1}주차`,
-          sub: `${range} · 일평균 ${num(wAvg)}개`,
-          value: wSum,
-          forecast: false,
-          excluded: false
-        });
-      }
-      points = buckets;
-      const nonZero = points.filter(p => p.value > 0);
-      avgVal = nonZero.length ? Math.round(nonZero.reduce((a, p) => a + p.value, 0) / nonZero.length) : 0;
-    } else if (chartMode === "monthly") {
+    if (chartMode === "daily") {
       points = stats.rows.map((r, idx) => {
         const isEx = aiInfo.excludedIds.has(idx);
         const cls = classifyMemo(r.rec && r.rec.note);
         return {
           label: String(r.date.getDate()),
           sub: `${fmtMD(r.date)}(${r.dow})` + (r.rec && r.rec.off ? " · 쉬는 날" : (isEx && cls ? ` · 예외(${cls.kw})` : "")),
+          r1: r.r1,
+          r2: r.r2,
+          extra: r.extra,
           value: r.sum,
           forecast: false,
           excluded: isEx
@@ -1335,6 +1322,9 @@
           points[k] = {
             label: String(stats.rows[k].date.getDate()),
             sub: `${fmtMD(stats.rows[k].date)}(${stats.rows[k].dow}) · 예상`,
+            r1: pred,
+            r2: 0,
+            extra: 0,
             value: pred,
             forecast: true,
             excluded: false
@@ -1343,13 +1333,90 @@
         }
       }
       avgVal = aiInfo.base.length ? Math.round(aiInfo.base.reduce((s, a) => s + a.val, 0) / aiInfo.base.length) : stats.avg;
-    } else {
+    } else if (chartMode === "weekly") {
+      const buckets = [];
+      for (let i = 0; i < stats.rows.length; i += 7) {
+        const slice = stats.rows.slice(i, i + 7);
+        const wR1 = slice.reduce((a, r) => a + r.r1, 0);
+        const wR2 = slice.reduce((a, r) => a + r.r2, 0);
+        const wEx = slice.reduce((a, r) => a + r.extra, 0);
+        const wSum = slice.reduce((a, r) => a + r.sum, 0);
+        const wWork = slice.filter(r => r.hasCount).length;
+        const wAvg = wWork ? Math.round(wSum / wWork) : 0;
+        const range = `${fmtMD(slice[0].date)}~${fmtMD(slice[slice.length - 1].date)}`;
+        buckets.push({
+          label: `${Math.floor(i / 7) + 1}주차`,
+          sub: `${range} · 일평균 ${num(wAvg)}개`,
+          r1: wR1,
+          r2: wR2,
+          extra: wEx,
+          value: wSum,
+          forecast: false,
+          excluded: false
+        });
+      }
+      points = buckets;
+      const nonZero = points.filter(p => p.value > 0);
+      avgVal = nonZero.length ? Math.round(nonZero.reduce((a, p) => a + p.value, 0) / nonZero.length) : 0;
+    } else if (chartMode === "monthly") {
       points = CYCLES.map(c => {
         const st = calcCycleStats(c);
         return {
           label: c.shortLabel,
           sub: `${c.label} · ${st.workDays}일 · 일평균 ${num(st.avg)}개`,
+          r1: st.totalR1,
+          r2: st.totalR2,
+          extra: st.totalExtra,
           value: st.total,
+          forecast: false,
+          excluded: false
+        };
+      });
+      const nonZero = points.filter(p => p.value > 0);
+      avgVal = nonZero.length ? Math.round(nonZero.reduce((a, p) => a + p.value, 0) / nonZero.length) : 0;
+    } else {
+      // yearly: group cycles by year (also include any records saved in other years)
+      const byYear = {};
+      CYCLES.forEach(c => {
+        const st = calcCycleStats(c);
+        if (!byYear[c.year]) byYear[c.year] = { r1: 0, r2: 0, extra: 0, total: 0, workDays: 0 };
+        byYear[c.year].r1 += st.totalR1;
+        byYear[c.year].r2 += st.totalR2;
+        byYear[c.year].extra += st.totalExtra;
+        byYear[c.year].total += st.total;
+        byYear[c.year].workDays += st.workDays;
+      });
+      // Add any extra records outside 2027 cycles if user entered 2025/2026/2028 dates
+      const seenDates = new Set();
+      CYCLES.forEach(c => getCycleDays(c).forEach(d => seenDates.add(fmtISO(d))));
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(KEY_PREFIX)) continue;
+        const iso = k.slice(KEY_PREFIX.length);
+        if (seenDates.has(iso)) continue;
+        const rec = getRecord(iso);
+        if (!rec || rec.off) continue;
+        const sum = getSum(rec);
+        if (sum <= 0) continue;
+        const yr = Number(iso.slice(0, 4)) || 2027;
+        if (!byYear[yr]) byYear[yr] = { r1: 0, r2: 0, extra: 0, total: 0, workDays: 0 };
+        byYear[yr].r1 += Number(rec.r1) || 0;
+        byYear[yr].r2 += Number(rec.r2) || 0;
+        byYear[yr].extra += Number(rec.extra) || 0;
+        byYear[yr].total += sum;
+        byYear[yr].workDays += 1;
+      }
+      const years = Object.keys(byYear).map(Number).sort((a, b) => a - b);
+      points = years.map(y => {
+        const yd = byYear[y];
+        const yAvg = yd.workDays ? Math.round(yd.total / yd.workDays) : 0;
+        return {
+          label: `${y}년`,
+          sub: `근무 ${yd.workDays}일 · 일평균 ${num(yAvg)}개`,
+          r1: yd.r1,
+          r2: yd.r2,
+          extra: yd.extra,
+          value: yd.total,
           forecast: false,
           excluded: false
         };
@@ -1359,7 +1426,7 @@
     }
 
     const rawMax = Math.max(10, avgVal, ...points.map(p => p.value));
-    const maxV = Math.ceil((rawMax * 1.22) / 10) * 10;
+    const maxV = Math.ceil((rawMax * 1.24) / 10) * 10;
     const isDense = points.length > 15;
     const padL = 38;
     const padR = 14;
@@ -1367,16 +1434,21 @@
     const padB = 34;
     const H = 236;
     const plotH = H - padT - padB;
-    const minW = isDense ? Math.max(660, padL + padR + points.length * 22) : Math.max(320, padL + padR + points.length * 48);
-    const step = (minW - padL - padR) / points.length;
-    const barW = Math.max(11, Math.min(36, step * 0.64));
+    const minW = isDense ? Math.max(660, padL + padR + points.length * 22) : Math.max(320, padL + padR + points.length * 54);
+    const step = (minW - padL - padR) / Math.max(1, points.length);
+    const barW = Math.max(11, Math.min(40, step * 0.62));
 
-    const gradId = "barGrad_" + chartMode;
-    let svg = `<svg class="chart-svg" viewBox="0 0 ${minW} ${H}" style="min-width:${minW}px" role="img" aria-label="배송개수 그래프">`;
+    const g1Id = "gradDel_" + chartMode;
+    const g2Id = "gradRet_" + chartMode;
+    let svg = `<svg class="chart-svg" viewBox="0 0 ${minW} ${H}" style="min-width:${minW}px" role="img" aria-label="배송 반품 개수 그래프">`;
     svg += `<defs>
-      <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id="${g1Id}" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#3B82F6"/>
         <stop offset="100%" stop-color="#1D4ED8"/>
+      </linearGradient>
+      <linearGradient id="${g2Id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FB923C"/>
+        <stop offset="100%" stop-color="#EA580C"/>
       </linearGradient>
     </defs>`;
 
@@ -1391,25 +1463,41 @@
     const maxActualVal = Math.max(0, ...points.filter(p => !p.forecast).map(p => p.value));
     points.forEach((p, idx) => {
       const cx = padL + step * idx + step / 2;
-      const h = p.value > 0 ? Math.max(5, (p.value / maxV) * plotH) : 0;
+      const totalH = p.value > 0 ? Math.max(5, (p.value / maxV) * plotH) : 0;
       const x = cx - barW / 2;
-      const y = padT + plotH - h;
+      const topY = padT + plotH - totalH;
       const isSel = selectedBarIdx === idx;
-      if (!p.forecast && !p.excluded && p.value > 0) trendPts.push({ cx, y, x: trendPts.length, val: p.value });
+      if (!p.forecast && !p.excluded && p.value > 0) trendPts.push({ cx, y: topY, x: trendPts.length, val: p.value });
 
       svg += `<g class="bar-hit" data-idx="${idx}">`;
       svg += `<rect x="${cx - step / 2}" y="${padT}" width="${step}" height="${plotH + padB}" fill="transparent"/>`;
       if (p.value > 0) {
         if (p.forecast) {
-          svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(6, barW / 2)}" fill="var(--bar-dim)" stroke="var(--bar)" stroke-width="1.5" stroke-dasharray="3 2"/>`;
-        } else if (p.excluded) {
-          svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(6, barW / 2)}" fill="rgba(245, 158, 11, 0.28)" stroke="#D97706" stroke-width="1.5"/>`;
+          svg += `<rect x="${x.toFixed(1)}" y="${topY.toFixed(1)}" width="${barW.toFixed(1)}" height="${totalH.toFixed(1)}" rx="${Math.min(6, barW / 2)}" fill="var(--bar-dim)" stroke="var(--bar)" stroke-width="1.5" stroke-dasharray="3 2"/>`;
         } else {
-          const op = (selectedBarIdx === -1 || isSel) ? 1 : 0.35;
-          svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(6, barW / 2)}" fill="url(#${gradId})" opacity="${op}"/>`;
+          const op = (selectedBarIdx === -1 || isSel) ? 1 : 0.32;
+          const h1 = p.r1 > 0 ? (p.r1 / p.value) * totalH : 0;
+          const h2 = p.r2 > 0 ? (p.r2 / p.value) * totalH : 0;
+          const hEx = p.extra > 0 ? (p.extra / p.value) * totalH : 0;
+          let curY = padT + plotH;
+          if (h1 > 0) {
+            curY -= h1;
+            svg += `<rect x="${x.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${h1.toFixed(1)}" rx="${(h2 === 0 && hEx === 0) ? Math.min(5, barW / 2) : 2}" fill="url(#${g1Id})" opacity="${op}"/>`;
+          }
+          if (h2 > 0) {
+            curY -= h2;
+            svg += `<rect x="${x.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${h2.toFixed(1)}" rx="${hEx === 0 ? Math.min(5, barW / 2) : 2}" fill="url(#${g2Id})" opacity="${op}"/>`;
+          }
+          if (hEx > 0) {
+            curY -= hEx;
+            svg += `<rect x="${x.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${hEx.toFixed(1)}" rx="${Math.min(5, barW / 2)}" fill="#94A3B8" opacity="${op}"/>`;
+          }
+          if (p.excluded) {
+            svg += `<rect x="${x.toFixed(1)}" y="${topY.toFixed(1)}" width="${barW.toFixed(1)}" height="${totalH.toFixed(1)}" rx="${Math.min(5, barW / 2)}" fill="none" stroke="#D97706" stroke-width="2"/>`;
+          }
         }
         if (!isDense || isSel || (!p.forecast && p.value === maxActualVal) || p.forecast || p.excluded) {
-          svg += `<text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${p.forecast ? "var(--blue)" : (p.excluded ? "var(--amber)" : "var(--text)")}">${num(p.value)}</text>`;
+          svg += `<text x="${cx.toFixed(1)}" y="${(topY - 6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${p.forecast ? "var(--blue)" : (p.excluded ? "var(--amber)" : "var(--text)")}">${num(p.value)}</text>`;
         }
       }
       svg += `<text x="${cx.toFixed(1)}" y="${H - 11}" text-anchor="middle" font-size="${isDense ? 10 : 12}" font-weight="${isSel ? 700 : 500}" fill="${isSel ? "var(--text)" : (p.forecast ? "var(--blue)" : (p.excluded ? "var(--amber)" : "var(--quiet)"))}">${p.label}</text>`;
@@ -1441,13 +1529,16 @@
 
     if (selectedBarIdx >= 0 && points[selectedBarIdx]) {
       const sp = points[selectedBarIdx];
-      els.chartInfo.innerHTML = `<strong>${sp.label}</strong> (${sp.sub}) · <strong>${num(sp.value)}개</strong>`;
+      const bd = sp.forecast ? "" : ` (배송 ${num(sp.r1)} · 반품 ${num(sp.r2)}${sp.extra > 0 ? ` · 기타 ${num(sp.extra)}` : ""})`;
+      els.chartInfo.innerHTML = `<strong>${sp.label}</strong> (${sp.sub}) · <strong>${num(sp.value)}개</strong>${bd}`;
+    } else if (chartMode === "daily") {
+      els.chartInfo.innerHTML = aiInfo.excludedIds.size ? `정상일 평균 <strong>${num(avgVal)}개</strong> (예외 제외)` : `일일 평균 <strong>${num(avgVal)}개</strong> (근무일 기준)`;
     } else if (chartMode === "weekly") {
       els.chartInfo.innerHTML = `주간 평균 <strong>${num(avgVal)}개</strong>`;
     } else if (chartMode === "monthly") {
-      els.chartInfo.innerHTML = aiInfo.excludedIds.size ? `정상일 평균 <strong>${num(avgVal)}개</strong> (예외 제외)` : `일일 평균 <strong>${num(avgVal)}개</strong> (근무일 기준)`;
-    } else {
       els.chartInfo.innerHTML = `월 평균 <strong>${num(avgVal)}개</strong>`;
+    } else {
+      els.chartInfo.innerHTML = `연간 평균 <strong>${num(avgVal)}개</strong>`;
     }
 
     els.chartBox.querySelectorAll(".bar-hit").forEach(g => {
