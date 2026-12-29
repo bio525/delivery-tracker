@@ -224,6 +224,42 @@
     transition: transform 120ms ease-out, opacity 120ms ease-out;
   }
   .hero-cta:active { transform: scale(0.97); opacity: 0.92; }
+  .hero-btns {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .hero-cta-sec {
+    appearance: none;
+    border: 0;
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    border-radius: 12px;
+    height: 46px;
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .hero-cta-sec:active { transform: scale(0.97); background: rgba(255, 255, 255, 0.24); }
+  .chart-panel {
+    display: none;
+  }
+  .chart-panel.open {
+    display: block;
+  }
+  @media (min-width: 760px) {
+    .top-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 
   /* Chart Card */
   .chart-head {
@@ -781,6 +817,7 @@
   <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
   <symbol id="glyph-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
   <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="glyph-chart-bar" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></symbol>
   <symbol id="glyph-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
 </svg>
 <div class="wrap">
@@ -829,13 +866,25 @@
         </div>
       </div>
 
-      <button type="button" class="hero-cta" id="quickAdd">
-        <svg class="glyph" style="width:18px;height:18px" aria-hidden="true"><use href="#glyph-plus"></use></svg>
-        오늘 배송 기록하기
-      </button>
+      <div class="hero-btns">
+        <button type="button" class="hero-cta" id="quickAdd">
+          <svg class="glyph" style="width:18px;height:18px" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+          오늘 배송 기록하기
+        </button>
+        <button type="button" class="hero-cta-sec" id="btnToggleChart" aria-expanded="false">
+          <svg class="glyph" style="width:17px;height:17px" aria-hidden="true"><use href="#glyph-chart-bar"></use></svg>
+          그래프
+        </button>
+      </div>
     </div>
 
-    <div class="card">
+    <div class="card chart-panel" id="chartPanel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <strong style="font-size:16px;">그래프 · 물량 예측</strong>
+        <button type="button" class="icon-btn" id="btnCloseChart" aria-label="그래프 닫기">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+        </button>
+      </div>
       <div class="chart-head">
         <div class="seg" role="tablist" aria-label="그래프 기간 선택">
           <button type="button" data-mode="daily" role="tab" class="active">일별</button>
@@ -1081,6 +1130,9 @@
     aiCard: document.getElementById("aiCard"),
     dayList: document.getElementById("dayList"),
     quickAdd: document.getElementById("quickAdd"),
+    btnToggleChart: document.getElementById("btnToggleChart"),
+    btnCloseChart: document.getElementById("btnCloseChart"),
+    chartPanel: document.getElementById("chartPanel"),
     backdrop: document.getElementById("backdrop"),
     sheetClose: document.getElementById("sheetClose"),
     sheetTitle: document.getElementById("sheetTitle"),
@@ -1685,6 +1737,23 @@
     });
   });
 
+  function setChartOpen(open) {
+    els.chartPanel.classList.toggle("open", open);
+    els.btnToggleChart.setAttribute("aria-expanded", open ? "true" : "false");
+    sessionStorage.setItem("dt_chart_open", open ? "1" : "0");
+    if (open) {
+      render();
+      setTimeout(() => els.chartPanel.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+    }
+  }
+  if (sessionStorage.getItem("dt_chart_open") === "1") {
+    els.chartPanel.classList.add("open");
+    els.btnToggleChart.setAttribute("aria-expanded", "true");
+  }
+  els.btnToggleChart.addEventListener("click", () => {
+    setChartOpen(!els.chartPanel.classList.contains("open"));
+  });
+  els.btnCloseChart.addEventListener("click", () => setChartOpen(false));
   els.quickAdd.addEventListener("click", () => openSheet(getTodayISO()));
   els.sheetClose.addEventListener("click", closeSheet);
   els.backdrop.addEventListener("click", e => {
