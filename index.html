@@ -1175,7 +1175,7 @@
     return { slope, intercept };
   }
 
-  const EXCEPT_KW = ["아픔","아파","아팠","감기","몸살","병원","진료","조퇴","반차","외출","사고","고장","수리","지연","폭설","태풍","경조사","결혼","장례","피곤","컨디션","허리","무리","일찍","휴무","휴가","연차","병가","응급"];
+  const EXCEPT_KW = ["아픔","아파","아팠","감기","몸살","병원","진료","조퇴","반차","외출","사고","고장","수리","지연","폭설","태풍","경조사","결혼","장례","피곤","컨디션","허리","무리","일찍","휴무","휴가","연차","병가","응급","오전만","오후만","못함","못했","단축","중단","반만"];
   const PEAK_KW = ["명절","설날","추석","성수기","행사","폭주","세일","특수","블프","연말","크리스마스","대목","물량많","물량 많"];
   const WEATHER_KW = ["눈","폭우","비옴","비 옴","한파","폭염","빙판","살얼음","우천","장마"];
 
@@ -1224,29 +1224,34 @@
       return { base: allActive, reg: null, excludedIds: new Set() };
     }
 
-    const useNormal = normalActive.length >= 2;
+    const useNormal = normalActive.length >= 1;
     const base = useNormal ? normalActive : allActive;
     const excludedIds = new Set(useNormal ? excluded.map(e => e.idx) : []);
 
-    const reg = calcLinearTrend(base.map(a => ({ x: a.x, y: a.val })));
+    const baseAvg = Math.round(base.reduce((s, a) => s + a.val, 0) / base.length);
+    const hasTrend = base.length >= 2;
+    const reg = hasTrend ? calcLinearTrend(base.map(a => ({ x: a.x, y: a.val }))) : { slope: 0, intercept: baseAvg };
     const slope = reg.slope;
-    const nextPred = Math.max(0, Math.round(reg.intercept + slope * base.length));
+    const nextPred = hasTrend ? Math.max(0, Math.round(reg.intercept + slope * base.length)) : baseAvg;
     const recent3 = base.slice(-3);
     const recentAvg = Math.round(recent3.reduce((s, a) => s + a.val, 0) / recent3.length);
-    const baseAvg = Math.round(base.reduce((s, a) => s + a.val, 0) / base.length);
     const pctThreshold = Math.max(5, baseAvg * 0.03);
 
     let badgeCls = "flat";
-    let badgeTxt = "보합세 →";
-    let descTxt = `하루 평균 변화가 작아 <strong>비슷한 물량</strong>이 이어질 가능성이 높아요.`;
-    if (slope > pctThreshold) {
-      badgeCls = "up";
-      badgeTxt = `증가 추세 ▲ (+${num(Math.round(slope))}/일)`;
-      descTxt = `정상일 흐름상 물량이 하루 약 <strong>${num(Math.round(slope))}개씩 늘어나는 추세</strong>예요.`;
-    } else if (slope < -pctThreshold) {
-      badgeCls = "down";
-      badgeTxt = `감소 추세 ▼ (${num(Math.round(slope))}/일)`;
-      descTxt = `정상일 흐름상 물량이 하루 약 <strong>${num(Math.abs(Math.round(slope)))}개씩 줄어드는 추세</strong>예요.`;
+    let badgeTxt = "기준일 추정";
+    let descTxt = `정상일 <strong>${num(baseAvg)}개</strong> 기준으로 예상했어요. 정상일이 2일 이상 쌓이면 증감 추세도 계산해요.`;
+    if (hasTrend) {
+      badgeTxt = "보합세 →";
+      descTxt = `하루 평균 변화가 작아 <strong>비슷한 물량</strong>이 이어질 가능성이 높아요.`;
+      if (slope > pctThreshold) {
+        badgeCls = "up";
+        badgeTxt = `증가 추세 ▲ (+${num(Math.round(slope))}/일)`;
+        descTxt = `정상일 흐름상 물량이 하루 약 <strong>${num(Math.round(slope))}개씩 늘어나는 추세</strong>예요.`;
+      } else if (slope < -pctThreshold) {
+        badgeCls = "down";
+        badgeTxt = `감소 추세 ▼ (${num(Math.round(slope))}/일)`;
+        descTxt = `정상일 흐름상 물량이 하루 약 <strong>${num(Math.abs(Math.round(slope)))}개씩 줄어드는 추세</strong>예요.`;
+      }
     }
 
     const lastIdx = allActive[allActive.length - 1].idx;
@@ -1313,7 +1318,7 @@
           excluded: isEx
         };
       });
-      if (aiInfo.reg && aiInfo.base.length >= 2) {
+      if (aiInfo.reg && aiInfo.base.length >= 1) {
         const lastActiveIdx = stats.rows.reduce((m, r, i) => r.hasCount ? i : m, -1);
         let stepAdded = 0;
         for (let k = lastActiveIdx + 1; k < stats.rows.length && stepAdded < 3; k++) {
