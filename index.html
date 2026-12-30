@@ -1495,7 +1495,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.63</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.64</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -1526,7 +1526,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.63</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.64</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -1643,11 +1643,7 @@
       <div class="list-head-right">
         <button type="button" class="btn-reset" style="color:var(--text)" id="btnOpenCfg">
           <svg class="glyph" style="width:14px;height:14px" aria-hidden="true"><use href="#glyph-settings"></use></svg>
-          단가·백업
-        </button>
-        <button type="button" class="btn-reset" id="btnOpenReset">
-          <svg class="glyph" style="width:14px;height:14px" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
-          초기화
+          설정
         </button>
       </div>
     </div>
@@ -1831,7 +1827,7 @@
 <div class="backdrop" id="cfgBackdrop" aria-hidden="true" inert>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
     <div class="sheet-head">
-      <h3 id="cfgTitle">단가 · 목표 · 백업</h3>
+      <h3 id="cfgTitle">설정</h3>
       <button type="button" class="icon-btn" id="cfgClose" aria-label="닫기">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
       </button>
@@ -1885,7 +1881,11 @@
         </label>
       </div>
       <div class="cfg-msg" id="cfgMsg"></div>
-      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border, #E2E8F0);">
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border, rgba(148,163,184,0.22));display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn-reset" id="btnOpenReset" style="width:100%;justify-content:center;padding:11px 14px;border-radius:12px;border:1px solid rgba(248,113,113,0.38);background:rgba(248,113,113,0.10);color:#F87171;font-size:13px;font-weight:700;">
+          <svg class="glyph" style="width:15px;height:15px" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+          기록 초기화
+        </button>
         <a href="https://open.kakao.com/o/s3bxPG3i" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;background:#FEE500;color:#191919;font-size:14px;font-weight:700;text-decoration:none;">💬 개선 요청 · 개발자 문의 (카톡)</a>
       </div>
     </div>
@@ -3091,7 +3091,7 @@
     els.resetBackdrop.setAttribute("inert", "");
     if (wasOpen) releaseOverlay("reset");
   }
-  els.btnOpenReset.addEventListener("click", openResetSheet);
+  els.btnOpenReset.addEventListener("click", () => { closeCfgSheet(); setTimeout(openResetSheet, 40); });
   els.resetClose.addEventListener("click", closeResetSheet);
   els.resetCancel.addEventListener("click", closeResetSheet);
   els.resetBackdrop.addEventListener("click", e => {
