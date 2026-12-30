@@ -1472,7 +1472,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v59</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v60</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -1503,7 +1503,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v59</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v60</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -2578,7 +2578,7 @@
         if (p.forecast) {
           svg += `<rect x="${x.toFixed(1)}" y="${topY.toFixed(1)}" width="${barW.toFixed(1)}" height="${totalH.toFixed(1)}" rx="${Math.min(5, barW / 2)}" fill="rgba(96,165,250,0.18)" stroke="#60A5FA" stroke-width="1.5" stroke-dasharray="3 2"/>`;
         } else {
-          const op = (selectedBarIdx === -1 || isSel) ? (p.excluded ? 0.5 : 1) : 0.3;
+          const op = (selectedBarIdx === -1 || isSel) ? (p.excluded ? 0.78 : 1) : 0.32;
           const h1 = p.r1 > 0 ? (p.r1 / p.value) * totalH : 0;
           const hStop = p.stop > 0 ? (p.stop / p.value) * totalH : 0;
           const h2 = p.r2 > 0 ? (p.r2 / p.value) * totalH : 0;
@@ -2601,13 +2601,11 @@
             svg += `<rect x="${x.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${hEx.toFixed(1)}" rx="${Math.min(5, barW / 2)}" fill="#94A3B8" opacity="${op}"/>`;
           }
           if (p.excluded) {
-            svg += `<rect x="${x.toFixed(1)}" y="${topY.toFixed(1)}" width="${barW.toFixed(1)}" height="${totalH.toFixed(1)}" rx="${Math.min(5, barW / 2)}" fill="none" stroke="#FBBF24" stroke-width="2"/>`;
+            svg += `<rect x="${x.toFixed(1)}" y="${topY.toFixed(1)}" width="${barW.toFixed(1)}" height="${totalH.toFixed(1)}" rx="${Math.min(5, barW / 2)}" fill="none" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="3 2"/>`;
           }
         }
-        if (!isDense || isSel || (!p.forecast && p.value === maxActualVal) || p.forecast || p.excluded) {
-          const valColor = p.forecast ? '#93C5FD' : (p.excluded ? '#FBBF24' : '#F8FAFC');
-          svg += `<text x="${cx.toFixed(1)}" y="${(topY - 6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${valColor}">${num(p.value)}</text>`;
-        }
+        const valColor = p.forecast ? '#93C5FD' : (p.excluded ? '#FBBF24' : '#F8FAFC');
+        svg += `<text x="${cx.toFixed(1)}" y="${(topY - 8).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${valColor}">${num(p.value)}</text>`;
       }
       const lblColor = isSel ? '#FFFFFF' : (p.forecast ? '#93C5FD' : (p.excluded ? '#FBBF24' : '#CBD5E1'));
       svg += `<text x="${cx.toFixed(1)}" y="${H - 11}" text-anchor="middle" font-size="${isDense ? 10 : 12}" font-weight="${isSel ? 700 : 500}" fill="${lblColor}">${p.label}</text>`;
@@ -2627,7 +2625,7 @@
 
     if (avgVal > 0) {
       const ay = padT + plotH - (avgVal / maxV) * plotH;
-      svg += `<line x1="${padL}" y1="${ay.toFixed(1)}" x2="${minW - padR}" y2="${ay.toFixed(1)}" stroke="#34D399" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+      svg += `<line x1="${padL}" y1="${ay.toFixed(1)}" x2="${minW - padR}" y2="${ay.toFixed(1)}" stroke="#F87171" stroke-width="1.5" stroke-dasharray="5 4"/>`;
       const tag = `평균 ${num(avgVal)}`;
       const tagW = tag.length * 7.5 + 12;
       svg += `<rect x="${minW - padR - tagW}" y="${(ay - 10).toFixed(1)}" width="${tagW}" height="18" rx="9" fill="#34D399"/>`;
