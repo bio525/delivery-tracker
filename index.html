@@ -2051,6 +2051,131 @@
     color: #93C5FD;
     margin-bottom: 4px;
   }
+  /* ===== v0.83 BULK IMPORT (QUICK MONTH + TEXT PASTE) ===== */
+  .bulk-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: rgba(148, 163, 184, 0.10);
+    border: 1px solid rgba(148, 163, 184, 0.20);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 12px;
+  }
+  .bulk-tab {
+    appearance: none;
+    height: 36px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 140ms ease, color 140ms ease;
+  }
+  .bulk-tab.active {
+    background: #3B82F6;
+    color: #FFFFFF;
+  }
+  .bulk-scroll {
+    max-height: 46dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.28);
+    padding: 6px;
+    margin-bottom: 10px;
+  }
+  .bulk-hdr, .bulk-row {
+    display: grid;
+    grid-template-columns: 58px 1fr 1fr 1fr 44px;
+    gap: 5px;
+    align-items: center;
+    padding: 4px 2px;
+  }
+  .bulk-hdr {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: center;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+  }
+  .bulk-hdr span:first-child { text-align: left; padding-left: 2px; }
+  .bulk-date {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .bulk-date.sun { color: #F87171; }
+  .bulk-date.sat { color: #60A5FA; }
+  .bulk-inp {
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    padding: 0 4px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(148, 163, 184, 0.10);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    box-sizing: border-box;
+  }
+  .bulk-inp:disabled { opacity: 0.35; }
+  .bulk-off-btn {
+    appearance: none;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    background: rgba(148, 163, 184, 0.08);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0;
+  }
+  .bulk-off-btn.on {
+    border-color: #F59E0B;
+    background: rgba(245, 158, 11, 0.20);
+    color: #FBBF24;
+  }
+  .bulk-textarea {
+    width: 100%;
+    min-height: 128px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    background: rgba(148, 163, 184, 0.10);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    box-sizing: border-box;
+    resize: vertical;
+    margin-bottom: 8px;
+  }
+  .bulk-prev-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .bulk-prev-tbl th, .bulk-prev-tbl td {
+    padding: 6px 4px;
+    text-align: center;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .bulk-prev-tbl th { color: var(--muted); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -2061,7 +2186,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.82</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.83</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -2092,7 +2217,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.82</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.83</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -2488,6 +2613,9 @@
       </div>
       <div class="cfg-msg" id="cfgMsg"></div>
       <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border, rgba(148,163,184,0.22));display:flex;flex-direction:column;gap:8px;">
+        <button type="button" id="btnOpenBulkImport" style="width:100%;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:12px;border:1px solid rgba(59,130,246,0.45);background:rgba(59,130,246,0.14);color:#93C5FD;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;">
+          ⚡ 과거 기록 한 번에 가져오기 (표 · 복붙)
+        </button>
         <button type="button" class="btn-reset" id="btnOpenReset" style="width:100%;justify-content:center;padding:11px 14px;border-radius:12px;border:1px solid rgba(248,113,113,0.38);background:rgba(248,113,113,0.10);color:#F87171;font-size:13px;font-weight:700;">
           <svg class="glyph" style="width:15px;height:15px" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
           기록 초기화
@@ -3342,6 +3470,7 @@
       });
     });
   }
+  window.__dtRender = function() { render(); };
   function render() {
     const owner = getOwnerName();
     if (owner) {
@@ -4824,6 +4953,62 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 
+
+<div class="backdrop" id="bulkBackdrop" aria-hidden="true" inert>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bulkTitle">
+    <div class="sheet-head">
+      <h3 id="bulkTitle">과거 기록 한 번에 가져오기</h3>
+      <button type="button" class="icon-btn" id="bulkClose" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+
+    <div class="bulk-tabs" role="tablist">
+      <button type="button" class="bulk-tab active" id="bulkTabGrid">한 달 빠른 입력</button>
+      <button type="button" class="bulk-tab" id="bulkTabPaste">메모 · 카톡 복붙</button>
+    </div>
+
+    <div id="bulkPaneGrid">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <button type="button" class="icon-btn" id="bulkPrevMonth" aria-label="이전 정산월">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+        </button>
+        <div style="font-size:15px;font-weight:800;" id="bulkMonthLabel">2026년 12월 정산</div>
+        <button type="button" class="icon-btn" id="bulkNextMonth" aria-label="다음 정산월">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      </div>
+      <div class="bulk-scroll">
+        <div class="bulk-hdr">
+          <span>날짜</span>
+          <span style="color:#60A5FA;">배송</span>
+          <span style="color:#FBBF24;">중단</span>
+          <span style="color:#FB7185;">반품</span>
+          <span>휴무</span>
+        </div>
+        <div id="bulkGridRows"></div>
+      </div>
+      <div id="bulkGridMsg" style="font-size:12px;font-weight:700;color:#93C5FD;text-align:center;min-height:18px;margin-bottom:6px;"></div>
+      <button type="button" class="btn-save" id="btnBulkGridSave" style="width:100%;">이 달 전체 한 번에 저장</button>
+    </div>
+
+    <div id="bulkPanePaste" style="display:none;">
+      <div style="font-size:12px;color:var(--muted);line-height:1.45;margin-bottom:8px;">
+        예전에 적어 둔 메모나 카톡 내용을 그대로 붙여넣어 주세요.<br>
+        예) <code style="color:#93C5FD;">12/26 320</code> · <code style="color:#93C5FD;">27일 배송280 반품5</code> · <code style="color:#93C5FD;">12/30 휴무</code>
+      </div>
+      <textarea id="bulkPasteInput" class="bulk-textarea" placeholder="12/26 320&#10;12/27 배송 280 중단 2 반품 5&#10;12/28 341 1 14&#10;12/30 휴무"></textarea>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button type="button" id="btnBulkParse" style="flex:1;height:42px;border-radius:12px;border:1px solid rgba(59,130,246,0.45);background:rgba(59,130,246,0.16);color:#93C5FD;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;">미리보기 분석</button>
+        <button type="button" id="btnBulkClear" style="height:42px;padding:0 14px;border-radius:12px;border:1px solid rgba(148,163,184,0.24);background:rgba(148,163,184,0.10);color:var(--muted);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;">지우기</button>
+      </div>
+      <div id="bulkPreviewWrap" class="bulk-scroll" style="display:none;max-height:26dvh;"></div>
+      <div id="bulkPasteMsg" style="font-size:12px;font-weight:700;color:#93C5FD;text-align:center;min-height:18px;margin-bottom:6px;"></div>
+      <button type="button" class="btn-save" id="btnBulkPasteSave" style="width:100%;" disabled>분석된 기록 한 번에 저장</button>
+    </div>
+  </div>
+</div>
+
 <div class="backdrop" id="noticeBackdrop" aria-hidden="true" inert>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
     <div class="sheet-head">
@@ -4993,6 +5178,245 @@ if ("serviceWorker" in navigator) {
     }
   }
   initNotice();
+
+
+  // v0.83 Self-contained Bulk Import (Quick Month Grid + Smart Text Paste)
+  (function () {
+    const KEY_PREFIX = "d_";
+    const bulkBackdrop = document.getElementById("bulkBackdrop");
+    const bulkClose = document.getElementById("bulkClose");
+    const btnOpenBulk = document.getElementById("btnOpenBulkImport");
+    const tabGrid = document.getElementById("bulkTabGrid");
+    const tabPaste = document.getElementById("bulkTabPaste");
+    const paneGrid = document.getElementById("bulkPaneGrid");
+    const panePaste = document.getElementById("bulkPanePaste");
+    const bulkPrev = document.getElementById("bulkPrevMonth");
+    const bulkNext = document.getElementById("bulkNextMonth");
+    const bulkMonthLbl = document.getElementById("bulkMonthLabel");
+    const bulkGridRows = document.getElementById("bulkGridRows");
+    const bulkGridMsg = document.getElementById("bulkGridMsg");
+    const btnBulkGridSave = document.getElementById("btnBulkGridSave");
+    const pasteInp = document.getElementById("bulkPasteInput");
+    const btnParse = document.getElementById("btnBulkParse");
+    const btnClear = document.getElementById("btnBulkClear");
+    const prevWrap = document.getElementById("bulkPreviewWrap");
+    const pasteMsg = document.getElementById("bulkPasteMsg");
+    const btnPasteSave = document.getElementById("btnBulkPasteSave");
+
+    let by = new Date().getFullYear();
+    let bm = new Date().getMonth() + 1;
+    if (new Date().getDate() >= 26) { bm += 1; if (bm > 12) { bm = 1; by += 1; } }
+    let parsedRows = [];
+
+    function getRec(iso) {
+      try {
+        const raw = localStorage.getItem(KEY_PREFIX + iso);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+    function setRec(iso, obj) {
+      try { localStorage.setItem(KEY_PREFIX + iso, JSON.stringify(obj)); } catch (_) {}
+    }
+    function refreshMain() {
+      try { if (typeof window.__dtRender === "function") window.__dtRender(); } catch (_) {}
+    }
+    function cycleDates(y, m) {
+      const start = new Date(y, m - 2, 26);
+      const end = new Date(y, m - 1, 25);
+      const out = [];
+      const c = new Date(start);
+      while (c <= end) {
+        const yy = c.getFullYear(), mm = c.getMonth() + 1, dd = c.getDate();
+        out.push({ y: yy, m: mm, d: dd, dow: c.getDay(), iso: `${yy}-${String(mm).padStart(2,"0")}-${String(dd).padStart(2,"0")}` });
+        c.setDate(c.getDate() + 1);
+      }
+      return out;
+    }
+    function renderGrid() {
+      if (!bulkGridRows) return;
+      bulkMonthLbl.textContent = `${by}년 ${bm}월 정산`;
+      const dates = cycleDates(by, bm);
+      bulkGridRows.innerHTML = dates.map(it => {
+        const rec = getRec(it.iso);
+        const isOff = Boolean(rec && rec.off);
+        const r1 = rec && !isOff && Number(rec.r1) > 0 ? Number(rec.r1) : "";
+        const st = rec && !isOff && Number(rec.stop) > 0 ? Number(rec.stop) : "";
+        const r2 = rec && !isOff && Number(rec.r2) > 0 ? Number(rec.r2) : "";
+        const dCls = it.dow === 0 ? "sun" : (it.dow === 6 ? "sat" : "");
+        return `<div class="bulk-row" data-iso="${it.iso}">
+          <span class="bulk-date ${dCls}">${it.m}/${it.d}</span>
+          <input type="number" class="bulk-inp b-r1" inputmode="numeric" min="0" placeholder="0" value="${r1}" ${isOff ? "disabled" : ""}>
+          <input type="number" class="bulk-inp b-st" inputmode="numeric" min="0" placeholder="0" value="${st}" ${isOff ? "disabled" : ""}>
+          <input type="number" class="bulk-inp b-r2" inputmode="numeric" min="0" placeholder="0" value="${r2}" ${isOff ? "disabled" : ""}>
+          <button type="button" class="bulk-off-btn${isOff ? " on" : ""}">${isOff ? "휴무" : "ON"}</button>
+        </div>`;
+      }).join("");
+      bulkGridRows.querySelectorAll(".bulk-row").forEach(row => {
+        const offBtn = row.querySelector(".bulk-off-btn");
+        const inps = row.querySelectorAll("input");
+        offBtn.addEventListener("click", () => {
+          const on = offBtn.classList.toggle("on");
+          offBtn.textContent = on ? "휴무" : "ON";
+          inps.forEach(inp => { inp.disabled = on; if (on) inp.value = ""; });
+        });
+      });
+    }
+
+    function openBulk() {
+      if (!bulkBackdrop) return;
+      // Close cfgBackdrop cleanly first
+      const cfg = document.getElementById("cfgBackdrop");
+      if (cfg) { cfg.classList.remove("open"); cfg.setAttribute("aria-hidden", "true"); cfg.setAttribute("inert", ""); }
+      bulkGridMsg.textContent = "";
+      pasteMsg.textContent = "";
+      renderGrid();
+      bulkBackdrop.removeAttribute("inert");
+      bulkBackdrop.classList.add("open");
+      bulkBackdrop.setAttribute("aria-hidden", "false");
+    }
+    function closeBulk() {
+      if (!bulkBackdrop) return;
+      try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (_) {}
+      bulkBackdrop.classList.remove("open");
+      bulkBackdrop.setAttribute("aria-hidden", "true");
+      bulkBackdrop.setAttribute("inert", "");
+    }
+
+    function setTab(which) {
+      const isGrid = which === "grid";
+      tabGrid.classList.toggle("active", isGrid);
+      tabPaste.classList.toggle("active", !isGrid);
+      paneGrid.style.display = isGrid ? "block" : "none";
+      panePaste.style.display = isGrid ? "none" : "block";
+    }
+
+    if (btnOpenBulk) btnOpenBulk.addEventListener("click", openBulk);
+    if (bulkClose) bulkClose.addEventListener("click", closeBulk);
+    if (bulkBackdrop) bulkBackdrop.addEventListener("click", e => { if (e.target === bulkBackdrop) closeBulk(); });
+    if (tabGrid) tabGrid.addEventListener("click", () => setTab("grid"));
+    if (tabPaste) tabPaste.addEventListener("click", () => setTab("paste"));
+    if (bulkPrev) bulkPrev.addEventListener("click", () => { bm -= 1; if (bm < 1) { bm = 12; by -= 1; } renderGrid(); bulkGridMsg.textContent = ""; });
+    if (bulkNext) bulkNext.addEventListener("click", () => { bm += 1; if (bm > 12) { bm = 1; by += 1; } renderGrid(); bulkGridMsg.textContent = ""; });
+
+    if (btnBulkGridSave) btnBulkGridSave.addEventListener("click", () => {
+      let saved = 0;
+      bulkGridRows.querySelectorAll(".bulk-row").forEach(row => {
+        const iso = row.dataset.iso;
+        const isOff = row.querySelector(".bulk-off-btn").classList.contains("on");
+        const r1 = Math.max(0, Math.round(Number(row.querySelector(".b-r1").value) || 0));
+        const st = Math.max(0, Math.round(Number(row.querySelector(".b-st").value) || 0));
+        const r2 = Math.max(0, Math.round(Number(row.querySelector(".b-r2").value) || 0));
+        const old = getRec(iso);
+        const note = (old && old.note) || "";
+        if (isOff) {
+          setRec(iso, { r1: 0, stop: 0, r2: 0, extra: 0, off: true, note });
+          saved += 1;
+        } else if (r1 > 0 || st > 0 || r2 > 0) {
+          setRec(iso, { r1, stop: st, r2, extra: 0, off: false, note });
+          saved += 1;
+        }
+      });
+      refreshMain();
+      bulkGridMsg.textContent = `${saved}일치 기록 저장 완료!`;
+      setTimeout(() => { closeBulk(); }, 700);
+    });
+
+    // Smart Korean Memo / KakaoTalk Text Parser
+    function parseMemoLines(text) {
+      const now = new Date();
+      const defY = now.getFullYear();
+      const defM = now.getMonth() + 1;
+      const results = [];
+      const lines = (text || "").split(/\r?\n/);
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        let y = defY, m = defM, d = 0, rest = line;
+        // 1) YYYY-MM-DD or YYYY.MM.DD or YYYY/MM/DD
+        let mt = line.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})\s*(.*)$/);
+        if (mt) { y = Number(mt[1]); m = Number(mt[2]); d = Number(mt[3]); rest = mt[4]; }
+        else {
+          // 2) MM/DD or MM-DD or MM.DD
+          mt = line.match(/^(\d{1,2})[./-](\d{1,2})\s*(.*)$/);
+          if (mt) {
+            m = Number(mt[1]); d = Number(mt[2]); rest = mt[3];
+            // Smart year guess (e.g. entering Dec 26 in Jan)
+            if (m - defM >= 6) y = defY - 1;
+          } else {
+            // 3) 12월 26일 or 26일
+            mt = line.match(/^(?:(\d{1,2})월\s*)?(\d{1,2})일\s*(.*)$/);
+            if (mt) { if (mt[1]) m = Number(mt[1]); d = Number(mt[2]); rest = mt[3]; }
+          }
+        }
+        if (!d || m < 1 || m > 12 || d < 1 || d > 31) continue;
+        const iso = `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+        if (/휴무|쉬는\s*날|쉬는날|휴일|오프/.test(rest)) {
+          results.push({ iso, r1: 0, stop: 0, r2: 0, off: true });
+          continue;
+        }
+        let r1 = 0, stop = 0, r2 = 0;
+        const mR1 = rest.match(/배송[:\s]*(\d+)/);
+        const mSt = rest.match(/중단[:\s]*(\d+)/);
+        const mR2 = rest.match(/반품[:\s]*(\d+)/);
+        if (mR1 || mSt || mR2) {
+          r1 = mR1 ? Number(mR1[1]) : 0;
+          stop = mSt ? Number(mSt[1]) : 0;
+          r2 = mR2 ? Number(mR2[1]) : 0;
+        } else {
+          const nums = (rest.match(/\d+/g) || []).map(Number);
+          if (nums.length === 1) { r1 = nums[0]; }
+          else if (nums.length === 2) { r1 = nums[0]; r2 = nums[1]; }
+          else if (nums.length >= 3) { r1 = nums[0]; stop = nums[1]; r2 = nums[2]; }
+          else continue;
+        }
+        results.push({ iso, r1, stop, r2, off: false });
+      }
+      return results;
+    }
+
+    if (btnParse) btnParse.addEventListener("click", () => {
+      parsedRows = parseMemoLines(pasteInp.value);
+      if (!parsedRows.length) {
+        prevWrap.style.display = "none";
+        btnPasteSave.disabled = true;
+        pasteMsg.textContent = "인식된 날짜 기록이 없어요. 형식을 확인해 주세요!";
+        return;
+      }
+      let h = `<table class="bulk-prev-tbl"><thead><tr><th>날짜</th><th>배송</th><th>중단</th><th>반품</th><th>상태</th></tr></thead><tbody>`;
+      h += parsedRows.map(r => r.off
+        ? `<tr><td>${r.iso.slice(5)}</td><td>-</td><td>-</td><td>-</td><td style="color:#FBBF24;font-weight:800;">휴무</td></tr>`
+        : `<tr><td>${r.iso.slice(5)}</td><td style="color:#60A5FA;font-weight:700;">${r.r1}</td><td style="color:#FBBF24;font-weight:700;">${r.stop}</td><td style="color:#FB7185;font-weight:700;">${r.r2}</td><td>입력</td></tr>`
+      ).join("");
+      h += `</tbody></table>`;
+      prevWrap.innerHTML = h;
+      prevWrap.style.display = "block";
+      btnPasteSave.disabled = false;
+      btnPasteSave.textContent = `분석된 ${parsedRows.length}건 한 번에 저장`;
+      pasteMsg.textContent = `${parsedRows.length}건 인식 완료! 아래 표 확인 후 저장하세요.`;
+    });
+
+    if (btnClear) btnClear.addEventListener("click", () => {
+      pasteInp.value = "";
+      parsedRows = [];
+      prevWrap.style.display = "none";
+      btnPasteSave.disabled = true;
+      btnPasteSave.textContent = "분석된 기록 한 번에 저장";
+      pasteMsg.textContent = "";
+    });
+
+    if (btnPasteSave) btnPasteSave.addEventListener("click", () => {
+      if (!parsedRows.length) return;
+      parsedRows.forEach(r => {
+        const old = getRec(r.iso);
+        const note = (old && old.note) || "";
+        setRec(r.iso, { r1: r.r1, stop: r.stop, r2: r.r2, extra: 0, off: r.off, note });
+      });
+      const n = parsedRows.length;
+      refreshMain();
+      pasteMsg.textContent = `${n}건 저장 완료!`;
+      setTimeout(() => { closeBulk(); }, 700);
+    });
+  })();
 
 </script>
 </body>
