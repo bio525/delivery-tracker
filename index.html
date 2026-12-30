@@ -1649,7 +1649,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.67</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.68</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -1680,7 +1680,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.67</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.68</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -1689,24 +1689,19 @@
   <div class="install-help" id="installHelp"></div>
   <section class="top-grid">
     <div class="hero">
-      <button type="button" class="hero-today-bar empty" id="heroTodayBar">
-        <span class="hero-today-main" id="heroTodayText">오늘 기록 확인 중...</span>
-        <span style="opacity:0.75;font-size:14px;">›</span>
-      </button>
       <div>
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
-          <div style="flex:1;min-width:0;">
-            <div class="hero-range" style="margin-bottom:0;">
-              <span id="cycleRange">2026.12.26 ~ 2027.01.25</span>
-              <span id="cycleDays" style="display:none;"></span>
+          <div style="flex:1;min-width:0;cursor:pointer;" id="heroTodayBlock">
+            <div class="hero-range" style="margin-bottom:0;color:#93C5FD;font-weight:700;">
+              <span id="heroTodayLabel">오늘</span>
             </div>
-            <div class="hero-main" style="margin-top:6px;">
-              <span class="hero-num" id="kpiTotal">0</span>
-              <span class="hero-unit">개</span>
+            <div class="hero-main" style="margin-top:4px;">
+              <span class="hero-num" id="heroTodayTotal">0</span>
+              <span class="hero-unit" id="heroTodayUnit">개</span>
             </div>
             <div class="hero-meta-row" style="margin-top:6px;">
-              <div class="hero-breakdown" id="kpiBreakdown" style="margin-top:0;">배송 0 · 중단 0 · 반품 0</div>
-              <div class="hero-income" id="kpiIncome" style="display:none;">예상 0원</div>
+              <div class="hero-breakdown" id="heroTodayBreakdown" style="margin-top:0;">배송 0 · 중단 0 · 반품 0</div>
+              <div class="hero-income" id="heroTodayIncome">예상 0원</div>
             </div>
           </div>
           <div class="desk-cal-wrap">
@@ -1715,6 +1710,20 @@
               <div class="desk-cal-body"><span id="dcDay" class="desk-cal-day">30</span><span id="dcDow" class="desk-cal-dow">수요일</span></div>
             </button>
             <div id="kpiWeather" class="hero-weather-mini" style="display:none;" title="눌러서 날씨 새로고침"></div>
+          </div>
+        </div>
+        <div style="border-top:1px solid rgba(148,163,184,0.20);margin-top:14px;padding-top:12px;">
+          <div class="hero-range" style="margin-bottom:0;">
+            <span id="cycleRange">2026.12.26 ~ 2027.01.25</span>
+            <span id="cycleDays" style="display:none;"></span>
+          </div>
+          <div class="hero-main" style="margin-top:4px;">
+            <span class="hero-num" id="kpiTotal">0</span>
+            <span class="hero-unit">개</span>
+          </div>
+          <div class="hero-meta-row" style="margin-top:6px;">
+            <div class="hero-breakdown" id="kpiBreakdown" style="margin-top:0;">배송 0 · 중단 0 · 반품 0</div>
+            <div class="hero-income" id="kpiIncome" style="display:none;">예상 0원</div>
           </div>
         </div>
         <div class="hero-goal" id="kpiGoalBox" style="display:none;">
@@ -2935,25 +2944,39 @@
     const scheduledWorkDays = stats.rows.filter(r => !(r.rec && r.rec.off)).length;
     els.cycleDays.textContent = `근무일: ${scheduledWorkDays}일`;
 
-    const _htBar = document.getElementById("heroTodayBar");
-    const _htTxt = document.getElementById("heroTodayText");
-    if (_htBar && _htTxt) {
+    const _htBlock = document.getElementById("heroTodayBlock");
+    const _htLbl = document.getElementById("heroTodayLabel");
+    const _htTot = document.getElementById("heroTodayTotal");
+    const _htUnit = document.getElementById("heroTodayUnit");
+    const _htBrk = document.getElementById("heroTodayBreakdown");
+    const _htInc = document.getElementById("heroTodayIncome");
+    if (_htBlock && _htTot) {
       const _tIso = getTodayISO();
+      const [, _tm, _td] = _tIso.split("-").map(Number);
+      const _tdow = DOW[new Date().getDay()];
       const _tRec = getRecord(_tIso);
-      const _tSum = _tRec ? ((Number(_tRec.r1) || 0) + (Number(_tRec.stop) || 0) + (Number(_tRec.r2) || 0) + (Number(_tRec.extra) || 0)) : 0;
-      _htBar.classList.remove("off", "empty");
+      const _tR1 = _tRec ? (Number(_tRec.r1) || 0) : 0;
+      const _tSt = _tRec ? (Number(_tRec.stop) || 0) : 0;
+      const _tR2 = _tRec ? (Number(_tRec.r2) || 0) : 0;
+      const _tSum = _tR1 + _tSt + _tR2 + (_tRec ? (Number(_tRec.extra) || 0) : 0);
+      if (_htLbl) _htLbl.textContent = `오늘 (${_tm}/${_td} ${_tdow})`;
       if (_tRec && _tRec.off) {
-        _htBar.classList.add("off");
-        _htTxt.innerHTML = `<span class="hero-today-cnt" style="color:#FBBF24;">오늘 쉬는 날</span><span class="hero-today-sub">눌러서 변경</span>`;
-      } else if (_tRec && _tSum > 0) {
-        _htTxt.innerHTML = `<span class="hero-today-cnt">오늘 ${num(_tSum)}개</span><span class="hero-today-sub">· 배송 ${num(_tRec.r1 || 0)} · 중단 ${num(_tRec.stop || 0)} · 반품 ${num(_tRec.r2 || 0)}</span>`;
+        _htTot.textContent = "휴무";
+        _htTot.style.color = "#FBBF24";
+        if (_htUnit) _htUnit.style.display = "none";
+        if (_htBrk) _htBrk.textContent = "쉬는 날로 표시됨 · 눌러서 변경";
+        if (_htInc) _htInc.textContent = "예상 0원";
       } else {
-        _htBar.classList.add("empty");
-        _htTxt.innerHTML = `<span class="hero-today-cnt" style="color:#E2E8F0;">오늘 미입력</span><span class="hero-today-sub">· 눌러서 바로 기록하기</span>`;
+        _htTot.textContent = num(_tSum);
+        _htTot.style.color = "";
+        if (_htUnit) _htUnit.style.display = "";
+        if (_htBrk) _htBrk.textContent = `배송 ${num(_tR1)} · 중단 ${num(_tSt)} · 반품 ${num(_tR2)}`;
+        const _tIncome = _tRec ? calcRecordIncome(_tRec) : 0;
+        if (_htInc) _htInc.textContent = hasAnyPrice() ? `예상 ${num(_tIncome)}원` : "단가 입력 ›";
       }
-      if (!_htBar.dataset.wired) {
-        _htBar.dataset.wired = "1";
-        _htBar.addEventListener("click", () => {
+      if (!_htBlock.dataset.wired) {
+        _htBlock.dataset.wired = "1";
+        _htBlock.addEventListener("click", () => {
           closeCfgSheet();
           closeResetSheet();
           openSheet(getTodayISO());
