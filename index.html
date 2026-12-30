@@ -1640,6 +1640,201 @@
     line-height: 1.45;
   }
   .install-help.show { display: block; }
+
+  /* ===== v0.73 UNIFIED PREMIUM DESIGN SYSTEM ===== */
+  :root {
+    --ds-blue: #3B82F6;
+    --ds-blue-deep: #2563EB;
+    --ds-blue-soft: rgba(59, 130, 246, 0.14);
+    --ds-amber: #F59E0B;
+    --ds-amber-txt: #FBBF24;
+    --ds-rose: #F43F5E;
+    --ds-rose-soft: rgba(244, 63, 94, 0.14);
+    --ds-slate-off: #475569;
+    --ds-hairline: rgba(148, 163, 184, 0.20);
+  }
+  .hero-num, .hero-stat-val, .hero-income, .day-sum, .day-cell, .preview-sum strong,
+  .cal-total, .cal-v, .cal-num, .desk-cal-day, #calMonthTotal, #kpiGoalPct {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Polished Hero Card */
+  .hero {
+    background: linear-gradient(155deg, #0F172A 0%, #1E293B 100%) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    border-radius: 20px !important;
+  }
+  /* Polished Desk Calendar Mini Widget */
+  .desk-cal {
+    box-shadow: 0 6px 18px rgba(2, 6, 23, 0.32) !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+  }
+  /* Unified Icon Buttons (Headers, Arrows, Close) */
+  .icon-btn {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
+    border: 1px solid var(--ds-hairline) !important;
+    background: rgba(148, 163, 184, 0.10) !important;
+    transition: background 140ms ease, transform 100ms ease !important;
+  }
+  .icon-btn:active { transform: scale(0.94); background: rgba(148, 163, 184, 0.22) !important; }
+  /* Unified Top Toolbar Buttons (그래프 / 설정) */
+  .btn-outline, .chip-btn, .section-head button, .toolbar-btn {
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+    transition: background 140ms ease, border-color 140ms ease, transform 100ms ease !important;
+  }
+  .btn-outline:active, .chip-btn:active { transform: scale(0.97); }
+  /* Unified Toggle Switches (ALL 46x28px Identical Pills!) */
+  .toggle, .cal-switch {
+    appearance: none !important;
+    width: 46px !important;
+    height: 26px !important;
+    border-radius: 999px !important;
+    background: var(--ds-slate-off) !important;
+    border: none !important;
+    position: relative !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    transition: background 160ms ease !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+  }
+  .toggle::after, .cal-switch::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 3px !important;
+    left: 3px !important;
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 999px !important;
+    background: #FFFFFF !important;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28) !important;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  .toggle:checked::after, .cal-switch.on::after { transform: translateX(20px) !important; }
+  .toggle:checked { background: var(--ds-amber) !important; }
+  .cal-switch.on { background: var(--ds-blue) !important; }
+  .cal-switch.off-mode.on { background: var(--ds-amber) !important; }
+  /* Unified Modal Sheets */
+  .sheet {
+    border-radius: 22px 22px 0 0 !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-bottom: none !important;
+    box-shadow: 0 -10px 40px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  }
+  .sheet-head h2, .sheet-head h3 {
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+  }
+  /* Unified Action Buttons */
+  .btn-save, .btn-primary, .gate-btn, #btnCalSaveImg {
+    min-height: 46px !important;
+    border-radius: 12px !important;
+    background: var(--ds-blue) !important;
+    color: #FFFFFF !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.01em !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.28) !important;
+    transition: background 140ms ease, transform 100ms ease !important;
+  }
+  .btn-save:active, .btn-primary:active, .gate-btn:active, #btnCalSaveImg:active {
+    background: var(--ds-blue-deep) !important;
+    transform: scale(0.98) !important;
+  }
+  .btn-del {
+    min-height: 46px !important;
+    border-radius: 12px !important;
+    background: var(--ds-rose-soft) !important;
+    color: #FB7185 !important;
+    border: 1px solid rgba(244, 63, 94, 0.30) !important;
+    font-weight: 800 !important;
+    transition: background 140ms ease, transform 100ms ease !important;
+  }
+  .btn-del:active { background: rgba(244, 63, 94, 0.26) !important; transform: scale(0.98) !important; }
+  .btn-share {
+    min-height: 46px !important;
+    border-radius: 12px !important;
+    background: #FEE500 !important;
+    color: #191919 !important;
+    font-weight: 800 !important;
+    border: none !important;
+    box-shadow: 0 3px 10px rgba(254, 229, 0, 0.16) !important;
+    transition: transform 100ms ease, filter 120ms ease !important;
+  }
+  .btn-share:active { transform: scale(0.98) !important; filter: brightness(0.96); }
+  /* Unified Confirm Bar */
+  .confirm-bar {
+    border-radius: 12px !important;
+    border: 1px solid rgba(244, 63, 94, 0.38) !important;
+    background: rgba(244, 63, 94, 0.12) !important;
+    padding: 10px 12px !important;
+  }
+  .confirm-no {
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+    padding: 6px 12px !important;
+  }
+  .confirm-yes {
+    border-radius: 8px !important;
+    background: var(--ds-rose) !important;
+    color: #FFFFFF !important;
+    font-weight: 800 !important;
+    padding: 6px 12px !important;
+  }
+  /* Unified Calendar Cells & Segmented Controls */
+  .cal-cell {
+    border-radius: 10px !important;
+    border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    transition: transform 90ms ease, border-color 140ms ease, background 140ms ease !important;
+  }
+  .cal-cell:active { transform: scale(0.95); }
+  .cal-cell.today {
+    border-color: var(--ds-blue) !important;
+    box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.35) !important;
+  }
+  .cal-cell.off-day {
+    border-color: rgba(245, 158, 11, 0.38) !important;
+    background: rgba(245, 158, 11, 0.10) !important;
+  }
+  .cal-toggle-row {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 5px 11px !important;
+    border-radius: 999px !important;
+    background: rgba(148, 163, 184, 0.10) !important;
+    border: 1px solid var(--ds-hairline) !important;
+    cursor: pointer !important;
+  }
+  .cal-toggle-lbl {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: var(--muted) !important;
+  }
+  .cal-toggle-lbl.active { color: var(--text) !important; }
+  /* Unified Input Fields */
+  .field input, .field textarea, .route-card input, .gate-input {
+    border-radius: 12px !important;
+    border: 1px solid var(--ds-hairline) !important;
+    transition: border-color 140ms ease, box-shadow 140ms ease !important;
+  }
+  .field input:focus, .field textarea:focus, .route-card input:focus, .gate-input:focus {
+    outline: none !important;
+    border-color: var(--ds-blue) !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
+  }
+  /* Unified Day Row List */
+  .day-row {
+    border-radius: 12px !important;
+    transition: background 120ms ease, transform 80ms ease !important;
+  }
+  .day-row:active { transform: scale(0.992); }
+
 </style>
 </head>
 <body>
@@ -1650,7 +1845,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.72</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.73</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -1681,7 +1876,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.72</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.73</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -1942,7 +2137,10 @@
         <button type="button" class="cal-switch" id="calModeSwitch" role="switch" aria-checked="false" aria-label="총합 보기 토글"></button>
         <span class="cal-toggle-lbl" id="calLblTotal">총합</span>
       </div>
-      <button type="button" id="btnCalOffMode" style="appearance:none;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.10);color:#FBBF24;font-family:inherit;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;cursor:pointer;">휴무 체크 OFF</button>
+      <div class="cal-toggle-row" id="btnCalOffMode">
+        <span class="cal-toggle-lbl" id="calOffLbl">휴무 체크</span>
+        <button type="button" class="cal-switch off-mode" id="calOffSwitch" role="switch" aria-checked="false" aria-label="휴무 체크 토글"></button>
+      </div>
     </div>
     <div id="calOffHint" style="display:none;text-align:center;font-size:11px;font-weight:700;color:#FBBF24;margin:-2px 0 8px;">날짜를 누르면 바로 휴무가 켜지고 꺼져요!</div>
     <div class="cal-legend" id="calLegend">
@@ -4026,11 +4224,19 @@
   const btnCalOffMode = document.getElementById("btnCalOffMode");
   const calOffHint = document.getElementById("calOffHint");
   function syncCalOffModeUI() {
+    const sw = document.getElementById("calOffSwitch");
+    const lbl = document.getElementById("calOffLbl");
+    if (sw) {
+      sw.classList.toggle("on", calOffMode);
+      sw.setAttribute("aria-checked", calOffMode ? "true" : "false");
+    }
+    if (lbl) {
+      lbl.classList.toggle("active", calOffMode);
+      lbl.style.color = calOffMode ? "#FBBF24" : "";
+    }
     if (btnCalOffMode) {
-      btnCalOffMode.textContent = calOffMode ? "휴무 체크 ON" : "휴무 체크 OFF";
-      btnCalOffMode.style.background = calOffMode ? "#F59E0B" : "rgba(251,191,36,0.10)";
-      btnCalOffMode.style.color = calOffMode ? "#111827" : "#FBBF24";
-      btnCalOffMode.style.borderColor = calOffMode ? "#F59E0B" : "rgba(251,191,36,0.45)";
+      btnCalOffMode.style.borderColor = calOffMode ? "rgba(245,158,11,0.55)" : "";
+      btnCalOffMode.style.background = calOffMode ? "rgba(245,158,11,0.12)" : "";
     }
     if (calOffHint) calOffHint.style.display = calOffMode ? "block" : "none";
   }
