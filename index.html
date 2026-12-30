@@ -1429,25 +1429,20 @@
   const SEED = {};
 
   // Cycles: 2027-01 (2026-12-26 ~ 2027-01-25) through 2027-12 (2027-11-26 ~ 2027-12-25)
-  const CYCLES = [{
-    year: 2026,
-    month: 12,
-    label: "2026년 12월",
-    shortLabel: "26.12",
-    start: new Date(2026, 10, 26),
-    end: new Date(2026, 11, 25)
-  }];
-  for (let m = 1; m <= 12; m++) {
-    const startYear = m === 1 ? 2026 : 2027;
-    const startMonth = m === 1 ? 12 : m - 1;
-    CYCLES.push({
-      year: 2027,
-      month: m,
-      label: `2027년 ${m}월`,
-      shortLabel: `${m}월`,
-      start: new Date(startYear, startMonth - 1, 26),
-      end: new Date(2027, m - 1, 25)
-    });
+  const CYCLES = [];
+  for (let y = 2025; y <= 2028; y++) {
+    for (let m = 1; m <= 12; m++) {
+      const startYear = m === 1 ? y - 1 : y;
+      const startMonth = m === 1 ? 12 : m - 1;
+      CYCLES.push({
+        year: y,
+        month: m,
+        label: `${y}년 ${m}월`,
+        shortLabel: y === 2027 ? `${m}월` : `${String(y).slice(2)}.${m}`,
+        start: new Date(startYear, startMonth - 1, 26),
+        end: new Date(y, m - 1, 25)
+      });
+    }
   }
 
   function fmtISO(d) {
@@ -1882,7 +1877,8 @@
       const nonZero = points.filter(p => p.value > 0);
       avgVal = nonZero.length ? Math.round(nonZero.reduce((a, p) => a + p.value, 0) / nonZero.length) : 0;
     } else if (chartMode === "monthly") {
-      points = CYCLES.map(c => {
+      const viewYear = cycle.year;
+      points = CYCLES.filter(c => c.year === viewYear).map(c => {
         const st = calcCycleStats(c);
         return {
           label: c.shortLabel,
