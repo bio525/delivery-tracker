@@ -1885,6 +1885,21 @@
     letter-spacing: 0.02em;
     flex-shrink: 0;
   }
+  /* v0.78 Crisp circular payday mark on 15 (zero extra row height!) */
+  .cal-num.payday-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #10B981;
+    color: #062118 !important;
+    font-weight: 900;
+    font-size: 11px;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28);
+  }
 </style>
 </head>
 <body>
@@ -1895,7 +1910,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.77</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.78</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -1926,7 +1941,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.77</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.78</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -2197,6 +2212,7 @@
       <span><i class="cal-dot" style="background:#60A5FA"></i>배송</span>
       <span><i class="cal-dot" style="background:#FBBF24"></i>중단</span>
       <span><i class="cal-dot" style="background:#F43F5E"></i>반품</span>
+      <span><i class="cal-dot" style="background:#10B981"></i>정산일</span>
     </div>
     <div class="cal-dow">
       <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
@@ -4023,10 +4039,9 @@
       if (sum > 0) cls.push("has-data");
       if (isOff) cls.push("off-day");
       if (isPayday) cls.push("payday");
-      const numCls = dow === 0 ? "sun" : (dow === 6 ? "sat" : "");
+      const numCls = (dow === 0 ? "sun" : (dow === 6 ? "sat" : "")) + (isPayday ? " payday-mark" : "");
       const dayLabel = (i === 0 || it.d === 1) ? `${it.m}/${it.d}` : `${it.d}`;
       let inner = `<span class="cal-num ${numCls}">${dayLabel}</span>`;
-      if (isPayday) inner += `<span class="cal-payday">정산일</span>`;
       if (isOff) inner += `<span class="cal-off">휴무</span>`;
       else if (rec && ((Number(rec.r1) || 0) > 0 || (Number(rec.stop) || 0) > 0 || (Number(rec.r2) || 0) > 0 || (Number(rec.extra) || 0) > 0)) {
         if (calMode === "total") {
@@ -4233,11 +4248,22 @@
         ctx.stroke();
       }
 
-      ctx.fillStyle = col === 0 ? "#F87171" : (col === 6 ? "#60A5FA" : "#F8FAFC");
-      ctx.font = "700 21px sans-serif";
-      ctx.textAlign = "center";
       const lbl = (i === 0 || it.d === 1) ? `${it.m}/${it.d}` : String(it.d);
-      ctx.fillText(isPayday ? `${lbl} 정산` : lbl, x + cellW / 2, y + 29);
+      if (isPayday) {
+        ctx.fillStyle = "#10B981";
+        ctx.beginPath();
+        ctx.arc(x + cellW / 2, y + 22, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#062118";
+        ctx.font = "800 20px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(lbl, x + cellW / 2, y + 29);
+      } else {
+        ctx.fillStyle = col === 0 ? "#F87171" : (col === 6 ? "#60A5FA" : "#F8FAFC");
+        ctx.font = "700 21px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(lbl, x + cellW / 2, y + 29);
+      }
 
       if (isOff) {
         ctx.fillStyle = "rgba(245, 158, 11, 0.25)";
