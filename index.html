@@ -738,6 +738,12 @@
     color: #F59E0B;
   }
 
+  .title-nim {
+    font-size: 0.62em;
+    font-weight: 600;
+    opacity: 0.82;
+    margin-left: 2px;
+  }
   /* Tear-off desk calendar widget */
   .desk-cal-wrap {
     display: flex;
@@ -2524,7 +2530,12 @@
   }
   function render() {
     const owner = getOwnerName();
-    els.appMainTitle.textContent = owner ? `${owner} 택배수첩` : "택배수첩";
+    if (owner) {
+      const safe = owner.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      els.appMainTitle.innerHTML = `${safe}<span class="title-nim">님의</span><br>택배수첩`;
+    } else {
+      els.appMainTitle.textContent = "택배수첩";
+    }
     document.title = owner ? `${owner} 택배수첩` : "택배수첩";
     const cycle = CYCLES[currentIdx];
     const stats = calcCycleStats(cycle);
@@ -3195,7 +3206,7 @@
 
     // Owner title
     const owner = getOwnerName();
-    const title = owner ? `${owner} 택배수첩` : "택배수첩";
+    const title = owner ? `${owner}님의 택배수첩` : "택배수첩";
     ctx.fillStyle = "#93C5FD";
     ctx.font = "700 26px sans-serif";
     ctx.textAlign = "left";
