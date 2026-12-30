@@ -1401,10 +1401,20 @@
   <section class="top-grid">
     <div class="hero">
       <div>
-        <div class="hero-range" style="align-items:flex-start;gap:8px;">
-          <div>
-            <span id="cycleRange">2026.12.26 ~ 2027.01.25</span>
-            <span id="cycleDays" style="display:none;"></span>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+          <div style="flex:1;min-width:0;">
+            <div class="hero-range" style="margin-bottom:0;">
+              <span id="cycleRange">2026.12.26 ~ 2027.01.25</span>
+              <span id="cycleDays" style="display:none;"></span>
+            </div>
+            <div class="hero-main" style="margin-top:6px;">
+              <span class="hero-num" id="kpiTotal">0</span>
+              <span class="hero-unit">개</span>
+            </div>
+            <div class="hero-meta-row" style="margin-top:6px;">
+              <div class="hero-breakdown" id="kpiBreakdown" style="margin-top:0;">배송 0 · 중단 0 · 반품 0 · 기타 0</div>
+              <div class="hero-income" id="kpiIncome" style="display:none;">예상 0원</div>
+            </div>
           </div>
           <div class="desk-cal-wrap">
             <button type="button" id="todayBadge" class="desk-cal" title="눌러서 배송 달력 보기">
@@ -1413,14 +1423,6 @@
             </button>
             <div id="kpiWeather" class="hero-weather-mini" style="display:none;" title="눌러서 날씨 새로고침"></div>
           </div>
-        </div>
-        <div class="hero-main" style="margin-top:8px;">
-          <span class="hero-num" id="kpiTotal">0</span>
-          <span class="hero-unit">개</span>
-        </div>
-        <div class="hero-meta-row">
-          <div class="hero-breakdown" id="kpiBreakdown" style="margin-top:0;">배송 0 · 중단 0 · 반품 0 · 기타 0</div>
-          <div class="hero-income" id="kpiIncome" style="display:none;">예상 0원</div>
         </div>
         <div class="hero-goal" id="kpiGoalBox" style="display:none;">
           <div class="hero-goal-top">
