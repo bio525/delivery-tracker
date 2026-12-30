@@ -1930,6 +1930,9 @@
       });
       if (aiInfo.hist && aiInfo.hist.src.length >= 1) {
         const lastActiveIdx = stats.rows.reduce((m, r, i) => r.hasCount ? i : m, -1);
+        const todayISOForFc = getTodayISO();
+        const isPastCycle = cycle.end < new Date(Number(todayISOForFc.slice(0,4)), Number(todayISOForFc.slice(5,7))-1, Number(todayISOForFc.slice(8,10)));
+        if (lastActiveIdx >= 0 && !isPastCycle) {
         let stepAdded = 0;
         for (let k = lastActiveIdx + 1; k < stats.rows.length && stepAdded < 3; k++) {
           if (stats.rows[k].rec && stats.rows[k].rec.off) continue;
@@ -1946,6 +1949,7 @@
             excluded: false
           };
           stepAdded += 1;
+        }
         }
       }
       avgVal = aiInfo.base.length ? Math.round(aiInfo.base.reduce((s, a) => s + a.val, 0) / aiInfo.base.length) : stats.avg;
@@ -1984,7 +1988,7 @@
       }).map(c => {
         const st = calcCycleStats(c);
         return {
-          label: c.shortLabel,
+          label: `${String(c.year).slice(2)}.${c.month}`,
           sub: `${c.label} · ${st.workDays}일 · 일평균 ${num(st.avg)}개`,
           r1: st.totalR1,
           stop: st.totalStop,
@@ -2208,8 +2212,11 @@
     if (pr.p1 > 0 || pr.p2 > 0 || pr.pe > 0) {
       els.kpiIncome.style.display = "block";
       els.kpiIncome.textContent = `예상 ${num(income)}원`;
+      els.kpiIncome.style.cursor = "pointer";
     } else {
-      els.kpiIncome.style.display = "none";
+      els.kpiIncome.style.display = "block";
+      els.kpiIncome.textContent = "단가 입력 ›";
+      els.kpiIncome.style.cursor = "pointer";
     }
     const goal = getGoal();
     if (goal > 0) {
@@ -2600,6 +2607,7 @@
     if (wasOpen) releaseOverlay("cfg");
   }
   els.btnOpenCfg.addEventListener("click", openCfgSheet);
+  if (els.kpiIncome) els.kpiIncome.addEventListener("click", openCfgSheet);
   els.cfgClose.addEventListener("click", closeCfgSheet);
   els.cfgBackdrop.addEventListener("click", e => {
     if (e.target === els.cfgBackdrop) closeCfgSheet();
