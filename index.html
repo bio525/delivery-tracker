@@ -1649,7 +1649,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.68</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.69</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -1680,7 +1680,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.68</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.69</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -1844,7 +1844,7 @@
       <input type="checkbox" class="toggle" id="inOff">
     </label>
     <div id="routeInputBox" style="display:none;margin-bottom:8px;"></div>
-    <div class="field-row" id="countFields">
+    <div class="field-row" id="countFields" style="grid-template-columns:repeat(3,minmax(0,1fr));">
       <div class="field">
         <label for="inR1">배송</label>
         <input type="number" id="inR1" inputmode="numeric" min="0" placeholder="0">
@@ -1870,6 +1870,13 @@
       <span>이 날 합계</span>
       <strong id="previewSum">0개</strong>
     </div>
+    <div class="confirm-bar" id="confirmBar" style="margin-bottom:10px;margin-top:0;">
+      <span>이 날 기록을 지울까요?</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="confirm-no" id="confirmNo">취소</button>
+        <button type="button" class="confirm-yes" id="confirmYes">지우기</button>
+      </div>
+    </div>
     <div class="sheet-actions">
       <button type="button" class="btn-del" id="btnDel">
         <svg class="glyph" style="width:17px;height:17px" aria-hidden="true"><use href="#glyph-trash"></use></svg>
@@ -1879,13 +1886,6 @@
     </div>
     <button type="button" class="btn-share" id="btnShareDay">카톡으로 공유하기</button>
     <div class="share-toast" id="shareToast"></div>
-    <div class="confirm-bar" id="confirmBar">
-      <span>이 날 기록을 지울까요?</span>
-      <div style="display:flex;gap:6px;">
-        <button type="button" class="confirm-no" id="confirmNo">취소</button>
-        <button type="button" class="confirm-yes" id="confirmYes">지우기</button>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -3147,7 +3147,7 @@
       syncRouteSum();
     } else if (routeInBox) {
       routeInBox.style.display = "none";
-      els.countFields.style.display = "";
+      els.countFields.style.display = "grid";
     }
     els.confirmBar.classList.remove("show");
     els.btnDel.style.visibility = rec ? "visible" : "hidden";
@@ -3380,6 +3380,7 @@
 
   els.btnDel.addEventListener("click", () => {
     els.confirmBar.classList.add("show");
+    els.confirmBar.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
   els.confirmNo.addEventListener("click", () => {
     els.confirmBar.classList.remove("show");
