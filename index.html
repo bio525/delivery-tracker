@@ -1703,6 +1703,83 @@
     return null;
   }
 
+  function collectAllHistory() {
+    const all = [];
+    const normal = [];
+    const monthSet = new Set();
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(KEY_PREFIX)) continue;
+      const iso = k.slice(KEY_PREFIX.length);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) continue;
+      const rec = getRecord(iso);
+      if (!rec || rec.off) continue;
+      const val = getSum(rec);
+      if (val <= 0) continue;
+      const [yy, mm, dd] = iso.split("-").map(Number);
+      const date = new Date(yy, mm - 1, dd);
+      const cls = classifyMemo(rec.note);
+      const item = { iso, date, dow: date.getDay(), val, cls };
+      all.push(item);
+      monthSet.add(iso.slice(0, 7));
+      if (!(cls && cls.type === "exclude")) normal.push(item);
+    }
+    all.sort((a, b) => a.iso.localeCompare(b.iso));
+    normal.sort((a, b) => a.iso.localeCompare(b.iso));
+
+    const src = normal.length >= 1 ? normal : all;
+    const globalAvg = src.length ? src.reduce((a, b) => a + b.val, 0) / src.length : 0;
+
+    // Weekday (0=Sun..6=Sat) smoothed factor learning (shrinks toward 1.0 when few samples)
+    const dowBuckets = [[], [], [], [], [], [], []];
+    src.forEach(it => dowBuckets[it.dow].push(it.val));
+    const dowFactor = [1, 1, 1, 1, 1, 1, 1];
+    let hasDowPattern = false;
+    if (globalAvg > 0 && src.length >= 7) {
+      for (let d = 0; d < 7; d++) {
+        const b = dowBuckets[d];
+        if (b.length >= 1) {
+          const bMean = b.reduce((a, v) => a + v, 0) / b.length;
+          // Bayesian smoothing with pseudo-count 2
+          const smoothed = (bMean * b.length + globalAvg * 2) / (b.length + 2);
+          dowFactor[d] = Math.max(0.65, Math.min(1.4, smoothed / globalAvg));
+          if (Math.abs(dowFactor[d] - 1) >= 0.04) hasDowPattern = true;
+        }
+      }
+    }
+
+    // Recent trend from last up to 30 normal working days across ALL months
+    const recentSrc = src.slice(-30);
+    const recentReg = recentSrc.length >= 2
+      ? calcLinearTrend(recentSrc.map((it, idx) => ({ x: idx, y: it.val })))
+      : null;
+
+    function predictForDate(targetDate, stepAhead) {
+      if (!src.length) return 0;
+      let basePred = globalAvg;
+      if (recentReg) {
+        const trendPred = Math.max(0, recentReg.intercept + recentReg.slope * (recentSrc.length + (stepAhead || 0)));
+        // Blend recent trend (weight grows with data) + learned global avg
+        const w = Math.min(0.65, 0.25 + recentSrc.length * 0.02);
+        basePred = trendPred * w + globalAvg * (1 - w);
+      }
+      const f = hasDowPattern ? dowFactor[targetDate.getDay()] : 1;
+      return Math.max(0, Math.round(basePred * f));
+    }
+
+    return {
+      all,
+      normal,
+      src,
+      monthsCount: monthSet.size,
+      globalAvg: Math.round(globalAvg),
+      dowFactor,
+      hasDowPattern,
+      recentReg,
+      predictForDate
+    };
+  }
+
   function renderAiCard(cycle, stats) {
     const allActive = [];
     const normalActive = [];
@@ -1722,29 +1799,36 @@
       }
     });
 
-    if (allActive.length < 2) {
+    const hist = collectAllHistory();
+    if (hist.all.length < 2 && allActive.length < 2) {
       els.aiCard.innerHTML = `
         <div class="ai-top">
-          <span class="ai-title">추세 분석 · 물량 예측</span>
+          <span class="ai-title">학습형 추세 분석 · 물량 예측</span>
           <span class="ai-badge">데이터 대기 중</span>
         </div>
-        <div class="ai-desc">최소 <strong>2일 이상</strong> 기록되면 배송 물량이 늘어나는지 줄어드는지 추세와 예상치를 계산해 드릴게요. (메모에 <strong>아픔·병원·조퇴·눈</strong> 등을 적으면 예측에서 자동 참고해요.)</div>
+        <div class="ai-desc">과거·오늘 기록이 <strong>2일 이상</strong> 쌓이면 전체 기록과 <strong>요일별 패턴</strong>을 학습해 앞으로 물량을 예측해요. (메모에 <strong>아픔·병원·조퇴</strong>를 적으면 자동 제외!)</div>
       `;
-      return { base: allActive, reg: null, excludedIds: new Set() };
+      return { base: allActive, reg: null, excludedIds: new Set(), hist };
     }
 
     const useNormal = normalActive.length >= 1;
     const base = useNormal ? normalActive : allActive;
     const excludedIds = new Set(useNormal ? excluded.map(e => e.idx) : []);
 
-    const baseAvg = Math.round(base.reduce((s, a) => s + a.val, 0) / base.length);
-    const hasTrend = base.length >= 2;
-    const reg = hasTrend ? calcLinearTrend(base.map(a => ({ x: a.x, y: a.val }))) : { slope: 0, intercept: baseAvg };
+    const baseAvg = base.length ? Math.round(base.reduce((s, a) => s + a.val, 0) / base.length) : hist.globalAvg;
+    const hasTrend = (base.length >= 2) || Boolean(hist.recentReg);
+    const reg = base.length >= 2 ? calcLinearTrend(base.map(a => ({ x: a.x, y: a.val }))) : (hist.recentReg || { slope: 0, intercept: baseAvg });
     const slope = reg.slope;
-    const nextPred = hasTrend ? Math.max(0, Math.round(reg.intercept + slope * base.length)) : baseAvg;
-    const recent3 = base.slice(-3);
-    const recentAvg = Math.round(recent3.reduce((s, a) => s + a.val, 0) / recent3.length);
-    const pctThreshold = Math.max(5, baseAvg * 0.03);
+    const nextIdxRef = allActive.length ? allActive[allActive.length - 1].idx : -1;
+    let nextDayDate = null;
+    for (let k = nextIdxRef + 1; k < stats.rows.length; k++) {
+      if (!(stats.rows[k].rec && stats.rows[k].rec.off)) { nextDayDate = stats.rows[k].date; break; }
+    }
+    const nextPred = nextDayDate ? hist.predictForDate(nextDayDate, 0) : (hist.globalAvg || baseAvg);
+    const recentPool = hist.src.length ? hist.src : base;
+    const recent3 = recentPool.slice(-3);
+    const recentAvg = recent3.length ? Math.round(recent3.reduce((s, a) => s + a.val, 0) / recent3.length) : 0;
+    const pctThreshold = Math.max(5, (hist.globalAvg || baseAvg) * 0.03);
 
     let badgeCls = "flat";
     let badgeTxt = "기준일 추정";
@@ -1763,9 +1847,11 @@
       }
     }
 
-    const lastIdx = allActive[allActive.length - 1].idx;
-    const remainingWorkEstimate = stats.rows.slice(lastIdx + 1).filter(r => !(r.rec && r.rec.off)).length;
-    const projTotal = stats.total + Math.round(nextPred * remainingWorkEstimate);
+    const lastIdx = allActive.length ? allActive[allActive.length - 1].idx : -1;
+    const remRows = stats.rows.slice(lastIdx + 1).filter(r => !(r.rec && r.rec.off));
+    const remainingWorkEstimate = remRows.length;
+    const remPredSum = remRows.reduce((acc, r, idx) => acc + hist.predictForDate(r.date, idx), 0);
+    const projTotal = stats.total + remPredSum;
 
     const memoLines = [];
     if (excluded.length > 0 && useNormal) {
@@ -1781,7 +1867,7 @@
 
     els.aiCard.innerHTML = `
       <div class="ai-top">
-        <span class="ai-title">추세 분석 · 물량 예측</span>
+        <span class="ai-title">학습형 분석 · 물량 예측</span>
         <span class="ai-badge ${badgeCls}">${badgeTxt}</span>
       </div>
       <div class="ai-desc">${descTxt}</div>
@@ -1800,10 +1886,10 @@
           <div class="v">약 ${num(projTotal)}개</div>
         </div>
       </div>
-      <div class="ai-foot">※ ${useNormal && excluded.length ? `정상 ${base.length}일 기준(예외 ${excluded.length}일 제외)` : `기록된 ${base.length}일치 기준`} 통계 추세 추정치 (지정한 쉬는 날 제외 잔여 ${remainingWorkEstimate}일)</div>
+      <div class="ai-foot">※ ${useNormal && excluded.length ? `정상 ${base.length}일 기준(예외 ${excluded.length}일 제외)` : `기록된 ${base.length}일치 기준`} 학습 데이터 <strong>${hist.src.length}일(${hist.monthsCount}개월)</strong>${hist.hasDowPattern ? " · 요일별 패턴 반영" : ""} · 잔여 ${remainingWorkEstimate}일 기준</div>
     `;
 
-    return { base, reg, excludedIds };
+    return { base, reg, excludedIds, hist };
   }
 
   function renderChart(cycle, stats) {
@@ -1828,12 +1914,12 @@
           excluded: isEx
         };
       });
-      if (aiInfo.reg && aiInfo.base.length >= 1) {
+      if (aiInfo.hist && aiInfo.hist.src.length >= 1) {
         const lastActiveIdx = stats.rows.reduce((m, r, i) => r.hasCount ? i : m, -1);
         let stepAdded = 0;
         for (let k = lastActiveIdx + 1; k < stats.rows.length && stepAdded < 3; k++) {
           if (stats.rows[k].rec && stats.rows[k].rec.off) continue;
-          const pred = Math.max(0, Math.round(aiInfo.reg.intercept + aiInfo.reg.slope * (aiInfo.base.length + stepAdded)));
+          const pred = aiInfo.hist.predictForDate(stats.rows[k].date, stepAdded);
           points[k] = {
             label: String(stats.rows[k].date.getDate()),
             sub: `${fmtMD(stats.rows[k].date)}(${stats.rows[k].dow}) · 예상`,
@@ -1878,7 +1964,10 @@
       avgVal = nonZero.length ? Math.round(nonZero.reduce((a, p) => a + p.value, 0) / nonZero.length) : 0;
     } else if (chartMode === "monthly") {
       const viewYear = cycle.year;
-      points = CYCLES.filter(c => c.year === viewYear).map(c => {
+      points = CYCLES.filter(c => {
+        if (c.year === viewYear) return true;
+        return calcCycleStats(c).total > 0;
+      }).map(c => {
         const st = calcCycleStats(c);
         return {
           label: c.shortLabel,
