@@ -851,6 +851,32 @@
   .wx-temp { font-size: 13px; font-weight: 800; white-space: nowrap; text-align: right; min-width: 68px; }
   .wx-lo { color: #60A5FA; }
   .wx-hi { color: #F87171; }
+  .wx-row { cursor: pointer; width: 100%; font-family: inherit; color: var(--text); text-align: left; }
+  .wx-row.selected { border-color: #60A5FA; background: rgba(59, 130, 246, 0.18); }
+  .wx-hourly-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 8px 4px 10px;
+    margin: -2px 0 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .wx-hr {
+    flex: 0 0 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 7px 4px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.35);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    font-size: 11px;
+  }
+  .wx-hr-t { color: var(--muted); font-weight: 700; }
+  .wx-hr-i { font-size: 16px; line-height: 1.1; }
+  .wx-hr-v { font-size: 12px; font-weight: 800; }
+  .wx-hr-r { font-size: 10px; font-weight: 700; color: #60A5FA; }
   .hero-days-badge {
     display: inline-flex;
     align-items: center;
@@ -3418,15 +3444,40 @@
     return ["🌡️", "날씨"];
   }
   let _wxCache = null;
+  let _wxHourly = null;
+  let _wxSelectedDay = null;
   let _wxPlace = "서울";
   const wxBackdrop = document.getElementById("wxBackdrop");
   const wxClose = document.getElementById("wxClose");
   const wxList = document.getElementById("wxList");
   const wxSub = document.getElementById("wxSub");
 
+  function buildHourlyStrip(dateISO) {
+    if (!_wxHourly || !_wxHourly.time) return "";
+    const times = _wxHourly.time;
+    const temps = _wxHourly.temperature_2m || [];
+    const codes = _wxHourly.weather_code || [];
+    const rains = _wxHourly.precipitation_probability || [];
+    let items = "";
+    for (let i = 0; i < times.length; i++) {
+      if (!times[i].startsWith(dateISO + "T")) continue;
+      const hh = times[i].slice(11, 13);
+      const [ico] = wmoInfo(codes[i]);
+      const tv = temps[i] != null ? Math.round(temps[i]) + "°" : "-";
+      const rv = rains[i] != null ? rains[i] : 0;
+      items += `<div class="wx-hr">
+        <span class="wx-hr-t">${hh}시</span>
+        <span class="wx-hr-i">${ico}</span>
+        <span class="wx-hr-v">${tv}</span>
+        <span class="wx-hr-r">💧${rv}%</span>
+      </div>`;
+    }
+    return items ? `<div class="wx-hourly-strip">${items}</div>` : "";
+  }
+
   function renderWxModal() {
     if (!wxList || !_wxCache) return;
-    wxSub.textContent = `${_wxPlace} 기준 · 향후 7일 예보`;
+    wxSub.textContent = `${_wxPlace} 기준 · 날짜를 누르면 시간별 예보가 열려요`;
     const times = _wxCache.time || [];
     const codes = _wxCache.weather_code || [];
     const maxs = _wxCache.temperature_2m_max || [];
@@ -3434,7 +3485,8 @@
     const rains = _wxCache.precipitation_probability_max || [];
     let html = "";
     for (let i = 0; i < times.length; i++) {
-      const [yy, mm, dd] = times[i].split("-").map(Number);
+      const dateISO = times[i];
+      const [yy, mm, dd] = dateISO.split("-").map(Number);
       const dObj = new Date(yy, mm - 1, dd);
       const dow = DOW[dObj.getDay()];
       const [ico, desc] = wmoInfo(codes[i]);
@@ -3442,14 +3494,23 @@
       const lo = mins[i] != null ? Math.round(mins[i]) : "-";
       const hi = maxs[i] != null ? Math.round(maxs[i]) : "-";
       const label = i === 0 ? `오늘(${mm}/${dd})` : `${mm}/${dd} (${dow})`;
-      html += `<div class="wx-row${i === 0 ? " today" : ""}">
+      const isSel = _wxSelectedDay === dateISO;
+      html += `<button type="button" class="wx-row${i === 0 ? " today" : ""}${isSel ? " selected" : ""}" data-wx-date="${dateISO}">
         <span class="wx-date">${label}</span>
         <span class="wx-desc"><span>${ico}</span><span>${desc}</span></span>
         <span class="wx-rain">💧 ${rain}%</span>
         <span class="wx-temp"><span class="wx-lo">${lo}°</span> / <span class="wx-hi">${hi}°</span></span>
-      </div>`;
+      </button>`;
+      if (isSel) html += buildHourlyStrip(dateISO);
     }
     wxList.innerHTML = html;
+    wxList.querySelectorAll(".wx-row").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const dt = btn.dataset.wxDate;
+        _wxSelectedDay = (_wxSelectedDay === dt) ? null : dt;
+        renderWxModal();
+      });
+    });
   }
   function openWxSheet() {
     if (!wxBackdrop) return;
@@ -3476,12 +3537,14 @@
     const el = document.getElementById("kpiWeather");
     if (!el) return;
     try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7`;
       const res = await fetch(url);
       if (!res.ok) return;
       const d = await res.json();
       const cur = d.current || {};
       _wxCache = d.daily || null;
+      _wxHourly = d.hourly || null;
+      if (!_wxSelectedDay && _wxCache && _wxCache.time && _wxCache.time[0]) _wxSelectedDay = _wxCache.time[0];
       _wxPlace = placeLabel;
       const t = Math.round(cur.temperature_2m);
       const [ico] = wmoInfo(cur.weather_code);
