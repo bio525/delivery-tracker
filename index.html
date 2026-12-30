@@ -2264,9 +2264,10 @@
     if (tb) {
       const [ty, tm, td] = todayISO.split("-").map(Number);
       const tDate = new Date(ty, tm - 1, td);
-      tb.textContent = `${tm}/${td} (${DOW_KO[tDate.getDay()]})`;
+      tb.textContent = `${tm}/${td} (${DOW[tDate.getDay()]})`;
     }
-    els.cycleDays.textContent = `${stats.rows.length}일`;
+    const scheduledWorkDays = stats.rows.filter(r => !(r.rec && r.rec.off)).length;
+    els.cycleDays.textContent = `근무일: ${scheduledWorkDays}일`;
 
     els.kpiTotal.textContent = num(stats.total);
     els.kpiBreakdown.textContent = `배송 ${num(stats.totalR1)} · 중단 ${num(stats.totalStop)} · 반품 ${num(stats.totalR2)} · 기타 ${num(stats.totalExtra)}`;
