@@ -2547,6 +2547,9 @@ if ("serviceWorker" in navigator) {
   let deferredPrompt = null;
 
   bar.classList.add("show");
+  if (isKakao && /Android/i.test(ua)) {
+    btn.textContent = "크롬으로 설치";
+  }
 
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
@@ -2574,7 +2577,13 @@ if ("serviceWorker" in navigator) {
       return;
     }
     if (isKakao) {
-      help.textContent = "카톡 안에서는 바로 설치가 안 돼요. 오른쪽 위(⋮) → [다른 브라우저로 열기]를 누른 뒤 [앱 설치]를 눌러 주세요!";
+      if (/Android/i.test(ua)) {
+        const intentUrl = "intent://" + location.host + location.pathname + location.search + "#Intent;scheme=https;package=com.android.chrome;end";
+        location.href = intentUrl;
+        help.textContent = "크롬으로 넘어가면 위 [앱 설치] 버튼을 한 번 더 눌러 주세요! (안 넘어가면 오른쪽 위 ⋮ → [다른 브라우저로 열기])";
+      } else {
+        help.textContent = "아이폰은 오른쪽 위(⋮) → [Safari로 열기] 후 아래 공유(□↑) → [홈 화면에 추가]를 눌러 주세요!";
+      }
     } else if (isIOS) {
       help.textContent = "아이폰은 화면 아래 공유(□↑) → [홈 화면에 추가]를 누르시면 설치돼요!";
     } else {
