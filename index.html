@@ -1135,6 +1135,7 @@
           <div class="hero-breakdown" id="kpiBreakdown" style="margin-top:0;">배송 0 · 중단 0 · 반품 0 · 기타 0</div>
           <div class="hero-income" id="kpiIncome" style="display:none;">예상 0원</div>
         </div>
+        <button type="button" id="kpiPrevMonth" style="display:none;margin-top:8px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#CBD5E1;font-size:12px;font-weight:600;text-align:left;cursor:pointer;line-height:1.35;width:fit-content;max-width:100%;"></button>
         <div class="hero-goal" id="kpiGoalBox" style="display:none;">
           <div class="hero-goal-top">
             <span id="kpiGoalText">목표 0개</span>
@@ -1428,7 +1429,14 @@
   const SEED = {};
 
   // Cycles: 2027-01 (2026-12-26 ~ 2027-01-25) through 2027-12 (2027-11-26 ~ 2027-12-25)
-  const CYCLES = [];
+  const CYCLES = [{
+    year: 2026,
+    month: 12,
+    label: "2026년 12월",
+    shortLabel: "26.12",
+    start: new Date(2026, 10, 26),
+    end: new Date(2026, 11, 25)
+  }];
   for (let m = 1; m <= 12; m++) {
     const startYear = m === 1 ? 2026 : 2027;
     const startMonth = m === 1 ? 12 : m - 1;
@@ -1528,8 +1536,11 @@
 
   // UI state (per device -> sessionStorage)
   let currentIdx = (() => {
-    const saved = sessionStorage.getItem("dt_cycle");
-    if (saved !== null && CYCLES[Number(saved)]) return Number(saved);
+    const saved = sessionStorage.getItem("dt_cycle_label");
+    if (saved) {
+      const idx = CYCLES.findIndex(c => c.label === saved);
+      if (idx >= 0) return idx;
+    }
     return findCycleIndexForDate(getTodayISO());
   })();
   let chartMode = sessionStorage.getItem("dt_mode") || "daily";
@@ -1545,6 +1556,7 @@
     cycleDays: document.getElementById("cycleDays"),
     kpiTotal: document.getElementById("kpiTotal"),
     kpiBreakdown: document.getElementById("kpiBreakdown"),
+    kpiPrevMonth: document.getElementById("kpiPrevMonth"),
     kpiIncome: document.getElementById("kpiIncome"),
     kpiGoalBox: document.getElementById("kpiGoalBox"),
     kpiGoalText: document.getElementById("kpiGoalText"),
@@ -2074,6 +2086,21 @@
 
     els.kpiTotal.textContent = num(stats.total);
     els.kpiBreakdown.textContent = `배송 ${num(stats.totalR1)} · 중단 ${num(stats.totalStop)} · 반품 ${num(stats.totalR2)} · 기타 ${num(stats.totalExtra)}`;
+    if (currentIdx > 0 && els.kpiPrevMonth) {
+      const prevCycle = CYCLES[currentIdx - 1];
+      const prevStats = calcCycleStats(prevCycle);
+      els.kpiPrevMonth.style.display = "inline-flex";
+      if (prevStats.total > 0) {
+        const diff = stats.total - prevStats.total;
+        const pct = Math.round((diff / prevStats.total) * 100);
+        const sign = diff > 0 ? "+" : "";
+        els.kpiPrevMonth.textContent = `지난달(${prevCycle.month}월) ${num(prevStats.total)}개 · 일평균 ${num(prevStats.avg)}개 (${sign}${num(diff)}개, ${sign}${pct}%) ›`;
+      } else {
+        els.kpiPrevMonth.textContent = `지난달(${prevCycle.month}월) 기록 없음 · 눌러서 입력하기 ›`;
+      }
+    } else if (els.kpiPrevMonth) {
+      els.kpiPrevMonth.style.display = "none";
+    }
     const pr = getPrices();
     const income = (stats.totalR1 + stats.totalStop) * pr.p1 + stats.totalR2 * pr.p2 + stats.totalExtra * pr.pe;
     if (pr.p1 > 0 || pr.p2 > 0 || pr.pe > 0) {
@@ -2218,11 +2245,21 @@
   }
 
   // Events
+  if (els.kpiPrevMonth) {
+    els.kpiPrevMonth.addEventListener("click", () => {
+      if (currentIdx > 0) {
+        currentIdx -= 1;
+        selectedBarIdx = -1;
+        sessionStorage.setItem("dt_cycle_label", CYCLES[currentIdx].label);
+        render();
+      }
+    });
+  }
   els.prevCycle.addEventListener("click", () => {
     if (currentIdx > 0) {
       currentIdx -= 1;
       selectedBarIdx = -1;
-      sessionStorage.setItem("dt_cycle", String(currentIdx));
+      sessionStorage.setItem("dt_cycle_label", CYCLES[currentIdx].label);
       render();
     }
   });
@@ -2230,7 +2267,7 @@
     if (currentIdx < CYCLES.length - 1) {
       currentIdx += 1;
       selectedBarIdx = -1;
-      sessionStorage.setItem("dt_cycle", String(currentIdx));
+      sessionStorage.setItem("dt_cycle_label", CYCLES[currentIdx].label);
       render();
     }
   });
@@ -2345,7 +2382,7 @@
       saveRecord(iso, { r1, stop, r2, extra, off, note });
     }
     currentIdx = findCycleIndexForDate(iso);
-    sessionStorage.setItem("dt_cycle", String(currentIdx));
+    sessionStorage.setItem("dt_cycle_label", CYCLES[currentIdx].label);
     closeSheet();
     render();
   });
