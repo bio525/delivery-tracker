@@ -2991,11 +2991,11 @@
       const numCls = dow === 0 ? "sun" : (dow === 6 ? "sat" : "");
       let inner = `<span class="cal-num ${numCls}">${d}</span>`;
       if (isOff) inner += `<span class="cal-off">휴무</span>`;
-      else if (rec && (rec.r1 > 0 || rec.stop > 0 || rec.r2 > 0)) {
+      else if (rec && ((Number(rec.r1) || 0) > 0 || (Number(rec.stop) || 0) > 0 || (Number(rec.r2) || 0) > 0 || (Number(rec.extra) || 0) > 0)) {
         inner += `<div class="cal-lines">`;
-        if (rec.r1 > 0) inner += `<span class="cal-r1">${num(rec.r1)}</span>`;
-        if (rec.stop > 0) inner += `<span class="cal-st">${num(rec.stop)}</span>`;
-        if (rec.r2 > 0) inner += `<span class="cal-r2">${num(rec.r2)}</span>`;
+        inner += `<span class="cal-r1">${num(Number(rec.r1) || 0)}</span>`;
+        inner += `<span class="cal-st">${num(Number(rec.stop) || 0)}</span>`;
+        inner += `<span class="cal-r2">${num(Number(rec.r2) || 0)}</span>`;
         inner += `</div>`;
       }
       html += `<button type="button" class="${cls.join(" ")}" data-iso="${iso}">${inner}</button>`;
@@ -3174,10 +3174,12 @@
         ctx.fillText("휴무", x + cellW / 2, y + 74);
       } else if (rec) {
         let py = y + 40;
-        const badges = [];
-        if (Number(rec.r1) > 0) badges.push({ val: num(rec.r1), bg: "#1D4ED8", fg: "#FFFFFF" });
-        if (Number(rec.stop) > 0) badges.push({ val: num(rec.stop), bg: "#D97706", fg: "#111827" });
-        if (Number(rec.r2) > 0) badges.push({ val: num(rec.r2), bg: "#E11D48", fg: "#FFFFFF" });
+        const hasAny = (Number(rec.r1) || 0) > 0 || (Number(rec.stop) || 0) > 0 || (Number(rec.r2) || 0) > 0 || (Number(rec.extra) || 0) > 0;
+        const badges = hasAny ? [
+          { val: num(Number(rec.r1) || 0), bg: "#1D4ED8", fg: "#FFFFFF" },
+          { val: num(Number(rec.stop) || 0), bg: "#D97706", fg: "#111827" },
+          { val: num(Number(rec.r2) || 0), bg: "#E11D48", fg: "#FFFFFF" }
+        ] : [];
         badges.forEach(b => {
           ctx.fillStyle = b.bg;
           rrect(x + 8, py, cellW - 16, 24, 6);
