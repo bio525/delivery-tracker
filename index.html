@@ -828,6 +828,53 @@
     text-align: center;
     min-height: 40px;
   }
+  .hero-today-bar {
+    appearance: none;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(59, 130, 246, 0.16);
+    border: 1px solid rgba(96, 165, 250, 0.34);
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    color: #F8FAFC;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+  .hero-today-bar.off {
+    background: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.32);
+    color: #FDE68A;
+  }
+  .hero-today-bar.empty {
+    background: rgba(148, 163, 184, 0.12);
+    border-color: rgba(148, 163, 184, 0.24);
+    color: #CBD5E1;
+  }
+  .hero-today-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .hero-today-cnt {
+    font-size: 14px;
+    font-weight: 800;
+    color: #93C5FD;
+  }
+  .hero-today-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #E2E8F0;
+    opacity: 0.9;
+  }
   .cal-toggle-row {
     display: inline-flex;
     align-items: center;
@@ -1602,7 +1649,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.66</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.67</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -1633,7 +1680,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.66</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.67</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -1642,6 +1689,10 @@
   <div class="install-help" id="installHelp"></div>
   <section class="top-grid">
     <div class="hero">
+      <button type="button" class="hero-today-bar empty" id="heroTodayBar">
+        <span class="hero-today-main" id="heroTodayText">오늘 기록 확인 중...</span>
+        <span style="opacity:0.75;font-size:14px;">›</span>
+      </button>
       <div>
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
           <div style="flex:1;min-width:0;">
@@ -2884,6 +2935,31 @@
     const scheduledWorkDays = stats.rows.filter(r => !(r.rec && r.rec.off)).length;
     els.cycleDays.textContent = `근무일: ${scheduledWorkDays}일`;
 
+    const _htBar = document.getElementById("heroTodayBar");
+    const _htTxt = document.getElementById("heroTodayText");
+    if (_htBar && _htTxt) {
+      const _tIso = getTodayISO();
+      const _tRec = getRecord(_tIso);
+      const _tSum = _tRec ? ((Number(_tRec.r1) || 0) + (Number(_tRec.stop) || 0) + (Number(_tRec.r2) || 0) + (Number(_tRec.extra) || 0)) : 0;
+      _htBar.classList.remove("off", "empty");
+      if (_tRec && _tRec.off) {
+        _htBar.classList.add("off");
+        _htTxt.innerHTML = `<span class="hero-today-cnt" style="color:#FBBF24;">오늘 쉬는 날</span><span class="hero-today-sub">눌러서 변경</span>`;
+      } else if (_tRec && _tSum > 0) {
+        _htTxt.innerHTML = `<span class="hero-today-cnt">오늘 ${num(_tSum)}개</span><span class="hero-today-sub">· 배송 ${num(_tRec.r1 || 0)} · 중단 ${num(_tRec.stop || 0)} · 반품 ${num(_tRec.r2 || 0)}</span>`;
+      } else {
+        _htBar.classList.add("empty");
+        _htTxt.innerHTML = `<span class="hero-today-cnt" style="color:#E2E8F0;">오늘 미입력</span><span class="hero-today-sub">· 눌러서 바로 기록하기</span>`;
+      }
+      if (!_htBar.dataset.wired) {
+        _htBar.dataset.wired = "1";
+        _htBar.addEventListener("click", () => {
+          closeCfgSheet();
+          closeResetSheet();
+          openSheet(getTodayISO());
+        });
+      }
+    }
     els.kpiTotal.textContent = num(stats.total);
     els.kpiBreakdown.textContent = `배송 ${num(stats.totalR1)} · 중단 ${num(stats.totalStop)} · 반품 ${num(stats.totalR2)}`;
     if (currentIdx > 0 && els.kpiPrevMonth) {
