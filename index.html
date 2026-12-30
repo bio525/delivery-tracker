@@ -737,6 +737,114 @@
     font-weight: 700;
     color: #F59E0B;
   }
+
+  /* Tear-off desk calendar widget */
+  .desk-cal-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .desk-cal {
+    appearance: none;
+    border: none;
+    padding: 0;
+    width: 64px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #FFFFFF;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+    transition: transform 120ms ease;
+  }
+  .desk-cal:active { transform: scale(0.95); }
+  .desk-cal-top {
+    background: linear-gradient(135deg, #EF4444, #DC2626);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 0 2px;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .desk-cal-ring {
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    display: inline-block;
+  }
+  .desk-cal-body {
+    padding: 3px 0 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.05;
+  }
+  .desk-cal-day {
+    font-size: 24px;
+    font-weight: 900;
+    color: #0F172A;
+    letter-spacing: -0.03em;
+  }
+  .desk-cal-dow {
+    font-size: 10px;
+    font-weight: 700;
+    color: #475569;
+    margin-top: 1px;
+  }
+  .desk-cal-dow.sun { color: #DC2626; }
+  .desk-cal-dow.sat { color: #2563EB; }
+  .hero-weather-mini {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 68px;
+    padding: 4px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  }
+  .wx-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .wx-row {
+    display: grid;
+    grid-template-columns: 78px 1fr auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-2, rgba(148, 163, 184, 0.10));
+    border: 1px solid rgba(148, 163, 184, 0.16);
+  }
+  .wx-row.today {
+    background: rgba(59, 130, 246, 0.14);
+    border-color: rgba(59, 130, 246, 0.4);
+  }
+  .wx-date { font-size: 13px; font-weight: 700; }
+  .wx-desc { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .wx-rain { font-size: 12px; font-weight: 700; color: #3B82F6; white-space: nowrap; }
+  .wx-temp { font-size: 13px; font-weight: 800; white-space: nowrap; text-align: right; min-width: 68px; }
+  .wx-lo { color: #60A5FA; }
+  .wx-hi { color: #F87171; }
   .hero-days-badge {
     display: inline-flex;
     align-items: center;
@@ -1292,8 +1400,11 @@
             <span id="cycleRange">2026.12.26 ~ 2027.01.25</span>
             <span id="cycleDays" style="display:none;"></span>
           </div>
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;">
-            <button type="button" id="todayBadge" class="hero-days-badge" style="cursor:pointer;font-family:inherit;" title="눌러서 달력으로 보기">12/30 (수)</button>
+          <div class="desk-cal-wrap">
+            <button type="button" id="todayBadge" class="desk-cal" title="눌러서 배송 달력 보기">
+              <div class="desk-cal-top"><span class="desk-cal-ring"></span><span id="dcMonth">12월</span><span class="desk-cal-ring"></span></div>
+              <div class="desk-cal-body"><span id="dcDay" class="desk-cal-day">30</span><span id="dcDow" class="desk-cal-dow">수요일</span></div>
+            </button>
             <div id="kpiWeather" class="hero-weather-mini" style="display:none;" title="눌러서 날씨 새로고침"></div>
           </div>
         </div>
@@ -1530,6 +1641,20 @@
       <span style="font-size:11px;color:var(--muted);">날짜를 누르면 입력·수정해요</span>
       <button type="button" id="btnCalSaveImg" style="appearance:none;border:none;border-radius:10px;background:#2563EB;color:#FFFFFF;font-family:inherit;font-size:13px;font-weight:700;padding:9px 14px;cursor:pointer;white-space:nowrap;">이미지로 저장</button>
     </div>
+  </div>
+</div>
+
+
+<div class="backdrop" id="wxBackdrop" aria-hidden="true" inert>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wxTitle">
+    <div class="sheet-head">
+      <h3 id="wxTitle">일주일 날씨 예보</h3>
+      <button type="button" class="icon-btn" id="wxClose" aria-label="날씨 닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div id="wxSub" style="font-size:12px;color:var(--muted);margin:-4px 0 12px;">서울 기준 · 실시간 예보</div>
+    <div class="wx-list" id="wxList"></div>
   </div>
 </div>
 
@@ -2412,11 +2537,17 @@
     if (els.chartPrevCycle) els.chartPrevCycle.disabled = currentIdx === 0;
     if (els.chartNextCycle) els.chartNextCycle.disabled = currentIdx === CYCLES.length - 1;
     els.cycleRange.textContent = `${fmtDot(cycle.start)} ~ ${fmtDot(cycle.end)}`;
-    const tb = document.getElementById("todayBadge");
-    if (tb) {
+    const dcM = document.getElementById("dcMonth");
+    const dcD = document.getElementById("dcDay");
+    const dcW = document.getElementById("dcDow");
+    if (dcM && dcD && dcW) {
       const [ty, tm, td] = todayISO.split("-").map(Number);
       const tDate = new Date(ty, tm - 1, td);
-      tb.textContent = `${tm}/${td} (${DOW[tDate.getDay()]})`;
+      const dowIdx = tDate.getDay();
+      dcM.textContent = `${tm}월`;
+      dcD.textContent = String(td);
+      dcW.textContent = `${DOW[dowIdx]}요일`;
+      dcW.className = "desk-cal-dow" + (dowIdx === 0 ? " sun" : (dowIdx === 6 ? " sat" : ""));
     }
     const scheduledWorkDays = stats.rows.filter(r => !(r.rec && r.rec.off)).length;
     els.cycleDays.textContent = `근무일: ${scheduledWorkDays}일`;
@@ -3234,7 +3365,9 @@
     blurActive();
     _fromPop = true;
     try {
-      if (calBackdrop && calBackdrop.classList.contains("open")) {
+      if (wxBackdrop && wxBackdrop.classList.contains("open")) {
+        closeWxSheet();
+      } else if (calBackdrop && calBackdrop.classList.contains("open")) {
         closeCalSheet();
       } else if (els.resetBackdrop.classList.contains("open")) {
         closeResetSheet();
@@ -3251,7 +3384,8 @@
   });
   window.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
-    if (calBackdrop && calBackdrop.classList.contains("open")) closeCalSheet();
+    if (wxBackdrop && wxBackdrop.classList.contains("open")) closeWxSheet();
+    else if (calBackdrop && calBackdrop.classList.contains("open")) closeCalSheet();
     else if (els.resetBackdrop.classList.contains("open")) closeResetSheet();
     else if (els.cfgBackdrop.classList.contains("open")) closeCfgSheet();
     else if (els.backdrop.classList.contains("open")) closeSheet();
@@ -3270,31 +3404,83 @@
     if (code >= 95) return ["⛈️", "천둥번개"];
     return ["🌡️", "날씨"];
   }
+  let _wxCache = null;
+  let _wxPlace = "서울";
+  const wxBackdrop = document.getElementById("wxBackdrop");
+  const wxClose = document.getElementById("wxClose");
+  const wxList = document.getElementById("wxList");
+  const wxSub = document.getElementById("wxSub");
+
+  function renderWxModal() {
+    if (!wxList || !_wxCache) return;
+    wxSub.textContent = `${_wxPlace} 기준 · 향후 7일 예보`;
+    const times = _wxCache.time || [];
+    const codes = _wxCache.weather_code || [];
+    const maxs = _wxCache.temperature_2m_max || [];
+    const mins = _wxCache.temperature_2m_min || [];
+    const rains = _wxCache.precipitation_probability_max || [];
+    let html = "";
+    for (let i = 0; i < times.length; i++) {
+      const [yy, mm, dd] = times[i].split("-").map(Number);
+      const dObj = new Date(yy, mm - 1, dd);
+      const dow = DOW[dObj.getDay()];
+      const [ico, desc] = wmoInfo(codes[i]);
+      const rain = rains[i] != null ? rains[i] : 0;
+      const lo = mins[i] != null ? Math.round(mins[i]) : "-";
+      const hi = maxs[i] != null ? Math.round(maxs[i]) : "-";
+      const label = i === 0 ? `오늘(${mm}/${dd})` : `${mm}/${dd} (${dow})`;
+      html += `<div class="wx-row${i === 0 ? " today" : ""}">
+        <span class="wx-date">${label}</span>
+        <span class="wx-desc"><span>${ico}</span><span>${desc}</span></span>
+        <span class="wx-rain">💧 ${rain}%</span>
+        <span class="wx-temp"><span class="wx-lo">${lo}°</span> / <span class="wx-hi">${hi}°</span></span>
+      </div>`;
+    }
+    wxList.innerHTML = html;
+  }
+  function openWxSheet() {
+    if (!wxBackdrop) return;
+    blurActive();
+    renderWxModal();
+    wxBackdrop.removeAttribute("inert");
+    wxBackdrop.classList.add("open");
+    wxBackdrop.setAttribute("aria-hidden", "false");
+    pushOverlay("wx");
+  }
+  function closeWxSheet() {
+    if (!wxBackdrop) return;
+    const wasOpen = wxBackdrop.classList.contains("open");
+    blurActive();
+    wxBackdrop.classList.remove("open");
+    wxBackdrop.setAttribute("aria-hidden", "true");
+    wxBackdrop.setAttribute("inert", "");
+    if (wasOpen) releaseOverlay("wx");
+  }
+  if (wxClose) wxClose.addEventListener("click", closeWxSheet);
+  if (wxBackdrop) wxBackdrop.addEventListener("click", e => { if (e.target === wxBackdrop) closeWxSheet(); });
+
   async function loadLiveWeather(lat, lon, placeLabel) {
     const el = document.getElementById("kpiWeather");
     if (!el) return;
     try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7`;
       const res = await fetch(url);
       if (!res.ok) return;
       const d = await res.json();
       const cur = d.current || {};
-      const dy = d.daily || {};
+      _wxCache = d.daily || null;
+      _wxPlace = placeLabel;
       const t = Math.round(cur.temperature_2m);
-      const tMax = dy.temperature_2m_max ? Math.round(dy.temperature_2m_max[0]) : t;
-      const tMin = dy.temperature_2m_min ? Math.round(dy.temperature_2m_min[0]) : t;
-      const rain = dy.precipitation_probability_max ? dy.precipitation_probability_max[0] : 0;
-      const [ico, txt] = wmoInfo(cur.weather_code);
+      const [ico] = wmoInfo(cur.weather_code);
       el.textContent = `${ico} ${t}°`;
+      el.title = "눌러서 일주일 날씨 보기";
       el.style.display = "inline-flex";
     } catch (_) {}
   }
   function initWeather() {
     const el = document.getElementById("kpiWeather");
     if (!el) return;
-    el.addEventListener("click", () => {
-      loadLiveWeather(37.5665, 126.9780, "서울");
-    });
+    el.addEventListener("click", openWxSheet);
     loadLiveWeather(37.5665, 126.9780, "서울");
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(pos => {
