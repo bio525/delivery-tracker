@@ -1173,8 +1173,19 @@
     </div>
 
     <div class="card chart-panel" id="chartPanel">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <strong style="font-size:16px;">그래프 · 물량 예측</strong>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+          <strong style="font-size:15px;white-space:nowrap;">그래프</strong>
+          <div style="display:inline-flex;align-items:center;gap:2px;background:var(--surface-2,#F1F5F9);border-radius:10px;padding:2px 4px;">
+            <button type="button" class="icon-btn" id="chartPrevCycle" aria-label="이전 달 그래프" style="width:30px;height:30px;">
+              <svg class="glyph" style="width:15px;height:15px" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+            </button>
+            <span id="chartCycleLabel" style="font-size:13px;font-weight:700;padding:0 4px;white-space:nowrap;">2027년 1월</span>
+            <button type="button" class="icon-btn" id="chartNextCycle" aria-label="다음 달 그래프" style="width:30px;height:30px;">
+              <svg class="glyph" style="width:15px;height:15px" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+            </button>
+          </div>
+        </div>
         <button type="button" class="icon-btn" id="btnCloseChart" aria-label="그래프 닫기">
           <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
         </button>
@@ -1545,6 +1556,9 @@
 
   const els = {
     prevCycle: document.getElementById("prevCycle"),
+    chartPrevCycle: document.getElementById("chartPrevCycle"),
+    chartNextCycle: document.getElementById("chartNextCycle"),
+    chartCycleLabel: document.getElementById("chartCycleLabel"),
     nextCycle: document.getElementById("nextCycle"),
     cycleTitle: document.getElementById("cycleTitle"),
     cycleRange: document.getElementById("cycleRange"),
@@ -2166,6 +2180,9 @@
     els.prevCycle.disabled = currentIdx === 0;
     els.nextCycle.disabled = currentIdx === CYCLES.length - 1;
     els.cycleTitle.textContent = cycle.label;
+    if (els.chartCycleLabel) els.chartCycleLabel.textContent = cycle.label;
+    if (els.chartPrevCycle) els.chartPrevCycle.disabled = currentIdx === 0;
+    if (els.chartNextCycle) els.chartNextCycle.disabled = currentIdx === CYCLES.length - 1;
     els.cycleRange.textContent = `${fmtDot(cycle.start)} ~ ${fmtDot(cycle.end)}`;
     els.cycleDays.textContent = `${stats.rows.length}일`;
 
@@ -2334,6 +2351,26 @@
     els.kpiPrevMonth.addEventListener("click", () => {
       if (currentIdx > 0) {
         currentIdx -= 1;
+        selectedBarIdx = -1;
+        sessionStorage.setItem("dt_cycle_label", CYCLES[currentIdx].label);
+        render();
+      }
+    });
+  }
+  if (els.chartPrevCycle) {
+    els.chartPrevCycle.addEventListener("click", () => {
+      if (currentIdx > 0) {
+        currentIdx -= 1;
+        selectedBarIdx = -1;
+        sessionStorage.setItem("dt_cycle_label", CYCLES[currentIdx].label);
+        render();
+      }
+    });
+  }
+  if (els.chartNextCycle) {
+    els.chartNextCycle.addEventListener("click", () => {
+      if (currentIdx < CYCLES.length - 1) {
+        currentIdx += 1;
         selectedBarIdx = -1;
         sessionStorage.setItem("dt_cycle_label", CYCLES[currentIdx].label);
         render();
