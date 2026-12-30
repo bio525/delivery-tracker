@@ -307,6 +307,9 @@
     font-weight: 700;
   }
   .chart-scroll {
+    background: #1E293B;
+    border-radius: 14px;
+    padding: 10px 6px 4px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     margin: 0 -4px;
@@ -1188,8 +1191,9 @@
         <div class="chart-box" id="chartBox"></div>
       </div>
       <div class="legend" style="flex-wrap:wrap;gap:12px;">
-        <span class="legend-item"><span class="dot-bar" style="background:#2563EB"></span>배송</span>
-        <span class="legend-item"><span class="dot-bar" style="background:#EA580C"></span>반품</span>
+        <span class="legend-item"><span class="dot-bar" style="background:#60A5FA"></span>배송</span>
+        <span class="legend-item"><span class="dot-bar" style="background:#FBBF24"></span>중단</span>
+        <span class="legend-item"><span class="dot-bar" style="background:#FB923C"></span>반품</span>
         <span class="legend-item"><span class="dot-fc"></span>예상(추세)</span>
         <span class="legend-item"><span class="dot-avg"></span>평균선</span>
         <span class="legend-item"><span class="dot-trend"></span>추세선</span>
@@ -1809,6 +1813,7 @@
           label: String(r.date.getDate()),
           sub: `${fmtMD(r.date)}(${r.dow})` + (r.rec && r.rec.off ? " · 쉬는 날" : (isEx && cls ? ` · 예외(${cls.kw})` : "")),
           r1: r.r1,
+          stop: r.stop,
           r2: r.r2,
           extra: r.extra,
           value: r.sum,
@@ -1826,6 +1831,7 @@
             label: String(stats.rows[k].date.getDate()),
             sub: `${fmtMD(stats.rows[k].date)}(${stats.rows[k].dow}) · 예상`,
             r1: pred,
+            stop: 0,
             r2: 0,
             extra: 0,
             value: pred,
@@ -1841,6 +1847,7 @@
       for (let i = 0; i < stats.rows.length; i += 7) {
         const slice = stats.rows.slice(i, i + 7);
         const wR1 = slice.reduce((a, r) => a + r.r1, 0);
+        const wStop = slice.reduce((a, r) => a + r.stop, 0);
         const wR2 = slice.reduce((a, r) => a + r.r2, 0);
         const wEx = slice.reduce((a, r) => a + r.extra, 0);
         const wSum = slice.reduce((a, r) => a + r.sum, 0);
@@ -1851,6 +1858,7 @@
           label: `${Math.floor(i / 7) + 1}주차`,
           sub: `${range} · 일평균 ${num(wAvg)}개`,
           r1: wR1,
+          stop: wStop,
           r2: wR2,
           extra: wEx,
           value: wSum,
@@ -1868,6 +1876,7 @@
           label: c.shortLabel,
           sub: `${c.label} · ${st.workDays}일 · 일평균 ${num(st.avg)}개`,
           r1: st.totalR1,
+          stop: st.totalStop,
           r2: st.totalR2,
           extra: st.totalExtra,
           value: st.total,
@@ -1882,8 +1891,9 @@
       const byYear = {};
       CYCLES.forEach(c => {
         const st = calcCycleStats(c);
-        if (!byYear[c.year]) byYear[c.year] = { r1: 0, r2: 0, extra: 0, total: 0, workDays: 0 };
+        if (!byYear[c.year]) byYear[c.year] = { r1: 0, stop: 0, r2: 0, extra: 0, total: 0, workDays: 0 };
         byYear[c.year].r1 += st.totalR1;
+        byYear[c.year].stop += st.totalStop;
         byYear[c.year].r2 += st.totalR2;
         byYear[c.year].extra += st.totalExtra;
         byYear[c.year].total += st.total;
@@ -1902,8 +1912,9 @@
         const sum = getSum(rec);
         if (sum <= 0) continue;
         const yr = Number(iso.slice(0, 4)) || 2027;
-        if (!byYear[yr]) byYear[yr] = { r1: 0, r2: 0, extra: 0, total: 0, workDays: 0 };
+        if (!byYear[yr]) byYear[yr] = { r1: 0, stop: 0, r2: 0, extra: 0, total: 0, workDays: 0 };
         byYear[yr].r1 += Number(rec.r1) || 0;
+        byYear[yr].stop += Number(rec.stop) || 0;
         byYear[yr].r2 += Number(rec.r2) || 0;
         byYear[yr].extra += Number(rec.extra) || 0;
         byYear[yr].total += sum;
@@ -1917,6 +1928,7 @@
           label: `${y}년`,
           sub: `근무 ${yd.workDays}일 · 일평균 ${num(yAvg)}개`,
           r1: yd.r1,
+          stop: yd.stop,
           r2: yd.r2,
           extra: yd.extra,
           value: yd.total,
@@ -1968,12 +1980,17 @@
         } else {
           const op = (selectedBarIdx === -1 || isSel) ? (p.excluded ? 0.5 : 1) : 0.3;
           const h1 = p.r1 > 0 ? (p.r1 / p.value) * totalH : 0;
+          const hStop = p.stop > 0 ? (p.stop / p.value) * totalH : 0;
           const h2 = p.r2 > 0 ? (p.r2 / p.value) * totalH : 0;
           const hEx = p.extra > 0 ? (p.extra / p.value) * totalH : 0;
           let curY = padT + plotH;
           if (h1 > 0) {
             curY -= h1;
-            svg += `<rect x="${x.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${h1.toFixed(1)}" rx="${(h2 === 0 && hEx === 0) ? Math.min(5, barW / 2) : 2}" fill="#60A5FA" opacity="${op}"/>`;
+            svg += `<rect x="${x.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${h1.toFixed(1)}" rx="${(hStop === 0 && h2 === 0 && hEx === 0) ? Math.min(5, barW / 2) : 2}" fill="#60A5FA" opacity="${op}"/>`;
+          }
+          if (hStop > 0) {
+            curY -= hStop;
+            svg += `<rect x="${x.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${hStop.toFixed(1)}" rx="${(h2 === 0 && hEx === 0) ? Math.min(5, barW / 2) : 2}" fill="#FBBF24" opacity="${op}"/>`;
           }
           if (h2 > 0) {
             curY -= h2;
