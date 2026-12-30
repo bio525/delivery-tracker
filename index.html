@@ -721,6 +721,46 @@
     .cal-st { background: #D97706; color: #111827; }
     .cal-r2 { background: #E11D48; color: #FFFFFF; }
   }
+  .cal-mode-seg {
+    display: inline-flex;
+    background: rgba(148, 163, 184, 0.14);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+    margin: 0 auto 8px;
+  }
+  .cal-mode-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .cal-mode-btn.active {
+    background: #2563EB;
+    color: #FFFFFF;
+  }
+  .cal-sum-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 6px 2px;
+    margin-top: 6px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 900;
+    background: rgba(37, 99, 235, 0.14);
+    color: #1D4ED8;
+  }
+  @media (prefers-color-scheme: dark) {
+    .cal-sum-pill { background: #1D4ED8; color: #FFFFFF; }
+  }
   .cal-legend {
     display: flex;
     justify-content: center;
@@ -1662,7 +1702,13 @@
         <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
       </button>
     </div>
-    <div class="cal-legend">
+    <div style="display:flex;justify-content:center;">
+      <div class="cal-mode-seg" role="tablist" aria-label="달력 표시 방식">
+        <button type="button" class="cal-mode-btn active" id="calModeDetail">상세</button>
+        <button type="button" class="cal-mode-btn" id="calModeTotal">총합</button>
+      </div>
+    </div>
+    <div class="cal-legend" id="calLegend">
       <span><i class="cal-dot" style="background:#60A5FA"></i>배송</span>
       <span><i class="cal-dot" style="background:#FBBF24"></i>중단</span>
       <span><i class="cal-dot" style="background:#F43F5E"></i>반품</span>
@@ -3133,6 +3179,7 @@
   const calGrid = document.getElementById("calGrid");
   let calYear = Number(getTodayISO().slice(0, 4));
   let calMonth = Number(getTodayISO().slice(5, 7));
+  let calMode = "detail"; // "detail" | "total"
 
   function renderCalModal() {
     if (!calGrid) return;
@@ -3162,11 +3209,15 @@
       let inner = `<span class="cal-num ${numCls}">${d}</span>`;
       if (isOff) inner += `<span class="cal-off">휴무</span>`;
       else if (rec && ((Number(rec.r1) || 0) > 0 || (Number(rec.stop) || 0) > 0 || (Number(rec.r2) || 0) > 0 || (Number(rec.extra) || 0) > 0)) {
-        inner += `<div class="cal-lines">`;
-        inner += `<span class="cal-r1">${num(Number(rec.r1) || 0)}</span>`;
-        inner += `<span class="cal-st">${num(Number(rec.stop) || 0)}</span>`;
-        inner += `<span class="cal-r2">${num(Number(rec.r2) || 0)}</span>`;
-        inner += `</div>`;
+        if (calMode === "total") {
+          inner += `<span class="cal-sum-pill">${num(sum)}</span>`;
+        } else {
+          inner += `<div class="cal-lines">`;
+          inner += `<span class="cal-r1">${num(Number(rec.r1) || 0)}</span>`;
+          inner += `<span class="cal-st">${num(Number(rec.stop) || 0)}</span>`;
+          inner += `<span class="cal-r2">${num(Number(rec.r2) || 0)}</span>`;
+          inner += `</div>`;
+        }
       }
       html += `<button type="button" class="${cls.join(" ")}" data-iso="${iso}">${inner}</button>`;
     }
@@ -3266,7 +3317,8 @@
     ctx.font = "600 24px sans-serif";
     ctx.fillText(`합계 ${num(mTotal)}개 (${mDays}일)  ·  배송 ${num(mR1)} · 중단 ${num(mSt)} · 반품 ${num(mR2)}`, padX, 162);
 
-    // Legend dots right-aligned
+    // Legend dots right-aligned (detail mode only)
+    if (calMode === "detail") {
     const leg = [
       { label: "반품", color: "#E11D48" },
       { label: "중단", color: "#D97706" },
@@ -3286,6 +3338,7 @@
       ctx.fill();
       lx -= 24;
     });
+    }
 
     // Day-of-week header
     const dows = ["일", "월", "화", "수", "목", "금", "토"];
@@ -3345,20 +3398,31 @@
       } else if (rec) {
         let py = y + 40;
         const hasAny = (Number(rec.r1) || 0) > 0 || (Number(rec.stop) || 0) > 0 || (Number(rec.r2) || 0) > 0 || (Number(rec.extra) || 0) > 0;
-        const badges = hasAny ? [
-          { val: num(Number(rec.r1) || 0), bg: "#1D4ED8", fg: "#FFFFFF" },
-          { val: num(Number(rec.stop) || 0), bg: "#D97706", fg: "#111827" },
-          { val: num(Number(rec.r2) || 0), bg: "#E11D48", fg: "#FFFFFF" }
-        ] : [];
-        badges.forEach(b => {
-          ctx.fillStyle = b.bg;
-          rrect(x + 8, py, cellW - 16, 24, 6);
-          ctx.fill();
-          ctx.fillStyle = b.fg;
-          ctx.font = "800 17px sans-serif";
-          ctx.fillText(b.val, x + cellW / 2, py + 18);
-          py += 28;
-        });
+        if (hasAny) {
+          if (calMode === "total") {
+            ctx.fillStyle = "#1D4ED8";
+            rrect(x + 8, y + 52, cellW - 16, 44, 10);
+            ctx.fill();
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "900 26px sans-serif";
+            ctx.fillText(num(getSum(rec)), x + cellW / 2, y + 83);
+          } else {
+            const badges = [
+              { val: num(Number(rec.r1) || 0), bg: "#1D4ED8", fg: "#FFFFFF" },
+              { val: num(Number(rec.stop) || 0), bg: "#D97706", fg: "#111827" },
+              { val: num(Number(rec.r2) || 0), bg: "#E11D48", fg: "#FFFFFF" }
+            ];
+            badges.forEach(b => {
+              ctx.fillStyle = b.bg;
+              rrect(x + 8, py, cellW - 16, 24, 6);
+              ctx.fill();
+              ctx.fillStyle = b.fg;
+              ctx.font = "800 17px sans-serif";
+              ctx.fillText(b.val, x + cellW / 2, py + 18);
+              py += 28;
+            });
+          }
+        }
       }
     }
 
@@ -3390,6 +3454,17 @@
       a.remove();
     }
   }
+  const calModeDetail = document.getElementById("calModeDetail");
+  const calModeTotal = document.getElementById("calModeTotal");
+  const calLegendEl = document.getElementById("calLegend");
+  function syncCalModeUI() {
+    if (calModeDetail) calModeDetail.classList.toggle("active", calMode === "detail");
+    if (calModeTotal) calModeTotal.classList.toggle("active", calMode === "total");
+    if (calLegendEl) calLegendEl.style.display = calMode === "detail" ? "flex" : "none";
+  }
+  if (calModeDetail) calModeDetail.addEventListener("click", () => { calMode = "detail"; syncCalModeUI(); renderCalModal(); });
+  if (calModeTotal) calModeTotal.addEventListener("click", () => { calMode = "total"; syncCalModeUI(); renderCalModal(); });
+
   const btnCalSaveImg = document.getElementById("btnCalSaveImg");
   if (btnCalSaveImg) btnCalSaveImg.addEventListener("click", exportCalImage);
 
