@@ -188,23 +188,32 @@
   }
   .hero-stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
   .hero-stat {
     background: rgba(255, 255, 255, 0.12);
     border-radius: 12px;
-    padding: 10px 10px;
+    padding: 10px 6px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
   }
   .hero-stat .lbl {
     font-size: 11px;
     color: rgba(255, 255, 255, 0.75);
-    margin-bottom: 3px;
+    margin-bottom: 4px;
+    text-align: center;
   }
   .hero-stat .val {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
-    white-space: nowrap;
+    line-height: 1.25;
+    text-align: center;
+    word-break: keep-all;
   }
   .hero-cta {
     appearance: none;
@@ -620,6 +629,85 @@
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+  }
+
+  /* Delivery Calendar Modal */
+  .cal-head-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .cal-dow {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .cal-dow .sun { color: #F87171; }
+  .cal-dow .sat { color: #60A5FA; }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .cal-cell {
+    appearance: none;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: var(--surface-2, rgba(148, 163, 184, 0.08));
+    color: var(--text);
+    border-radius: 10px;
+    min-height: 54px;
+    padding: 5px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px;
+    font-family: inherit;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .cal-cell.empty {
+    border: none;
+    background: transparent;
+    cursor: default;
+  }
+  .cal-cell.today {
+    border-color: #3B82F6;
+    background: rgba(59, 130, 246, 0.14);
+  }
+  .cal-cell.has-data {
+    border-color: rgba(59, 130, 246, 0.35);
+    background: rgba(59, 130, 246, 0.10);
+  }
+  .cal-cell.off-day {
+    opacity: 0.65;
+  }
+  .cal-num {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .cal-num.sun { color: #EF4444; }
+  .cal-num.sat { color: #3B82F6; }
+  .cal-cnt {
+    font-size: 11px;
+    font-weight: 800;
+    color: #2563EB;
+    line-height: 1.1;
+  }
+  @media (prefers-color-scheme: dark) {
+    .cal-cnt { color: #60A5FA; }
+  }
+  .cal-off {
+    font-size: 10px;
+    font-weight: 700;
+    color: #F59E0B;
   }
   .hero-days-badge {
     display: inline-flex;
@@ -1171,13 +1259,13 @@
   <section class="top-grid">
     <div class="hero">
       <div>
-        <div class="hero-range" style="align-items:flex-start;">
+        <div class="hero-range" style="align-items:flex-start;gap:8px;">
           <div>
             <span id="cycleRange">2026.12.26 ~ 2027.01.25</span>
-            <span id="cycleDays" style="opacity:0.7;margin-left:6px;font-size:12px;">31일</span>
+            <span id="cycleDays" style="display:none;"></span>
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;">
-            <span id="todayBadge" class="hero-days-badge">12/30 (수)</span>
+            <button type="button" id="todayBadge" class="hero-days-badge" style="cursor:pointer;font-family:inherit;" title="눌러서 달력으로 보기">12/30 (수)</button>
             <div id="kpiWeather" class="hero-weather-mini" style="display:none;" title="눌러서 날씨 새로고침"></div>
           </div>
         </div>
@@ -1189,7 +1277,6 @@
           <div class="hero-breakdown" id="kpiBreakdown" style="margin-top:0;">배송 0 · 중단 0 · 반품 0 · 기타 0</div>
           <div class="hero-income" id="kpiIncome" style="display:none;">예상 0원</div>
         </div>
-        <button type="button" id="kpiPrevMonth" style="display:none;margin-top:8px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#CBD5E1;font-size:12px;font-weight:600;text-align:left;cursor:pointer;line-height:1.35;width:fit-content;max-width:100%;"></button>
         <div class="hero-goal" id="kpiGoalBox" style="display:none;">
           <div class="hero-goal-top">
             <span id="kpiGoalText">목표 0개</span>
@@ -1381,6 +1468,35 @@
 </div>
 
 <!-- Config & Backup Sheet -->
+
+<div class="backdrop" id="calBackdrop" aria-hidden="true" inert>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="calTitle">
+    <div class="sheet-head">
+      <h3 id="calTitle">배송 달력</h3>
+      <button type="button" class="icon-btn" id="calClose" aria-label="달력 닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="cal-head-nav">
+      <button type="button" class="icon-btn" id="calPrev" aria-label="이전 달">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+      </button>
+      <div style="text-align:center;">
+        <div id="calMonthLabel" style="font-size:16px;font-weight:800;">2026년 12월</div>
+        <div id="calMonthTotal" style="font-size:12px;color:var(--muted);margin-top:2px;">월 합계 0개</div>
+      </div>
+      <button type="button" class="icon-btn" id="calNext" aria-label="다음 달">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+      </button>
+    </div>
+    <div class="cal-dow">
+      <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div style="margin-top:10px;font-size:11px;color:var(--muted);text-align:center;">날짜를 누르면 바로 입력·수정할 수 있어요</div>
+  </div>
+</div>
+
 <div class="backdrop" id="cfgBackdrop" aria-hidden="true" inert>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
     <div class="sheet-head">
@@ -2800,12 +2916,102 @@
   });
 
 
+
+  // Calendar Modal (#todayBadge click -> Monthly delivery calendar)
+  const calBackdrop = document.getElementById("calBackdrop");
+  const calClose = document.getElementById("calClose");
+  const calPrev = document.getElementById("calPrev");
+  const calNext = document.getElementById("calNext");
+  const calMonthLabel = document.getElementById("calMonthLabel");
+  const calMonthTotal = document.getElementById("calMonthTotal");
+  const calGrid = document.getElementById("calGrid");
+  let calYear = Number(getTodayISO().slice(0, 4));
+  let calMonth = Number(getTodayISO().slice(5, 7));
+
+  function renderCalModal() {
+    if (!calGrid) return;
+    const todayStr = getTodayISO();
+    calMonthLabel.textContent = `${calYear}년 ${calMonth}월`;
+    const firstDay = new Date(calYear, calMonth - 1, 1);
+    const startDow = firstDay.getDay();
+    const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+    let html = "";
+    let mTotal = 0;
+    let mDays = 0;
+    for (let i = 0; i < startDow; i++) {
+      html += `<div class="cal-cell empty"></div>`;
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${calYear}-${String(calMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const dow = new Date(calYear, calMonth - 1, d).getDay();
+      const rec = getRecord(iso);
+      const isOff = Boolean(rec && rec.off);
+      const sum = rec && !isOff ? getSum(rec) : 0;
+      if (sum > 0) { mTotal += sum; mDays += 1; }
+      const cls = ["cal-cell"];
+      if (iso === todayStr) cls.push("today");
+      if (sum > 0) cls.push("has-data");
+      if (isOff) cls.push("off-day");
+      const numCls = dow === 0 ? "sun" : (dow === 6 ? "sat" : "");
+      let inner = `<span class="cal-num ${numCls}">${d}</span>`;
+      if (isOff) inner += `<span class="cal-off">휴무</span>`;
+      else if (sum > 0) inner += `<span class="cal-cnt">${num(sum)}</span>`;
+      html += `<button type="button" class="${cls.join(" ")}" data-iso="${iso}">${inner}</button>`;
+    }
+    calGrid.innerHTML = html;
+    calMonthTotal.textContent = `${calMonth}월 합계 ${num(mTotal)}개 (${mDays}일)`;
+    calGrid.querySelectorAll("button[data-iso]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const targetIso = btn.dataset.iso;
+        closeCalSheet();
+        openSheet(targetIso);
+      });
+    });
+  }
+  function openCalSheet() {
+    if (!calBackdrop) return;
+    blurActive();
+    const todayStr = getTodayISO();
+    calYear = Number(todayStr.slice(0, 4));
+    calMonth = Number(todayStr.slice(5, 7));
+    renderCalModal();
+    calBackdrop.removeAttribute("inert");
+    calBackdrop.classList.add("open");
+    calBackdrop.setAttribute("aria-hidden", "false");
+    pushOverlay("cal");
+  }
+  function closeCalSheet() {
+    if (!calBackdrop) return;
+    const wasOpen = calBackdrop.classList.contains("open");
+    blurActive();
+    calBackdrop.classList.remove("open");
+    calBackdrop.setAttribute("aria-hidden", "true");
+    calBackdrop.setAttribute("inert", "");
+    if (wasOpen) releaseOverlay("cal");
+  }
+  const todayBadgeBtn = document.getElementById("todayBadge");
+  if (todayBadgeBtn) todayBadgeBtn.addEventListener("click", openCalSheet);
+  if (calClose) calClose.addEventListener("click", closeCalSheet);
+  if (calBackdrop) calBackdrop.addEventListener("click", e => { if (e.target === calBackdrop) closeCalSheet(); });
+  if (calPrev) calPrev.addEventListener("click", () => {
+    calMonth -= 1;
+    if (calMonth < 1) { calMonth = 12; calYear -= 1; }
+    renderCalModal();
+  });
+  if (calNext) calNext.addEventListener("click", () => {
+    calMonth += 1;
+    if (calMonth > 12) { calMonth = 1; calYear += 1; }
+    renderCalModal();
+  });
+
   window.addEventListener("popstate", () => {
     if (Date.now() < _suppressPopUntil) return;
     blurActive();
     _fromPop = true;
     try {
-      if (els.resetBackdrop.classList.contains("open")) {
+      if (calBackdrop && calBackdrop.classList.contains("open")) {
+        closeCalSheet();
+      } else if (els.resetBackdrop.classList.contains("open")) {
         closeResetSheet();
       } else if (els.cfgBackdrop.classList.contains("open")) {
         closeCfgSheet();
@@ -2820,7 +3026,8 @@
   });
   window.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
-    if (els.resetBackdrop.classList.contains("open")) closeResetSheet();
+    if (calBackdrop && calBackdrop.classList.contains("open")) closeCalSheet();
+    else if (els.resetBackdrop.classList.contains("open")) closeResetSheet();
     else if (els.cfgBackdrop.classList.contains("open")) closeCfgSheet();
     else if (els.backdrop.classList.contains("open")) closeSheet();
     else if (els.chartPanel.classList.contains("open")) setChartOpen(false);
