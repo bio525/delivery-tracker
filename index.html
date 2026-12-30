@@ -738,11 +738,13 @@
     justify-content: center;
     z-index: 100;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 160ms ease-out;
+    transition: opacity 160ms ease-out, visibility 160ms ease-out;
   }
   .backdrop.open {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
   }
   .sheet {
@@ -752,6 +754,9 @@
     border-radius: 24px 24px 0 0;
     padding: 20px 20px calc(22px + env(safe-area-inset-bottom));
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+    max-height: 90dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     transform: translateY(20px);
     transition: transform 180ms ease-out;
   }
@@ -1241,7 +1246,7 @@
 </div>
 
 <!-- Edit Sheet -->
-<div class="backdrop" id="backdrop" aria-hidden="true">
+<div class="backdrop" id="backdrop" aria-hidden="true" inert>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="sheet-head">
       <h3 id="sheetTitle">기록 입력</h3>
@@ -1303,7 +1308,7 @@
 </div>
 
 <!-- Reset Sheet -->
-<div class="backdrop" id="resetBackdrop" aria-hidden="true">
+<div class="backdrop" id="resetBackdrop" aria-hidden="true" inert>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
     <div class="sheet-head">
       <h3 id="resetTitle">기록 초기화</h3>
@@ -1327,7 +1332,7 @@
 </div>
 
 <!-- Config & Backup Sheet -->
-<div class="backdrop" id="cfgBackdrop" aria-hidden="true">
+<div class="backdrop" id="cfgBackdrop" aria-hidden="true" inert>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
     <div class="sheet-head">
       <h3 id="cfgTitle">단가 · 목표 · 백업</h3>
@@ -1402,7 +1407,10 @@
   const gate = document.getElementById("inviteGate");
   if (!gate) return;
   if (localStorage.getItem(GATE_KEY) === "ok") {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     gate.classList.add("hidden");
+    gate.style.display = "none";
+    gate.setAttribute("inert", "");
     return;
   }
   const form = document.getElementById("gateForm");
@@ -1422,7 +1430,10 @@
     const h = await sha256Hex("dt_gate:" + val);
     if (h === TARGET_HASH) {
       localStorage.setItem(GATE_KEY, "ok");
-      gate.classList.add("hidden");
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    gate.classList.add("hidden");
+    gate.style.display = "none";
+    gate.setAttribute("inert", "");
       err.textContent = "";
     } else {
       err.textContent = "초대 코드가 맞지 않아요.";
@@ -2334,6 +2345,14 @@
 
   // Android Back Button (popstate) support for sheets & chart panel
   let _fromPop = false;
+  let _suppressPopUntil = 0;
+  function blurActive() {
+    try {
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
+    } catch (_) {}
+  }
   function pushOverlay(name) {
     try {
       if (history.state && history.state.dtOverlay === name) return;
@@ -2344,6 +2363,7 @@
     if (_fromPop) return;
     try {
       if (history.state && history.state.dtOverlay === name) {
+        _suppressPopUntil = Date.now() + 250;
         history.back();
       }
     } catch (_) {}
@@ -2352,6 +2372,7 @@
   function openSheet(iso) {
     loadSheetForDate(iso);
     if (!els.backdrop.classList.contains("open")) {
+      els.backdrop.removeAttribute("inert");
       els.backdrop.classList.add("open");
       els.backdrop.setAttribute("aria-hidden", "false");
       pushOverlay("edit");
@@ -2359,8 +2380,10 @@
   }
   function closeSheet() {
     const wasOpen = els.backdrop.classList.contains("open");
+    blurActive();
     els.backdrop.classList.remove("open");
     els.backdrop.setAttribute("aria-hidden", "true");
+    els.backdrop.setAttribute("inert", "");
     els.confirmBar.classList.remove("show");
     if (wasOpen) releaseOverlay("edit");
   }
@@ -2426,6 +2449,7 @@
     els.chartPanel.classList.toggle("open", open);
     els.btnToggleChart.setAttribute("aria-expanded", open ? "true" : "false");
     sessionStorage.setItem("dt_chart_open", open ? "1" : "0");
+    blurActive();
     if (open) {
       if (!wasOpen) pushOverlay("chart");
       render();
@@ -2545,6 +2569,8 @@
     const cycle = CYCLES[currentIdx];
     els.resetCycleTitle.textContent = `${cycle.label}만 초기화`;
     if (!els.resetBackdrop.classList.contains("open")) {
+      blurActive();
+      els.resetBackdrop.removeAttribute("inert");
       els.resetBackdrop.classList.add("open");
       els.resetBackdrop.setAttribute("aria-hidden", "false");
       pushOverlay("reset");
@@ -2552,8 +2578,10 @@
   }
   function closeResetSheet() {
     const wasOpen = els.resetBackdrop.classList.contains("open");
+    blurActive();
     els.resetBackdrop.classList.remove("open");
     els.resetBackdrop.setAttribute("aria-hidden", "true");
+    els.resetBackdrop.setAttribute("inert", "");
     if (wasOpen) releaseOverlay("reset");
   }
   els.btnOpenReset.addEventListener("click", openResetSheet);
@@ -2607,6 +2635,8 @@
     els.cfgGoal.value = g ? g : "";
     els.cfgMsg.textContent = "";
     if (!els.cfgBackdrop.classList.contains("open")) {
+      blurActive();
+      els.cfgBackdrop.removeAttribute("inert");
       els.cfgBackdrop.classList.add("open");
       els.cfgBackdrop.setAttribute("aria-hidden", "false");
       pushOverlay("cfg");
@@ -2614,8 +2644,10 @@
   }
   function closeCfgSheet() {
     const wasOpen = els.cfgBackdrop.classList.contains("open");
+    blurActive();
     els.cfgBackdrop.classList.remove("open");
     els.cfgBackdrop.setAttribute("aria-hidden", "true");
+    els.cfgBackdrop.setAttribute("inert", "");
     if (wasOpen) releaseOverlay("cfg");
   }
   els.btnOpenCfg.addEventListener("click", openCfgSheet);
@@ -2713,6 +2745,8 @@
 
 
   window.addEventListener("popstate", () => {
+    if (Date.now() < _suppressPopUntil) return;
+    blurActive();
     _fromPop = true;
     try {
       if (els.resetBackdrop.classList.contains("open")) {
