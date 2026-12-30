@@ -607,6 +607,20 @@
     flex-wrap: wrap;
     margin-top: 8px;
   }
+  .hero-weather-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #F8FAFC;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
   .hero-days-badge {
     display: inline-flex;
     align-items: center;
@@ -1157,9 +1171,15 @@
   <section class="top-grid">
     <div class="hero">
       <div>
-        <div class="hero-range">
-          <span id="cycleRange">2026.12.26 ~ 2027.01.25</span>
-          <span id="cycleDays" class="hero-days-badge">31일</span>
+        <div class="hero-range" style="align-items:flex-start;">
+          <div>
+            <span id="cycleRange">2026.12.26 ~ 2027.01.25</span>
+            <span id="cycleDays" style="opacity:0.7;margin-left:6px;font-size:12px;">31일</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;">
+            <span id="todayBadge" class="hero-days-badge">12/30 (수)</span>
+            <div id="kpiWeather" class="hero-weather-mini" style="display:none;" title="눌러서 날씨 새로고침"></div>
+          </div>
         </div>
         <div class="hero-main" style="margin-top:8px;">
           <span class="hero-num" id="kpiTotal">0</span>
@@ -1169,7 +1189,6 @@
           <div class="hero-breakdown" id="kpiBreakdown" style="margin-top:0;">배송 0 · 중단 0 · 반품 0 · 기타 0</div>
           <div class="hero-income" id="kpiIncome" style="display:none;">예상 0원</div>
         </div>
-        <div id="kpiWeather" class="hero-weather" style="display:none;" title="눌러서 날씨 새로고침"></div>
         <button type="button" id="kpiPrevMonth" style="display:none;margin-top:8px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#CBD5E1;font-size:12px;font-weight:600;text-align:left;cursor:pointer;line-height:1.35;width:fit-content;max-width:100%;"></button>
         <div class="hero-goal" id="kpiGoalBox" style="display:none;">
           <div class="hero-goal-top">
@@ -2241,6 +2260,12 @@
     if (els.chartPrevCycle) els.chartPrevCycle.disabled = currentIdx === 0;
     if (els.chartNextCycle) els.chartNextCycle.disabled = currentIdx === CYCLES.length - 1;
     els.cycleRange.textContent = `${fmtDot(cycle.start)} ~ ${fmtDot(cycle.end)}`;
+    const tb = document.getElementById("todayBadge");
+    if (tb) {
+      const [ty, tm, td] = todayISO.split("-").map(Number);
+      const tDate = new Date(ty, tm - 1, td);
+      tb.textContent = `${tm}/${td} (${DOW_KO[tDate.getDay()]})`;
+    }
     els.cycleDays.textContent = `${stats.rows.length}일`;
 
     els.kpiTotal.textContent = num(stats.total);
@@ -2827,7 +2852,7 @@
       const tMin = dy.temperature_2m_min ? Math.round(dy.temperature_2m_min[0]) : t;
       const rain = dy.precipitation_probability_max ? dy.precipitation_probability_max[0] : 0;
       const [ico, txt] = wmoInfo(cur.weather_code);
-      el.textContent = `${ico} ${placeLabel} ${t}° · ${txt} (${tMin}°/${tMax}° · 강수 ${rain}%)`;
+      el.textContent = `${ico} ${t}°`;
       el.style.display = "inline-flex";
     } catch (_) {}
   }
