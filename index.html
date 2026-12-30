@@ -1917,6 +1917,7 @@
         const isEx = aiInfo.excludedIds.has(idx);
         const cls = classifyMemo(r.rec && r.rec.note);
         return {
+          iso: r.iso,
           label: String(r.date.getDate()),
           sub: `${fmtMD(r.date)}(${r.dow})` + (r.rec && r.rec.off ? " · 쉬는 날" : (isEx && cls ? ` · 예외(${cls.kw})` : "")),
           r1: r.r1,
@@ -1938,6 +1939,7 @@
           if (stats.rows[k].rec && stats.rows[k].rec.off) continue;
           const pred = aiInfo.hist.predictForDate(stats.rows[k].date, stepAdded);
           points[k] = {
+            iso: stats.rows[k].iso,
             label: String(stats.rows[k].date.getDate()),
             sub: `${fmtMD(stats.rows[k].date)}(${stats.rows[k].dow}) · 예상`,
             r1: pred,
@@ -2153,8 +2155,13 @@
 
     if (selectedBarIdx >= 0 && points[selectedBarIdx]) {
       const sp = points[selectedBarIdx];
-      const bd = sp.forecast ? "" : ` (배송 ${num(sp.r1)} · 반품 ${num(sp.r2)}${sp.extra > 0 ? ` · 기타 ${num(sp.extra)}` : ""})`;
-      els.chartInfo.innerHTML = `<strong>${sp.label}</strong> (${sp.sub}) · <strong>${num(sp.value)}개</strong>${bd}`;
+      const bd = sp.forecast ? "" : (sp.value > 0 ? ` (배송 ${num(sp.r1)} · 중단 ${num(sp.stop || 0)} · 반품 ${num(sp.r2)}${sp.extra > 0 ? ` · 기타 ${num(sp.extra)}` : ""})` : " (기록 없음)");
+      const editBtn = (chartMode === "daily" && sp.iso)
+        ? ` <button type="button" id="btnChartEditDay" data-iso="${sp.iso}" style="margin-left:6px;padding:3px 9px;border-radius:8px;border:none;background:#2563EB;color:#FFFFFF;font-size:12px;font-weight:700;cursor:pointer;">${sp.value > 0 ? "수정" : "입력하기"}</button>`
+        : "";
+      els.chartInfo.innerHTML = `<strong>${sp.label}</strong> (${sp.sub}) · <strong>${num(sp.value)}개</strong>${bd}${editBtn}`;
+      const editEl = document.getElementById("btnChartEditDay");
+      if (editEl) editEl.addEventListener("click", () => openSheet(editEl.dataset.iso));
     } else if (chartMode === "daily") {
       els.chartInfo.innerHTML = aiInfo.excludedIds.size ? `정상일 평균 <strong>${num(avgVal)}개</strong> (예외 제외)` : `일일 평균 <strong>${num(avgVal)}개</strong> (근무일 기준)`;
     } else if (chartMode === "weekly") {
@@ -2168,6 +2175,11 @@
     els.chartBox.querySelectorAll(".bar-hit").forEach(g => {
       g.addEventListener("click", () => {
         const idx = Number(g.dataset.idx);
+        const pt = points[idx];
+        if (chartMode === "daily" && pt && pt.iso && selectedBarIdx === idx) {
+          openSheet(pt.iso);
+          return;
+        }
         selectedBarIdx = selectedBarIdx === idx ? -1 : idx;
         renderChart(cycle, stats);
       });
