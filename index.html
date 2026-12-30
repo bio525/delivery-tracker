@@ -2097,6 +2097,11 @@
     padding: 4px 2px;
   }
   .bulk-hdr {
+    position: sticky;
+    top: -6px;
+    z-index: 2;
+    background: #0F172A;
+    border-radius: 6px 6px 0 0;
     font-size: 11px;
     font-weight: 700;
     color: var(--muted);
@@ -2186,7 +2191,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.83</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.84</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -2217,7 +2222,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.83</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.84</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -5019,6 +5024,7 @@ if ("serviceWorker" in navigator) {
     </div>
     <div class="notice-meta" id="noticeDate">2026.12.30</div>
     <div style="font-size:17px;font-weight:800;margin-bottom:6px;" id="noticeHead">앱 업데이트 일정 안내</div>
+    <img id="noticeImg" alt="공지 첨부 사진" style="display:none;width:100%;max-height:360px;object-fit:contain;border-radius:12px;border:1px solid rgba(148,163,184,0.24);background:#0B1120;margin:8px 0 4px;">
     <div class="notice-body" id="noticeBody"></div>
     <button type="button" class="btn-save" id="noticeOkBtn" style="width:100%;">확인 (다시 보지 않기)</button>
   </div>
@@ -5112,10 +5118,27 @@ if ("serviceWorker" in navigator) {
 
   // v0.81 Hybrid Notice System (remote notice.json on web + embedded fallback)
   const DEFAULT_NOTICE = {
-    id: "2026-12-30-update-schedule",
+    id: "2026-12-30-bulk-import-notice-img",
     date: "2026.12.30",
-    title: "앱 업데이트 일정 안내",
-    body: "택배수첩을 이용해 주셔서 감사합니다!\n\n현직 택배기사가 직접 만들고 운영하는 앱이라,\n기능 추가 및 업데이트는 개발자 휴무일에 진행됩니다.\n\n※ 특별한 사정(성수기·개인 일정 등)이 있을 경우\n업데이트가 평소보다 늦어질 수 있으니 너른 양해 부탁드립니다.\n\n불편하신 점이나 좋은 아이디어는\n설정 → 개선 요청 · 개발자 문의로 언제든 남겨 주세요!"
+    title: "과거 기록 빠른 입력 기능 추가 & 업데이트 안내",
+    image: "notice-bulk-import.jpg",
+    body: "택배수첩을 이용해 주셔서 감사합니다!
+
+■ 과거 기록 한 번에 가져오기 (NEW!)
+기존에 달력·메모·카톡에 적어 두신 기록을
+1분 만에 쉽게 옮길 수 있습니다!
+
+  [설정] → [과거 기록 한 번에 가져오기]
+  ① 한 달 빠른 입력: 26일~25일 표에서 한 번에 입력
+  ② 메모 · 카톡 복붙: 적어 둔 글을 붙여넣어 자동 변환
+
+■ 업데이트 일정 안내
+현직 택배기사가 직접 만들고 운영하는 앱이라,
+기능 추가 및 업데이트는 개발자 휴무일에 진행됩니다.
+※ 특별한 사정이 있을 경우 업데이트가 늦어질 수 있습니다.
+
+불편하신 점이나 좋은 아이디어는
+설정 → 개선 요청 · 개발자 문의로 언제든 남겨 주세요!"
   };
   let _activeNotice = DEFAULT_NOTICE;
   const noticeBackdrop = document.getElementById("noticeBackdrop");
@@ -5131,6 +5154,15 @@ if ("serviceWorker" in navigator) {
     if (dt) dt.textContent = _activeNotice.date || "";
     if (hd) hd.textContent = _activeNotice.title || "공지사항";
     if (bd) bd.textContent = _activeNotice.body || "";
+    const nImg = document.getElementById("noticeImg");
+    if (nImg) {
+      if (_activeNotice.image) {
+        nImg.src = _activeNotice.image;
+        nImg.style.display = "block";
+      } else {
+        nImg.style.display = "none";
+      }
+    }
     let seenId = "";
     try { seenId = localStorage.getItem("notice_seen_id") || ""; } catch (_) {}
     if (noticeDot) noticeDot.classList.toggle("show", Boolean(_activeNotice.id && seenId !== _activeNotice.id));
