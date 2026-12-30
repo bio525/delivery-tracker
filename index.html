@@ -2004,6 +2004,53 @@
   }
   html[data-theme="light"] .day-date { color: #0F172A !important; }
   html[data-theme="light"] .day-row { color: #0F172A !important; }
+  /* ===== v0.81 HYBRID NOTICE BELL + MODAL ===== */
+  .notice-bell-btn {
+    position: relative;
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(148, 163, 184, 0.14);
+    color: #F1F5F9;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 140ms ease, transform 100ms ease;
+  }
+  .notice-bell-btn:active { transform: scale(0.94); }
+  .notice-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #F43F5E;
+    border: 1.5px solid #0F172A;
+    display: none;
+  }
+  .notice-dot.show { display: block; }
+  .notice-body {
+    white-space: pre-line;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text);
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 14px;
+    padding: 14px 15px;
+    margin: 10px 0 16px;
+  }
+  .notice-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: #93C5FD;
+    margin-bottom: 4px;
+  }
 </style>
 </head>
 <body>
@@ -2014,7 +2061,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.80</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.81</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -2045,7 +2092,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.80</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.81</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -2089,10 +2136,16 @@
                 <span class="hero-unit">개</span>
               </div>
             </div>
-            <button type="button" id="btnOpenCfg" style="appearance:none;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.28);background:rgba(148,163,184,0.14);color:#F1F5F9;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;white-space:nowrap;">
-              <svg class="glyph" style="width:15px;height:15px" aria-hidden="true"><use href="#glyph-settings"></use></svg>
-              설정
-            </button>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <button type="button" class="notice-bell-btn" id="btnOpenNotice" aria-label="공지사항" title="공지사항">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span class="notice-dot" id="noticeDot"></span>
+              </button>
+              <button type="button" id="btnOpenCfg" style="appearance:none;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.28);background:rgba(148,163,184,0.14);color:#F1F5F9;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;white-space:nowrap;">
+                <svg class="glyph" style="width:15px;height:15px" aria-hidden="true"><use href="#glyph-settings"></use></svg>
+                설정
+              </button>
+            </div>
           </div>
           <div class="hero-meta-row" style="margin-top:6px;">
             <div class="hero-breakdown" id="kpiBreakdown" style="margin-top:0;">배송 0 · 중단 0 · 반품 0</div>
@@ -4770,6 +4823,22 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
+<div class="backdrop" id="noticeBackdrop" aria-hidden="true" inert>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+    <div class="sheet-head">
+      <h3 id="noticeTitle">공지사항</h3>
+      <button type="button" class="icon-btn" id="noticeClose" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="notice-meta" id="noticeDate">2026.12.30</div>
+    <div style="font-size:17px;font-weight:800;margin-bottom:6px;" id="noticeHead">앱 업데이트 일정 안내</div>
+    <div class="notice-body" id="noticeBody"></div>
+    <button type="button" class="btn-save" id="noticeOkBtn" style="width:100%;">확인 (다시 보지 않기)</button>
+  </div>
+</div>
+
 <script>
 (function() {
   const bar = document.getElementById("installBar");
@@ -4854,6 +4923,79 @@ if ("serviceWorker" in navigator) {
       applyTheme(t);
     });
   });
+
+
+  // v0.81 Hybrid Notice System (remote notice.json on web + embedded fallback)
+  const DEFAULT_NOTICE = {
+    id: "2026-12-30-update-schedule",
+    date: "2026.12.30",
+    title: "앱 업데이트 일정 안내",
+    body: "택배수첩을 이용해 주셔서 감사합니다!\n\n현직 택배기사가 직접 만들고 운영하는 앱이라,\n기능 추가 및 업데이트는 개발자 휴무일에 진행됩니다.\n\n※ 특별한 사정(성수기·개인 일정 등)이 있을 경우\n업데이트가 평소보다 늦어질 수 있으니 너른 양해 부탁드립니다.\n\n불편하신 점이나 좋은 아이디어는\n설정 → 개선 요청 · 개발자 문의로 언제든 남겨 주세요!"
+  };
+  let _activeNotice = DEFAULT_NOTICE;
+  const noticeBackdrop = document.getElementById("noticeBackdrop");
+  const noticeClose = document.getElementById("noticeClose");
+  const noticeOkBtn = document.getElementById("noticeOkBtn");
+  const btnOpenNotice = document.getElementById("btnOpenNotice");
+  const noticeDot = document.getElementById("noticeDot");
+
+  function syncNoticeUI() {
+    const dt = document.getElementById("noticeDate");
+    const hd = document.getElementById("noticeHead");
+    const bd = document.getElementById("noticeBody");
+    if (dt) dt.textContent = _activeNotice.date || "";
+    if (hd) hd.textContent = _activeNotice.title || "공지사항";
+    if (bd) bd.textContent = _activeNotice.body || "";
+    let seenId = "";
+    try { seenId = localStorage.getItem("notice_seen_id") || ""; } catch (_) {}
+    if (noticeDot) noticeDot.classList.toggle("show", Boolean(_activeNotice.id && seenId !== _activeNotice.id));
+  }
+  function openNoticeSheet() {
+    if (!noticeBackdrop) return;
+    blurActive();
+    syncNoticeUI();
+    noticeBackdrop.removeAttribute("inert");
+    noticeBackdrop.classList.add("open");
+    noticeBackdrop.setAttribute("aria-hidden", "false");
+    pushOverlay("notice");
+  }
+  function closeNoticeSheet(markSeen) {
+    if (!noticeBackdrop) return;
+    const wasOpen = noticeBackdrop.classList.contains("open");
+    if (markSeen && _activeNotice.id) {
+      try { localStorage.setItem("notice_seen_id", _activeNotice.id); } catch (_) {}
+    }
+    syncNoticeUI();
+    blurActive();
+    noticeBackdrop.classList.remove("open");
+    noticeBackdrop.setAttribute("aria-hidden", "true");
+    noticeBackdrop.setAttribute("inert", "");
+    if (wasOpen) releaseOverlay("notice");
+  }
+  if (btnOpenNotice) btnOpenNotice.addEventListener("click", openNoticeSheet);
+  if (noticeClose) noticeClose.addEventListener("click", () => closeNoticeSheet(false));
+  if (noticeOkBtn) noticeOkBtn.addEventListener("click", () => closeNoticeSheet(true));
+  if (noticeBackdrop) noticeBackdrop.addEventListener("click", e => { if (e.target === noticeBackdrop) closeNoticeSheet(false); });
+
+  async function initNotice() {
+    syncNoticeUI();
+    try {
+      const r = await fetch("notice.json?t=" + Date.now(), { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.id && j.body) _activeNotice = j;
+      }
+    } catch (_) {}
+    syncNoticeUI();
+    let seenId = "";
+    try { seenId = localStorage.getItem("notice_seen_id") || ""; } catch (_) {}
+    const gate = document.getElementById("inviteGate");
+    const gateHidden = !gate || gate.classList.contains("hidden") || gate.style.display === "none";
+    if (_activeNotice.id && seenId !== _activeNotice.id && gateHidden) {
+      setTimeout(openNoticeSheet, 350);
+    }
+  }
+  initNotice();
 
 </script>
 </body>
