@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>배송개수 관리</title>
+<title>택배수첩</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#142A4A">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1074,7 +1074,7 @@
 <body>
 <div class="gate-overlay" id="inviteGate" role="dialog" aria-modal="true" aria-label="초대 코드 입력">
   <form class="gate-card" id="gateForm" autocomplete="off">
-    <h2>배송개수 관리</h2>
+    <h2>택배수첩</h2>
     <p class="gate-sub">초대 코드를 입력하시면 바로 시작할 수 있어요</p>
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
@@ -1098,7 +1098,7 @@
 <div class="wrap">
   <header class="top">
     <div class="title-block">
-      <h1 id="appMainTitle">배송개수 관리</h1>
+      <h1 id="appMainTitle">택배수첩</h1>
     </div>
     <nav class="period-nav" aria-label="주기 선택">
       <button type="button" class="icon-btn" id="prevCycle" aria-label="이전 주기">
@@ -2032,8 +2032,8 @@
   }
   function render() {
     const owner = getOwnerName();
-    els.appMainTitle.textContent = owner ? `${owner} 배송개수 관리` : "배송개수 관리";
-    document.title = owner ? `${owner} 배송개수 관리` : "배송개수 관리";
+    els.appMainTitle.textContent = owner ? `${owner} 택배수첩` : "택배수첩";
+    document.title = owner ? `${owner} 택배수첩` : "택배수첩";
     const cycle = CYCLES[currentIdx];
     const stats = calcCycleStats(cycle);
     const todayISO = getTodayISO();
