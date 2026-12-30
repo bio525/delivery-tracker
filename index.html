@@ -917,6 +917,52 @@
   .wx-hr-i { font-size: 16px; line-height: 1.1; }
   .wx-hr-v { font-size: 12px; font-weight: 800; }
   .wx-hr-r { font-size: 10px; font-weight: 700; color: #60A5FA; }
+  .wx-loc-box {
+    background: rgba(148, 163, 184, 0.10);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 12px;
+    padding: 9px;
+    margin-bottom: 10px;
+  }
+  .wx-loc-row { display: flex; gap: 6px; margin-bottom: 7px; }
+  .wx-loc-input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 8px;
+    background: var(--surface, #0F172A);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+  .wx-loc-btn {
+    appearance: none;
+    border: none;
+    border-radius: 8px;
+    background: #2563EB;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .wx-loc-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .wx-chip {
+    appearance: none;
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .wx-chip.active { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
   .hero-days-badge {
     display: inline-flex;
     align-items: center;
@@ -1426,7 +1472,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v57</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v58</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -1457,7 +1503,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v57</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v58</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -1733,7 +1779,27 @@
         <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
       </button>
     </div>
-    <div id="wxSub" style="font-size:12px;color:var(--muted);margin:-4px 0 12px;">서울 기준 · 실시간 예보</div>
+    <div id="wxSub" style="font-size:12px;color:var(--muted);margin:-4px 0 10px;">서울 기준 · 실시간 예보</div>
+    <div class="wx-loc-box">
+      <div class="wx-loc-row">
+        <input type="text" id="wxLocInput" class="wx-loc-input" placeholder="지역 검색 (예: 수원, 화성, 평택)" enterkeyhint="search">
+        <button type="button" id="wxLocSearch" class="wx-loc-btn">검색</button>
+        <button type="button" id="wxLocGps" class="wx-loc-btn" style="background:#334155;">내 위치</button>
+      </div>
+      <div class="wx-loc-chips" id="wxLocChips">
+        <button type="button" class="wx-chip" data-name="서울" data-lat="37.5665" data-lon="126.9780">서울</button>
+        <button type="button" class="wx-chip" data-name="수원" data-lat="37.2636" data-lon="127.0286">수원</button>
+        <button type="button" class="wx-chip" data-name="용인" data-lat="37.2411" data-lon="127.1776">용인</button>
+        <button type="button" class="wx-chip" data-name="성남" data-lat="37.4449" data-lon="127.1389">성남</button>
+        <button type="button" class="wx-chip" data-name="화성" data-lat="37.1995" data-lon="126.8315">화성</button>
+        <button type="button" class="wx-chip" data-name="인천" data-lat="37.4563" data-lon="126.7052">인천</button>
+        <button type="button" class="wx-chip" data-name="대전" data-lat="36.3504" data-lon="127.3845">대전</button>
+        <button type="button" class="wx-chip" data-name="대구" data-lat="35.8714" data-lon="128.6014">대구</button>
+        <button type="button" class="wx-chip" data-name="부산" data-lat="35.1796" data-lon="129.0756">부산</button>
+        <button type="button" class="wx-chip" data-name="광주" data-lat="35.1595" data-lon="126.8526">광주</button>
+      </div>
+      <div id="wxLocMsg" style="font-size:11px;color:var(--muted);margin-top:6px;display:none;"></div>
+    </div>
     <div class="wx-list" id="wxList"></div>
   </div>
 </div>
@@ -3628,15 +3694,99 @@
       el.style.display = "inline-flex";
     } catch (_) {}
   }
+  const WX_PREF_KEY = "dt_wx_place_v1";
+  function saveWxPlace(lat, lon, label) {
+    try { localStorage.setItem(WX_PREF_KEY, JSON.stringify({ lat, lon, label })); } catch (_) {}
+  }
+  function getSavedWxPlace() {
+    try {
+      const raw = localStorage.getItem(WX_PREF_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) { return null; }
+  }
+  function syncWxChips(activeLabel) {
+    document.querySelectorAll("#wxLocChips .wx-chip").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.name === activeLabel);
+    });
+  }
+  function setWxLocMsg(text) {
+    const m = document.getElementById("wxLocMsg");
+    if (!m) return;
+    if (!text) { m.style.display = "none"; m.textContent = ""; }
+    else { m.style.display = "block"; m.textContent = text; }
+  }
+  async function searchWxCity() {
+    const inp = document.getElementById("wxLocInput");
+    const q = inp ? inp.value.trim() : "";
+    if (!q) { setWxLocMsg("도시 또는 지역 이름을 입력해 주세요."); return; }
+    setWxLocMsg("지역 찾는 중...");
+    try {
+      const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=ko&format=json`);
+      if (!res.ok) { setWxLocMsg("지역 검색에 실패했어요."); return; }
+      const data = await res.json();
+      const first = data && data.results && data.results[0];
+      if (!first) { setWxLocMsg(`"${q}" 지역을 찾지 못했어요.`); return; }
+      const label = first.name || q;
+      saveWxPlace(first.latitude, first.longitude, label);
+      await loadLiveWeather(first.latitude, first.longitude, label);
+      syncWxChips(label);
+      renderWxModal();
+      setWxLocMsg(`${label} 날씨로 바꿨어요.`);
+    } catch (_) {
+      setWxLocMsg("네트워크 오류로 검색하지 못했어요.");
+    }
+  }
   function initWeather() {
     const el = document.getElementById("kpiWeather");
     if (!el) return;
-    el.addEventListener("click", openWxSheet);
-    loadLiveWeather(37.5665, 126.9780, "서울");
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(pos => {
-        loadLiveWeather(pos.coords.latitude.toFixed(3), pos.coords.longitude.toFixed(3), "내 위치");
-      }, () => {}, { timeout: 4000, maximumAge: 600000 });
+    el.addEventListener("click", () => {
+      setWxLocMsg("");
+      syncWxChips(_wxPlace);
+      openWxSheet();
+    });
+    const searchBtn = document.getElementById("wxLocSearch");
+    const inp = document.getElementById("wxLocInput");
+    const gpsBtn = document.getElementById("wxLocGps");
+    if (searchBtn) searchBtn.addEventListener("click", searchWxCity);
+    if (inp) inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); searchWxCity(); } });
+    document.querySelectorAll("#wxLocChips .wx-chip").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const lat = Number(btn.dataset.lat);
+        const lon = Number(btn.dataset.lon);
+        const name = btn.dataset.name;
+        saveWxPlace(lat, lon, name);
+        await loadLiveWeather(lat, lon, name);
+        syncWxChips(name);
+        renderWxModal();
+        setWxLocMsg(`${name} 날씨로 바꿨어요.`);
+      });
+    });
+    if (gpsBtn) gpsBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) { setWxLocMsg("이 기기에서는 GPS를 지원하지 않아요."); return; }
+      setWxLocMsg("현재 위치 확인 중...");
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const lat = Number(pos.coords.latitude.toFixed(3));
+        const lon = Number(pos.coords.longitude.toFixed(3));
+        saveWxPlace(lat, lon, "내 위치");
+        await loadLiveWeather(lat, lon, "내 위치");
+        syncWxChips("내 위치");
+        renderWxModal();
+        setWxLocMsg("내 위치 날씨로 바꿨어요.");
+      }, () => {
+        setWxLocMsg("위치 권한이 꺼져 있어요. 위에서 도시를 골라 주세요!");
+      }, { timeout: 6000, maximumAge: 600000 });
+    });
+
+    const saved = getSavedWxPlace();
+    if (saved && saved.lat && saved.lon) {
+      loadLiveWeather(saved.lat, saved.lon, saved.label || "선택 지역");
+    } else {
+      loadLiveWeather(37.5665, 126.9780, "서울");
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+          loadLiveWeather(pos.coords.latitude.toFixed(3), pos.coords.longitude.toFixed(3), "내 위치");
+        }, () => {}, { timeout: 4000, maximumAge: 600000 });
+      }
     }
   }
   initWeather();
