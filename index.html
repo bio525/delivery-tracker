@@ -1495,7 +1495,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.61</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.62</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -1526,7 +1526,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.61</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.62</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -1874,18 +1874,14 @@
     <div class="cfg-sec" style="margin-bottom:4px;">
       <div class="cfg-sec-title">백업 · 내보내기</div>
       <div class="backup-grid">
-        <button type="button" class="btn-backup wide" id="btnExportCsv">
+        <button type="button" class="btn-backup" id="btnExportCsv">
           <svg class="glyph" style="width:16px;height:16px" aria-hidden="true"><use href="#glyph-download"></use></svg>
-          엑셀(CSV)로 내려받기
-        </button>
-        <button type="button" class="btn-backup" id="btnBackupJson">
-          <svg class="glyph" style="width:16px;height:16px" aria-hidden="true"><use href="#glyph-download"></use></svg>
-          백업 저장
+          전체 엑셀(CSV) 백업
         </button>
         <label class="btn-backup" style="cursor:pointer;">
           <svg class="glyph" style="width:16px;height:16px" aria-hidden="true"><use href="#glyph-upload"></use></svg>
-          백업 복원
-          <input type="file" id="inRestoreJson" accept=".json,application/json" style="display:none;">
+          엑셀·백업 복원
+          <input type="file" id="inRestoreJson" accept=".csv,text/csv,.json,application/json" style="display:none;">
         </label>
       </div>
       <div class="cfg-msg" id="cfgMsg"></div>
@@ -2089,7 +2085,6 @@
     cfgGoal: document.getElementById("cfgGoal"),
     btnSaveCfg: document.getElementById("btnSaveCfg"),
     btnExportCsv: document.getElementById("btnExportCsv"),
-    btnBackupJson: document.getElementById("btnBackupJson"),
     inRestoreJson: document.getElementById("inRestoreJson"),
     cfgMsg: document.getElementById("cfgMsg"),
     kpiWork: document.getElementById("kpiWork"),
@@ -3196,38 +3191,75 @@
     setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
   }
 
-  els.btnExportCsv.addEventListener("click", () => {
-    const cycle = CYCLES[currentIdx];
-    const stats = calcCycleStats(cycle);
-    const pr = getPrices();
-    const lines = ["날짜,요일,배송,중단,반품,기타/추가,합계,누계,예상정산금(원),휴무여부,메모"];
-    stats.rows.forEach(r => {
-      const inc = (r.r1 + r.stop) * pr.p1 + r.r2 * pr.p2 + r.extra * pr.pe;
-      const offStr = r.rec && r.rec.off ? "쉬는날" : "";
-      const note = (r.rec && r.rec.note ? r.rec.note : "").replace(/"/g, '""');
-      lines.push([
-        r.iso, r.dow, r.r1 || "", r.stop || "", r.r2 || "", r.extra || "",
-        r.hasCount ? r.sum : "", r.hasCount ? r.cum : "",
-        (pr.p1 || pr.p2 || pr.pe) && r.hasCount ? inc : "",
-        offStr, `"${note}"`
-      ].join(","));
-    });
-    const bom = "\uFEFF";
-    triggerDownload(`배송개수_${cycle.year}_${String(cycle.month).padStart(2,"0")}.csv`, bom + lines.join("\r\n"), "text/csv;charset=utf-8");
-    els.cfgMsg.textContent = "엑셀(CSV) 파일을 내려받았어요!";
-  });
-
-  els.btnBackupJson.addEventListener("click", () => {
-    const data = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && (k.startsWith(KEY_PREFIX) || k === "cfg_prices" || k === "cfg_goal" || k === "cfg_name")) {
-        data[k] = localStorage.getItem(k);
+  function csvEsc(val) {
+    return '"' + String(val == null ? "" : val).replace(/"/g, '""') + '"';
+  }
+  function parseCsvRow(line) {
+    const out = [];
+    let cur = "", inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQ) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cur += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ",") { out.push(cur); cur = ""; }
+        else cur += ch;
       }
     }
+    out.push(cur);
+    return out;
+  }
+
+  els.btnExportCsv.addEventListener("click", () => {
+    const pr = getPrices();
+    const dates = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(KEY_PREFIX)) {
+        const iso = k.slice(KEY_PREFIX.length);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) dates.push(iso);
+      }
+    }
+    dates.sort();
+    const lines = ["날짜,요일,배송,중단,반품,기타/추가,합계,누계,예상정산금(원),휴무여부,메모"];
+    let cum = 0;
+    dates.forEach(iso => {
+      const rec = getRecord(iso);
+      if (!rec) return;
+      const [yy, mm, dd] = iso.split("-").map(Number);
+      const dow = DOW[new Date(yy, mm - 1, dd).getDay()];
+      const r1 = Number(rec.r1) || 0;
+      const st = Number(rec.stop) || 0;
+      const r2 = Number(rec.r2) || 0;
+      const ex = Number(rec.extra) || 0;
+      const sum = r1 + st + r2 + ex;
+      const isOff = Boolean(rec.off);
+      if (!isOff && sum > 0) cum += sum;
+      const inc = (!isOff && sum > 0) ? ((r1 + st) * pr.p1 + r2 * pr.p2 + ex * pr.pe) : "";
+      lines.push([
+        iso, dow, r1, st, r2, ex,
+        sum, (!isOff && sum > 0) ? cum : "",
+        (pr.p1 || pr.p2 || pr.pe) ? inc : "",
+        isOff ? "쉬는날" : "",
+        csvEsc(rec.note || "")
+      ].join(","));
+    });
+    // Include app settings cleanly so this single CSV restores 100% of everything!
+    const owner = localStorage.getItem("cfg_name") || "";
+    const goal = localStorage.getItem("cfg_goal") || "";
+    const pricesRaw = localStorage.getItem("cfg_prices") || "";
+    if (owner) lines.push(["#설정", "cfg_name", "", "", "", "", "", "", "", "", csvEsc(owner)].join(","));
+    if (goal) lines.push(["#설정", "cfg_goal", "", "", "", "", "", "", "", "", csvEsc(goal)].join(","));
+    if (pricesRaw) lines.push(["#설정", "cfg_prices", "", "", "", "", "", "", "", "", csvEsc(pricesRaw)].join(","));
+
+    const bom = "\uFEFF";
     const today = getTodayISO();
-    triggerDownload(`배송개수_백업_${today}.json`, JSON.stringify(data, null, 2), "application/json");
-    els.cfgMsg.textContent = "백업 파일을 저장했어요!";
+    triggerDownload(`택배수첩_전체백업_${today}.csv`, bom + lines.join("\r\n"), "text/csv;charset=utf-8");
+    els.cfgMsg.style.color = "";
+    els.cfgMsg.textContent = `전체 기록 ${dates.length}건 + 설정을 엑셀(CSV)로 저장했어요!`;
   });
 
   els.inRestoreJson.addEventListener("change", e => {
@@ -3236,19 +3268,58 @@
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const obj = JSON.parse(String(reader.result || "{}"));
+        const text = String(reader.result || "").replace(/^\uFEFF/, "").trim();
         let count = 0;
-        Object.keys(obj).forEach(k => {
-          if (k.startsWith(KEY_PREFIX) || k === "cfg_prices" || k === "cfg_goal" || k === "cfg_name") {
-            localStorage.setItem(k, typeof obj[k] === "string" ? obj[k] : JSON.stringify(obj[k]));
-            count += 1;
-          }
-        });
+        let cfgCount = 0;
+        if (text.startsWith("{")) {
+          // Legacy JSON backup support
+          const obj = JSON.parse(text);
+          Object.keys(obj).forEach(k => {
+            if (k.startsWith(KEY_PREFIX) || k === "cfg_prices" || k === "cfg_goal" || k === "cfg_name") {
+              localStorage.setItem(k, typeof obj[k] === "string" ? obj[k] : JSON.stringify(obj[k]));
+              if (k.startsWith(KEY_PREFIX)) count += 1;
+              else cfgCount += 1;
+            }
+          });
+        } else {
+          // All-in-one Excel CSV backup restore!
+          const rows = text.split(/\r?\n/).filter(Boolean);
+          rows.forEach((line, idx) => {
+            if (idx === 0 && line.startsWith("날짜,")) return;
+            const cols = parseCsvRow(line);
+            const c0 = (cols[0] || "").trim();
+            if (c0 === "#설정") {
+              const key = (cols[1] || "").trim();
+              const val = cols[10] != null ? cols[10] : "";
+              if (key === "cfg_name" || key === "cfg_goal" || key === "cfg_prices") {
+                localStorage.setItem(key, val);
+                cfgCount += 1;
+              }
+              return;
+            }
+            if (/^\d{4}-\d{2}-\d{2}$/.test(c0)) {
+              const r1 = Number(cols[2]) || 0;
+              const st = Number(cols[3]) || 0;
+              const r2 = Number(cols[4]) || 0;
+              const ex = Number(cols[5]) || 0;
+              const offStr = (cols[9] || "").trim();
+              const isOff = offStr === "쉬는날" || offStr === "휴무" || offStr === "Y" || offStr === "true";
+              const note = cols[10] != null ? cols[10] : "";
+              localStorage.setItem(KEY_PREFIX + c0, JSON.stringify({
+                r1, stop: st, r2, extra: ex, off: isOff, note
+              }));
+              count += 1;
+            }
+          });
+        }
         render();
-        els.cfgMsg.textContent = `백업 ${count}건 복원 완료!`;
+        els.cfgMsg.style.color = "";
+        els.cfgMsg.textContent = cfgCount > 0
+          ? `기록 ${count}건 + 설정 ${cfgCount}개 복원 완료!`
+          : `기록 ${count}건 복원 완료!`;
       } catch (err) {
         els.cfgMsg.style.color = "var(--red)";
-        els.cfgMsg.textContent = "백업 파일을 읽지 못했어요.";
+        els.cfgMsg.textContent = "파일을 읽지 못했어요. 택배수첩 백업 파일인지 확인해 주세요.";
       }
       e.target.value = "";
     };
