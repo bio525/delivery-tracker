@@ -1900,6 +1900,110 @@
     font-size: 11px;
     box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28);
   }
+  /* ===== v0.80 CURATED 4-THEME SWITCHER ===== */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .theme-chip {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(148, 163, 184, 0.22);
+    background: rgba(148, 163, 184, 0.08);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease, transform 90ms ease;
+  }
+  .theme-chip:active { transform: scale(0.97); }
+  .theme-chip.active {
+    border-color: #3B82F6;
+    background: rgba(59, 130, 246, 0.16);
+  }
+  .theme-swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    flex-shrink: 0;
+  }
+
+  /* Ocean Blue */
+  html[data-theme="ocean"] body {
+    background: #0B192C !important;
+    color: #F0F6FC !important;
+  }
+  html[data-theme="ocean"] .card,
+  html[data-theme="ocean"] .sheet {
+    background: #10243E !important;
+    border-color: rgba(96, 165, 250, 0.22) !important;
+  }
+  html[data-theme="ocean"] .hero {
+    background: linear-gradient(155deg, #0D2240 0%, #173A6B 100%) !important;
+    border-color: rgba(96, 165, 250, 0.32) !important;
+  }
+  html[data-theme="ocean"] .hero-stat {
+    background: rgba(11, 25, 44, 0.42) !important;
+    border-color: rgba(96, 165, 250, 0.20) !important;
+  }
+
+  /* Forest Green */
+  html[data-theme="forest"] body {
+    background: #0C1A16 !important;
+    color: #ECFDF5 !important;
+  }
+  html[data-theme="forest"] .card,
+  html[data-theme="forest"] .sheet {
+    background: #122620 !important;
+    border-color: rgba(52, 211, 153, 0.20) !important;
+  }
+  html[data-theme="forest"] .hero {
+    background: linear-gradient(155deg, #0F2921 0%, #1A4034 100%) !important;
+    border-color: rgba(52, 211, 153, 0.28) !important;
+  }
+  html[data-theme="forest"] .hero-stat {
+    background: rgba(12, 26, 22, 0.42) !important;
+    border-color: rgba(52, 211, 153, 0.18) !important;
+  }
+
+  /* Clean Light */
+  html[data-theme="light"] {
+    color-scheme: light !important;
+  }
+  html[data-theme="light"] body {
+    background: #F1F5F9 !important;
+    color: #0F172A !important;
+    --text: #0F172A;
+    --muted: #475569;
+    --quiet: #64748B;
+    --card: #FFFFFF;
+    --fill: #E2E8F0;
+    --fill-hover: #CBD5E1;
+    --field: #F1F5F9;
+  }
+  html[data-theme="light"] .card,
+  html[data-theme="light"] .sheet {
+    background: #FFFFFF !important;
+    border-color: rgba(15, 23, 42, 0.10) !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+  }
+  html[data-theme="light"] .hero {
+    background: linear-gradient(155deg, #1E293B 0%, #334155 100%) !important;
+    color: #F8FAFC !important;
+  }
+  html[data-theme="light"] .day-row.is-off {
+    background: #FFFBEB !important;
+    border-color: rgba(245, 158, 11, 0.45) !important;
+  }
+  html[data-theme="light"] .day-date { color: #0F172A !important; }
+  html[data-theme="light"] .day-row { color: #0F172A !important; }
 </style>
 </head>
 <body>
@@ -1910,7 +2014,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.79</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.80</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -1941,7 +2045,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.79</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.80</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -2263,6 +2367,24 @@
       <div class="cfg-sec-title">내 이름 (제목 표시)</div>
       <div class="field" style="margin-bottom:0;">
         <input type="text" id="cfgName" maxlength="20" placeholder="예: 김경환 (비우면 기본 제목)">
+      </div>
+    </div>
+
+    <div class="cfg-sec">
+      <div class="cfg-sec-title">배경 테마 (누르면 즉시 적용)</div>
+      <div class="theme-grid" id="cfgThemeGrid">
+        <button type="button" class="theme-chip" data-theme="navy">
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#0F172A,#1E293B);"></span>딥 네이비
+        </button>
+        <button type="button" class="theme-chip" data-theme="ocean">
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#0D2240,#2563EB);"></span>오션 블루
+        </button>
+        <button type="button" class="theme-chip" data-theme="forest">
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#0F2921,#10B981);"></span>포레스트 그린
+        </button>
+        <button type="button" class="theme-chip" data-theme="light">
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#F8FAFC,#CBD5E1);border-color:#94A3B8;"></span>클린 라이트
+        </button>
       </div>
     </div>
 
@@ -4709,6 +4831,30 @@ if ("serviceWorker" in navigator) {
     help.classList.toggle("show");
   });
 })();
+
+  // v0.80 Theme Switcher (persists in localStorage.cfg_theme)
+  function applyTheme(t) {
+    const valid = ["navy", "ocean", "forest", "light"].includes(t) ? t : "navy";
+    if (valid === "navy") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", valid);
+    }
+    document.querySelectorAll("#cfgThemeGrid .theme-chip").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.theme === valid);
+    });
+  }
+  try {
+    applyTheme(localStorage.getItem("cfg_theme") || "navy");
+  } catch (_) {}
+  document.querySelectorAll("#cfgThemeGrid .theme-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const t = btn.dataset.theme;
+      try { localStorage.setItem("cfg_theme", t); } catch (_) {}
+      applyTheme(t);
+    });
+  });
+
 </script>
 </body>
 </html>
