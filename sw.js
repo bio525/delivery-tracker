@@ -1,4 +1,4 @@
-const CACHE = "delivery-tracker-v31";
+const CACHE = "delivery-tracker-v32";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -17,8 +17,8 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML / navigation so updates appear immediately on every open
-  if (e.request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")) {
+  // Network-first for HTML / navigation / manifest.json so name & updates appear immediately
+  if (e.request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/manifest.json")) {
     e.respondWith(
       fetch(e.request, { cache: "no-cache" })
         .then(res => {
