@@ -721,6 +721,112 @@
     .cal-st { background: #D97706; color: #111827; }
     .cal-r2 { background: #E11D48; color: #FFFFFF; }
   }
+  .pm-seg {
+    display: flex;
+    background: rgba(148, 163, 184, 0.14);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+    margin-bottom: 10px;
+  }
+  .pm-btn {
+    flex: 1;
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .pm-btn.active {
+    background: #2563EB;
+    color: #FFFFFF;
+  }
+  .rt-cfg-row {
+    display: grid;
+    grid-template-columns: 1fr 94px 36px;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+  .rt-cfg-row input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 9px;
+    background: var(--surface, #0F172A);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 9px;
+  }
+  .rt-del-btn {
+    appearance: none;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    background: rgba(248, 113, 113, 0.12);
+    color: #F87171;
+    border-radius: 9px;
+    height: 36px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .rt-add-btn {
+    appearance: none;
+    width: 100%;
+    border: 1px dashed rgba(96, 165, 250, 0.55);
+    background: rgba(59, 130, 246, 0.10);
+    color: #60A5FA;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .rt-in-card {
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 11px;
+    padding: 9px;
+    margin-bottom: 8px;
+  }
+  .rt-in-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .rt-in-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .rt-in-grid label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .rt-in-grid input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 8px;
+    background: var(--surface, #0F172A);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 7px 6px;
+    text-align: center;
+  }
   .cal-toggle-row {
     display: inline-flex;
     align-items: center;
@@ -1495,7 +1601,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.64</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.65</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -1526,7 +1632,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.64</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.65</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -1676,6 +1782,7 @@
       <span>쉬는 날로 표시</span>
       <input type="checkbox" class="toggle" id="inOff">
     </label>
+    <div id="routeInputBox" style="display:none;margin-bottom:8px;"></div>
     <div class="field-row" id="countFields">
       <div class="field">
         <label for="inR1">배송</label>
@@ -1841,20 +1948,25 @@
     </div>
 
     <div class="cfg-sec">
-      <div class="cfg-sec-title">건당 단가 (원) — 예상 정산금 계산</div>
-      <div class="field-row" style="margin-bottom:0;">
-        <div class="field">
-          <label for="cfgP1">배송</label>
-          <input type="number" id="cfgP1" inputmode="numeric" min="0" placeholder="예: 800">
+      <div class="cfg-sec-title">정산 단가 방식 — 예상 정산금 계산</div>
+      <div class="pm-seg" role="tablist" aria-label="정산 단가 방식">
+        <button type="button" class="pm-btn active" id="pmBtnFlat">통합 단가</button>
+        <button type="button" class="pm-btn" id="pmBtnRoute">라우트별 단가</button>
+      </div>
+      <div id="cfgFlatBox">
+        <div class="field" style="margin-bottom:0;">
+          <label for="cfgP1">건당 단가 (원 · 배송/중단/반품 동일)</label>
+          <input type="number" id="cfgP1" inputmode="numeric" min="0" placeholder="예: 810">
         </div>
-        <div class="field">
-          <label for="cfgP2">반품</label>
-          <input type="number" id="cfgP2" inputmode="numeric" min="0" placeholder="예: 800">
-        </div>
-        <div class="field" style="display:none;">
-          <label for="cfgPE">기타</label>
+        <div style="display:none;">
+          <input type="number" id="cfgP2" inputmode="numeric" min="0" placeholder="0">
           <input type="number" id="cfgPE" inputmode="numeric" min="0" placeholder="0">
         </div>
+      </div>
+      <div id="cfgRouteBox" style="display:none;">
+        <div id="cfgRouteList"></div>
+        <button type="button" class="rt-add-btn" id="btnAddRoute">+ 라우트 추가</button>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;">예전 기록은 첫 번째 라우트 단가로 자동 계산돼요.</div>
       </div>
     </div>
 
@@ -2001,6 +2113,57 @@
       const o = JSON.parse(localStorage.getItem("cfg_prices") || "{}");
       return { p1: Number(o.p1) || 0, p2: Number(o.p2) || 0, pe: Number(o.pe) || 0 };
     } catch (e) { return { p1: 0, p2: 0, pe: 0 }; }
+  }
+  function getPriceMode() {
+    return localStorage.getItem("cfg_price_mode") === "route" ? "route" : "flat";
+  }
+  function getRoutes() {
+    try {
+      const arr = JSON.parse(localStorage.getItem("cfg_routes") || "null");
+      if (Array.isArray(arr) && arr.length > 0) {
+        return arr.map((r, i) => ({
+          id: r.id || ("rt" + (i + 1)),
+          name: String(r.name || ((i + 1) + "라우트")),
+          price: Math.max(0, Math.round(Number(r.price) || 0))
+        }));
+      }
+    } catch (_) {}
+    const pr = getPrices();
+    const base = pr.p1 || 810;
+    return [
+      { id: "rt1", name: "1라우트", price: base },
+      { id: "rt2", name: "2라우트", price: base }
+    ];
+  }
+  function calcRecordIncome(rec) {
+    if (!rec || rec.off) return 0;
+    const pr = getPrices();
+    const mode = getPriceMode();
+    if (mode === "route") {
+      const routes = getRoutes();
+      const priceMap = {};
+      routes.forEach(rt => { priceMap[rt.id] = rt.price; });
+      const fallback = routes[0] ? routes[0].price : (pr.p1 || 0);
+      if (rec.routes && typeof rec.routes === "object") {
+        let total = 0;
+        Object.keys(rec.routes).forEach(rid => {
+          const d = rec.routes[rid] || {};
+          const cnt = (Number(d.r1) || 0) + (Number(d.stop) || 0) + (Number(d.r2) || 0);
+          const unit = priceMap[rid] != null ? priceMap[rid] : fallback;
+          total += cnt * unit;
+        });
+        return total;
+      }
+      const cnt = (Number(rec.r1) || 0) + (Number(rec.stop) || 0) + (Number(rec.r2) || 0);
+      return cnt * fallback;
+    }
+    const cnt = (Number(rec.r1) || 0) + (Number(rec.stop) || 0) + (Number(rec.r2) || 0);
+    return cnt * (pr.p1 || 0) + (Number(rec.extra) || 0) * (pr.pe || 0);
+  }
+  function hasAnyPrice() {
+    if (getPriceMode() === "route") return getRoutes().some(r => r.price > 0);
+    const pr = getPrices();
+    return pr.p1 > 0 || pr.p2 > 0 || pr.pe > 0;
   }
   function getGoal() {
     const n = Number(localStorage.getItem("cfg_goal") || "0");
@@ -2738,8 +2901,9 @@
       els.kpiPrevMonth.style.display = "none";
     }
     const pr = getPrices();
-    const income = (stats.totalR1 + stats.totalStop) * pr.p1 + stats.totalR2 * pr.p2 + stats.totalExtra * pr.pe;
-    if (pr.p1 > 0 || pr.p2 > 0 || pr.pe > 0) {
+    let income = 0;
+    stats.rows.forEach(r => { if (r.rec && !r.rec.off) income += calcRecordIncome(r.rec); });
+    if (hasAnyPrice()) {
       els.kpiIncome.style.display = "block";
       els.kpiIncome.textContent = `예상 ${num(income)}원`;
       els.kpiIncome.style.cursor = "pointer";
@@ -2827,6 +2991,8 @@
     const isOff = els.inOff.checked;
     els.countFields.style.opacity = isOff ? "0.4" : "1";
     els.countFields.style.pointerEvents = isOff ? "none" : "auto";
+    const _rb = document.getElementById("routeInputBox");
+    if (_rb && getPriceMode() === "route") _rb.style.display = isOff ? "none" : "block";
     if (isOff) {
       els.previewSum.textContent = "쉬는 날";
     } else {
@@ -2845,6 +3011,42 @@
     els.inR2.value = rec && rec.r2 ? rec.r2 : "";
     els.inExtra.value = rec && rec.extra ? rec.extra : "";
     els.inNote.value = rec && rec.note ? rec.note : "";
+    const routeInBox = document.getElementById("routeInputBox");
+    if (getPriceMode() === "route" && routeInBox) {
+      els.countFields.style.display = "none";
+      routeInBox.style.display = els.inOff.checked ? "none" : "block";
+      const routes = getRoutes();
+      const savedRt = (rec && rec.routes && typeof rec.routes === "object") ? rec.routes : {};
+      routeInBox.innerHTML = routes.map((rt, idx) => {
+        const d = savedRt[rt.id] || (idx === 0 && !(rec && rec.routes) ? { r1: (rec && rec.r1) || "", stop: (rec && rec.stop) || "", r2: (rec && rec.r2) || "" } : {});
+        const safeName = rt.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return `<div class="rt-in-card" data-rt-id="${rt.id}">
+          <div class="rt-in-head"><span>${safeName}</span><span style="color:#60A5FA;">${num(rt.price)}원/건</span></div>
+          <div class="rt-in-grid">
+            <div><label>배송</label><input type="number" class="rt-r1" inputmode="numeric" min="0" placeholder="0" value="${d.r1 || ""}"></div>
+            <div><label>중단</label><input type="number" class="rt-st" inputmode="numeric" min="0" placeholder="0" value="${d.stop || ""}"></div>
+            <div><label>반품</label><input type="number" class="rt-r2" inputmode="numeric" min="0" placeholder="0" value="${d.r2 || ""}"></div>
+          </div>
+        </div>`;
+      }).join("");
+      const syncRouteSum = () => {
+        let s1 = 0, ss = 0, s2 = 0;
+        routeInBox.querySelectorAll(".rt-in-card").forEach(card => {
+          s1 += Math.max(0, Math.round(Number(card.querySelector(".rt-r1").value) || 0));
+          ss += Math.max(0, Math.round(Number(card.querySelector(".rt-st").value) || 0));
+          s2 += Math.max(0, Math.round(Number(card.querySelector(".rt-r2").value) || 0));
+        });
+        els.inR1.value = s1 || "";
+        els.inStop.value = ss || "";
+        els.inR2.value = s2 || "";
+        els.previewSum.textContent = els.inOff.checked ? "쉬는 날" : `${num(s1 + ss + s2)}개`;
+      };
+      routeInBox.querySelectorAll("input").forEach(inp => inp.addEventListener("input", syncRouteSum));
+      syncRouteSum();
+    } else if (routeInBox) {
+      routeInBox.style.display = "none";
+      els.countFields.style.display = "";
+    }
     els.confirmBar.classList.remove("show");
     els.btnDel.style.visibility = rec ? "visible" : "hidden";
     updatePreview();
@@ -3051,7 +3253,22 @@
     if (!off && r1 === 0 && stop === 0 && r2 === 0 && extra === 0 && !note) {
       deleteRecord(iso);
     } else {
-      saveRecord(iso, { r1, stop, r2, extra, off, note });
+      let routesData = null;
+      if (!off && getPriceMode() === "route") {
+        const box = document.getElementById("routeInputBox");
+        if (box) {
+          routesData = {};
+          box.querySelectorAll(".rt-in-card").forEach(card => {
+            const rid = card.dataset.rtId;
+            routesData[rid] = {
+              r1: Math.max(0, Math.round(Number(card.querySelector(".rt-r1").value) || 0)),
+              stop: Math.max(0, Math.round(Number(card.querySelector(".rt-st").value) || 0)),
+              r2: Math.max(0, Math.round(Number(card.querySelector(".rt-r2").value) || 0))
+            };
+          });
+        }
+      }
+      saveRecord(iso, routesData ? { r1, stop, r2, extra, off, note, routes: routesData } : { r1, stop, r2, extra, off, note });
     }
     currentIdx = findCycleIndexForDate(iso);
     sessionStorage.setItem("dt_cycle_label", CYCLES[currentIdx].label);
@@ -3132,12 +3349,59 @@
   });
 
   // Config & Backup handlers
+  let _draftMode = "flat";
+  let _draftRoutes = [];
+  const pmBtnFlat = document.getElementById("pmBtnFlat");
+  const pmBtnRoute = document.getElementById("pmBtnRoute");
+  const cfgFlatBox = document.getElementById("cfgFlatBox");
+  const cfgRouteBox = document.getElementById("cfgRouteBox");
+  const cfgRouteList = document.getElementById("cfgRouteList");
+  const btnAddRoute = document.getElementById("btnAddRoute");
+
+  function syncDraftModeUI() {
+    if (pmBtnFlat) pmBtnFlat.classList.toggle("active", _draftMode === "flat");
+    if (pmBtnRoute) pmBtnRoute.classList.toggle("active", _draftMode === "route");
+    if (cfgFlatBox) cfgFlatBox.style.display = _draftMode === "flat" ? "block" : "none";
+    if (cfgRouteBox) cfgRouteBox.style.display = _draftMode === "route" ? "block" : "none";
+  }
+  function renderCfgRoutes() {
+    if (!cfgRouteList) return;
+    cfgRouteList.innerHTML = _draftRoutes.map((rt, idx) => {
+      const safeName = String(rt.name || "").replace(/"/g, "&quot;");
+      return `<div class="rt-cfg-row" data-idx="${idx}">
+        <input type="text" class="rt-name" placeholder="예: 1라우트" value="${safeName}">
+        <input type="number" class="rt-price" inputmode="numeric" min="0" placeholder="단가" value="${rt.price || ""}">
+        <button type="button" class="rt-del-btn" aria-label="삭제" ${(_draftRoutes.length <= 1) ? 'disabled style="opacity:0.35;"' : ""}>×</button>
+      </div>`;
+    }).join("");
+    cfgRouteList.querySelectorAll(".rt-cfg-row").forEach(row => {
+      const idx = Number(row.dataset.idx);
+      row.querySelector(".rt-name").addEventListener("input", e => { _draftRoutes[idx].name = e.target.value; });
+      row.querySelector(".rt-price").addEventListener("input", e => { _draftRoutes[idx].price = Math.max(0, Math.round(Number(e.target.value) || 0)); });
+      row.querySelector(".rt-del-btn").addEventListener("click", () => {
+        if (_draftRoutes.length <= 1) return;
+        _draftRoutes.splice(idx, 1);
+        renderCfgRoutes();
+      });
+    });
+  }
+  if (pmBtnFlat) pmBtnFlat.addEventListener("click", () => { _draftMode = "flat"; syncDraftModeUI(); });
+  if (pmBtnRoute) pmBtnRoute.addEventListener("click", () => { _draftMode = "route"; syncDraftModeUI(); });
+  if (btnAddRoute) btnAddRoute.addEventListener("click", () => {
+    _draftRoutes.push({ id: "rt_" + Date.now(), name: (_draftRoutes.length + 1) + "라우트", price: (_draftRoutes[0] && _draftRoutes[0].price) || 810 });
+    renderCfgRoutes();
+  });
+
   function openCfgSheet() {
     els.cfgName.value = getOwnerName();
     const pr = getPrices();
     els.cfgP1.value = pr.p1 ? pr.p1 : "";
-    els.cfgP2.value = pr.p2 ? pr.p2 : "";
+    els.cfgP2.value = pr.p1 ? pr.p1 : "";
     els.cfgPE.value = pr.pe ? pr.pe : "";
+    _draftMode = getPriceMode();
+    _draftRoutes = getRoutes().map(r => ({ ...r }));
+    syncDraftModeUI();
+    renderCfgRoutes();
     const g = getGoal();
     els.cfgGoal.value = g ? g : "";
     els.cfgMsg.textContent = "";
@@ -3167,8 +3431,17 @@
     const ownerName = (els.cfgName.value || "").trim();
     if (ownerName) localStorage.setItem("cfg_name", ownerName);
     else localStorage.removeItem("cfg_name");
-    const p1 = Math.max(0, Math.round(Number(els.cfgP1.value) || 0));
-    const p2 = Math.max(0, Math.round(Number(els.cfgP2.value) || 0));
+    localStorage.setItem("cfg_price_mode", _draftMode);
+    const cleanedRoutes = _draftRoutes.map((r, i) => ({
+      id: r.id || ("rt" + (i + 1)),
+      name: (r.name || "").trim() || ((i + 1) + "라우트"),
+      price: Math.max(0, Math.round(Number(r.price) || 0))
+    }));
+    localStorage.setItem("cfg_routes", JSON.stringify(cleanedRoutes));
+    const p1 = _draftMode === "route"
+      ? (cleanedRoutes[0] ? cleanedRoutes[0].price : 0)
+      : Math.max(0, Math.round(Number(els.cfgP1.value) || 0));
+    const p2 = p1;
     const pe = Math.max(0, Math.round(Number(els.cfgPE.value) || 0));
     const g = Math.max(0, Math.round(Number(els.cfgGoal.value) || 0));
     if (p1 || p2 || pe) localStorage.setItem("cfg_prices", JSON.stringify({ p1, p2, pe }));
@@ -3238,7 +3511,7 @@
       const sum = r1 + st + r2 + ex;
       const isOff = Boolean(rec.off);
       if (!isOff && sum > 0) cum += sum;
-      const inc = (!isOff && sum > 0) ? ((r1 + st) * pr.p1 + r2 * pr.p2 + ex * pr.pe) : "";
+      const inc = (!isOff && sum > 0) ? calcRecordIncome(rec) : "";
       lines.push([
         iso, dow, r1, st, r2,
         sum, (!isOff && sum > 0) ? cum : "",
@@ -3254,6 +3527,10 @@
     if (owner) lines.push(["#설정", "cfg_name", "", "", "", "", "", "", "", csvEsc(owner)].join(","));
     if (goal) lines.push(["#설정", "cfg_goal", "", "", "", "", "", "", "", csvEsc(goal)].join(","));
     if (pricesRaw) lines.push(["#설정", "cfg_prices", "", "", "", "", "", "", "", csvEsc(pricesRaw)].join(","));
+    const pmRaw = localStorage.getItem("cfg_price_mode") || "";
+    const rtRaw = localStorage.getItem("cfg_routes") || "";
+    if (pmRaw) lines.push(["#설정", "cfg_price_mode", "", "", "", "", "", "", "", csvEsc(pmRaw)].join(","));
+    if (rtRaw) lines.push(["#설정", "cfg_routes", "", "", "", "", "", "", "", csvEsc(rtRaw)].join(","));
 
     const bom = "\uFEFF";
     const today = getTodayISO();
@@ -3294,7 +3571,7 @@
               const val = hasExtraCol
                 ? (cols[10] != null ? cols[10] : "")
                 : (cols[9] != null ? cols[9] : (cols[10] != null ? cols[10] : ""));
-              if (key === "cfg_name" || key === "cfg_goal" || key === "cfg_prices") {
+              if (key === "cfg_name" || key === "cfg_goal" || key === "cfg_prices" || key === "cfg_price_mode" || key === "cfg_routes") {
                 localStorage.setItem(key, val);
                 cfgCount += 1;
               }
