@@ -607,6 +607,35 @@
     flex-wrap: wrap;
     margin-top: 8px;
   }
+  .hero-days-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: #FFFFFF;
+    background: rgba(96, 165, 250, 0.22);
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    padding: 3px 11px;
+    border-radius: 999px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .hero-weather {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #E2E8F0;
+    font-size: 12px;
+    font-weight: 600;
+    width: fit-content;
+    max-width: 100%;
+    cursor: pointer;
+  }
   .hero-income {
     font-size: 14px;
     font-weight: 700;
@@ -1130,7 +1159,7 @@
       <div>
         <div class="hero-range">
           <span id="cycleRange">2026.12.26 ~ 2027.01.25</span>
-          <span id="cycleDays">31일</span>
+          <span id="cycleDays" class="hero-days-badge">31일</span>
         </div>
         <div class="hero-main" style="margin-top:8px;">
           <span class="hero-num" id="kpiTotal">0</span>
@@ -1140,6 +1169,7 @@
           <div class="hero-breakdown" id="kpiBreakdown" style="margin-top:0;">배송 0 · 중단 0 · 반품 0 · 기타 0</div>
           <div class="hero-income" id="kpiIncome" style="display:none;">예상 0원</div>
         </div>
+        <div id="kpiWeather" class="hero-weather" style="display:none;" title="눌러서 날씨 새로고침"></div>
         <button type="button" id="kpiPrevMonth" style="display:none;margin-top:8px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#CBD5E1;font-size:12px;font-weight:600;text-align:left;cursor:pointer;line-height:1.35;width:fit-content;max-width:100%;"></button>
         <div class="hero-goal" id="kpiGoalBox" style="display:none;">
           <div class="hero-goal-top">
@@ -2769,6 +2799,52 @@
     else if (els.backdrop.classList.contains("open")) closeSheet();
     else if (els.chartPanel.classList.contains("open")) setChartOpen(false);
   });
+
+
+  // Live weather (Open-Meteo, free, no API key)
+  function wmoInfo(code) {
+    if (code === 0) return ["☀️", "맑음"];
+    if (code === 1 || code === 2) return ["🌤️", "구름 조금"];
+    if (code === 3) return ["☁️", "흐림"];
+    if (code === 45 || code === 48) return ["🌫️", "안개"];
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return ["🌧️", "비"];
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return ["🌨️", "눈"];
+    if (code >= 95) return ["⛈️", "천둥번개"];
+    return ["🌡️", "날씨"];
+  }
+  async function loadLiveWeather(lat, lon, placeLabel) {
+    const el = document.getElementById("kpiWeather");
+    if (!el) return;
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1`;
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const d = await res.json();
+      const cur = d.current || {};
+      const dy = d.daily || {};
+      const t = Math.round(cur.temperature_2m);
+      const tMax = dy.temperature_2m_max ? Math.round(dy.temperature_2m_max[0]) : t;
+      const tMin = dy.temperature_2m_min ? Math.round(dy.temperature_2m_min[0]) : t;
+      const rain = dy.precipitation_probability_max ? dy.precipitation_probability_max[0] : 0;
+      const [ico, txt] = wmoInfo(cur.weather_code);
+      el.textContent = `${ico} ${placeLabel} ${t}° · ${txt} (${tMin}°/${tMax}° · 강수 ${rain}%)`;
+      el.style.display = "inline-flex";
+    } catch (_) {}
+  }
+  function initWeather() {
+    const el = document.getElementById("kpiWeather");
+    if (!el) return;
+    el.addEventListener("click", () => {
+      loadLiveWeather(37.5665, 126.9780, "서울");
+    });
+    loadLiveWeather(37.5665, 126.9780, "서울");
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(pos => {
+        loadLiveWeather(pos.coords.latitude.toFixed(3), pos.coords.longitude.toFixed(3), "내 위치");
+      }, () => {}, { timeout: 4000, maximumAge: 600000 });
+    }
+  }
+  initWeather();
 
   render();
 })();
