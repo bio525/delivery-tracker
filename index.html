@@ -1495,7 +1495,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.62</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.63</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -1526,7 +1526,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.62</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.63</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -1547,7 +1547,7 @@
               <span class="hero-unit">개</span>
             </div>
             <div class="hero-meta-row" style="margin-top:6px;">
-              <div class="hero-breakdown" id="kpiBreakdown" style="margin-top:0;">배송 0 · 중단 0 · 반품 0 · 기타 0</div>
+              <div class="hero-breakdown" id="kpiBreakdown" style="margin-top:0;">배송 0 · 중단 0 · 반품 0</div>
               <div class="hero-income" id="kpiIncome" style="display:none;">예상 0원</div>
             </div>
           </div>
@@ -1693,7 +1693,7 @@
         <label for="inR2">반품</label>
         <input type="number" id="inR2" inputmode="numeric" min="0" placeholder="0">
       </div>
-      <div class="field">
+      <div class="field" style="display:none;">
         <label for="inExtra">기타/추가</label>
         <input type="number" id="inExtra" inputmode="numeric" min="0" placeholder="0">
       </div>
@@ -1855,7 +1855,7 @@
           <label for="cfgP2">반품</label>
           <input type="number" id="cfgP2" inputmode="numeric" min="0" placeholder="예: 800">
         </div>
-        <div class="field">
+        <div class="field" style="display:none;">
           <label for="cfgPE">기타</label>
           <input type="number" id="cfgPE" inputmode="numeric" min="0" placeholder="0">
         </div>
@@ -2721,7 +2721,7 @@
     els.cycleDays.textContent = `근무일: ${scheduledWorkDays}일`;
 
     els.kpiTotal.textContent = num(stats.total);
-    els.kpiBreakdown.textContent = `배송 ${num(stats.totalR1)} · 중단 ${num(stats.totalStop)} · 반품 ${num(stats.totalR2)} · 기타 ${num(stats.totalExtra)}`;
+    els.kpiBreakdown.textContent = `배송 ${num(stats.totalR1)} · 중단 ${num(stats.totalStop)} · 반품 ${num(stats.totalR2)}`;
     if (currentIdx > 0 && els.kpiPrevMonth) {
       const prevCycle = CYCLES[currentIdx - 1];
       const prevStats = calcCycleStats(prevCycle);
@@ -3224,7 +3224,7 @@
       }
     }
     dates.sort();
-    const lines = ["날짜,요일,배송,중단,반품,기타/추가,합계,누계,예상정산금(원),휴무여부,메모"];
+    const lines = ["날짜,요일,배송,중단,반품,합계,누계,예상정산금(원),휴무여부,메모"];
     let cum = 0;
     dates.forEach(iso => {
       const rec = getRecord(iso);
@@ -3240,7 +3240,7 @@
       if (!isOff && sum > 0) cum += sum;
       const inc = (!isOff && sum > 0) ? ((r1 + st) * pr.p1 + r2 * pr.p2 + ex * pr.pe) : "";
       lines.push([
-        iso, dow, r1, st, r2, ex,
+        iso, dow, r1, st, r2,
         sum, (!isOff && sum > 0) ? cum : "",
         (pr.p1 || pr.p2 || pr.pe) ? inc : "",
         isOff ? "쉬는날" : "",
@@ -3251,9 +3251,9 @@
     const owner = localStorage.getItem("cfg_name") || "";
     const goal = localStorage.getItem("cfg_goal") || "";
     const pricesRaw = localStorage.getItem("cfg_prices") || "";
-    if (owner) lines.push(["#설정", "cfg_name", "", "", "", "", "", "", "", "", csvEsc(owner)].join(","));
-    if (goal) lines.push(["#설정", "cfg_goal", "", "", "", "", "", "", "", "", csvEsc(goal)].join(","));
-    if (pricesRaw) lines.push(["#설정", "cfg_prices", "", "", "", "", "", "", "", "", csvEsc(pricesRaw)].join(","));
+    if (owner) lines.push(["#설정", "cfg_name", "", "", "", "", "", "", "", csvEsc(owner)].join(","));
+    if (goal) lines.push(["#설정", "cfg_goal", "", "", "", "", "", "", "", csvEsc(goal)].join(","));
+    if (pricesRaw) lines.push(["#설정", "cfg_prices", "", "", "", "", "", "", "", csvEsc(pricesRaw)].join(","));
 
     const bom = "\uFEFF";
     const today = getTodayISO();
@@ -3284,13 +3284,16 @@
         } else {
           // All-in-one Excel CSV backup restore!
           const rows = text.split(/\r?\n/).filter(Boolean);
+          const hasExtraCol = rows[0] && rows[0].includes("기타");
           rows.forEach((line, idx) => {
             if (idx === 0 && line.startsWith("날짜,")) return;
             const cols = parseCsvRow(line);
             const c0 = (cols[0] || "").trim();
             if (c0 === "#설정") {
               const key = (cols[1] || "").trim();
-              const val = cols[10] != null ? cols[10] : "";
+              const val = hasExtraCol
+                ? (cols[10] != null ? cols[10] : "")
+                : (cols[9] != null ? cols[9] : (cols[10] != null ? cols[10] : ""));
               if (key === "cfg_name" || key === "cfg_goal" || key === "cfg_prices") {
                 localStorage.setItem(key, val);
                 cfgCount += 1;
@@ -3301,10 +3304,12 @@
               const r1 = Number(cols[2]) || 0;
               const st = Number(cols[3]) || 0;
               const r2 = Number(cols[4]) || 0;
-              const ex = Number(cols[5]) || 0;
-              const offStr = (cols[9] || "").trim();
+              const ex = hasExtraCol ? (Number(cols[5]) || 0) : 0;
+              const offIdx = hasExtraCol ? 9 : 8;
+              const noteIdx = hasExtraCol ? 10 : 9;
+              const offStr = (cols[offIdx] || "").trim();
               const isOff = offStr === "쉬는날" || offStr === "휴무" || offStr === "Y" || offStr === "true";
-              const note = cols[10] != null ? cols[10] : "";
+              const note = cols[noteIdx] != null ? cols[noteIdx] : "";
               localStorage.setItem(KEY_PREFIX + c0, JSON.stringify({
                 r1, stop: st, r2, extra: ex, off: isOff, note
               }));
