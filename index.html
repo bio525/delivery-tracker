@@ -207,6 +207,7 @@
     color: rgba(255, 255, 255, 0.75);
     margin-bottom: 4px;
     text-align: center;
+    white-space: nowrap;
   }
   .hero-stat .val {
     font-size: 14px;
@@ -2191,7 +2192,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.86</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.87</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -2222,7 +2223,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.86</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.87</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -2301,7 +2302,7 @@
           <div class="val" id="kpiAvg">0개</div>
         </div>
         <div class="hero-stat">
-          <div class="lbl">최고 기록</div>
+          <div class="lbl" id="kpiMaxLbl">최고 기록</div>
           <div class="val" id="kpiMax">-</div>
         </div>
       </div>
@@ -2879,6 +2880,7 @@
     cfgMsg: document.getElementById("cfgMsg"),
     kpiWork: document.getElementById("kpiWork"),
     kpiAvg: document.getElementById("kpiAvg"),
+    kpiMaxLbl: document.getElementById("kpiMaxLbl"),
     kpiMax: document.getElementById("kpiMax"),
     chartInfo: document.getElementById("chartInfo"),
     chartBox: document.getElementById("chartBox"),
@@ -3598,7 +3600,8 @@
     }
     els.kpiWork.textContent = `${stats.workDays}일`;
     els.kpiAvg.textContent = `${num(stats.avg)}개`;
-    els.kpiMax.textContent = stats.maxVal > 0 ? `${num(stats.maxVal)} (${stats.maxDate})` : "-";
+    if (els.kpiMaxLbl) els.kpiMaxLbl.textContent = stats.maxVal > 0 ? `최고 (${stats.maxDate})` : "최고 기록";
+    els.kpiMax.textContent = stats.maxVal > 0 ? `${num(stats.maxVal)}개` : "-";
 
     // Segmented buttons
     document.querySelectorAll(".seg button").forEach(btn => {
