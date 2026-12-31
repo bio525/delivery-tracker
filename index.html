@@ -2796,6 +2796,95 @@
     font-weight: 800 !important;
   }
 
+
+  /* ===== EXCLUSIVE SINGLE-SCREEN TAB MODE (v0.91 / v0.95) ===== */
+  .bottom-nav {
+    z-index: 60 !important;
+  }
+  /* Ensure popups like 기록 입력 / 정산 달력 / 날씨 / 초기화 / 가져오기 stay above bottom bar */
+  #backdrop, #calBackdrop, #resetBackdrop, #bulkBackdrop, #wxBackdrop, #jobsBackdrop {
+    z-index: 90 !important;
+  }
+
+  /* Default (home): hide chart panel completely */
+  html[data-tab="home"] #chartPanel,
+  html:not([data-tab]) #chartPanel {
+    display: none !important;
+  }
+
+  /* Standalone CHART tab: show ONLY header + chartPanel */
+  html[data-tab="chart"] .hero,
+  html[data-tab="chart"] .install-bar,
+  html[data-tab="chart"] section.card,
+  html[data-tab="chart"] .list-card {
+    display: none !important;
+  }
+  html[data-tab="chart"] #chartPanel {
+    display: block !important;
+    margin-top: 8px !important;
+  }
+  html[data-tab="chart"] #chartPanel .chart-close,
+  html[data-tab="chart"] #chartClose {
+    display: none !important;
+  }
+
+  /* Standalone CALC / NOTICE / CFG tabs: hide background feed & fill screen above bottom bar */
+  html[data-tab="calc"] .top-grid,
+  html[data-tab="calc"] section.card,
+  html[data-tab="calc"] .install-bar,
+  html[data-tab="notice"] .top-grid,
+  html[data-tab="notice"] section.card,
+  html[data-tab="notice"] .install-bar,
+  html[data-tab="cfg"] .top-grid,
+  html[data-tab="cfg"] section.card,
+  html[data-tab="cfg"] .install-bar {
+    display: none !important;
+  }
+  html[data-tab="calc"] #calcBackdrop,
+  html[data-tab="notice"] #noticeBackdrop,
+  html[data-tab="cfg"] #cfgBackdrop {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 50 !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    padding: 12px 12px 12px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    overflow-y: auto !important;
+  }
+  html[data-tab="calc"] #calcBackdrop .calc-sheet,
+  html[data-tab="notice"] #noticeBackdrop .sheet,
+  html[data-tab="cfg"] #cfgBackdrop .sheet {
+    max-width: 520px !important;
+    width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    margin: auto 0 !important;
+    border-radius: 22px !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30) !important;
+    transform: none !important;
+    overflow-y: auto !important;
+  }
+  html[data-tab="calc"] #calcBackdrop .calc-sheet {
+    margin-top: auto !important;
+    margin-bottom: auto !important;
+  }
+  html[data-tab="notice"] #noticeBackdrop .sheet,
+  html[data-tab="cfg"] #cfgBackdrop .sheet {
+    margin-top: 0 !important;
+    margin-bottom: auto !important;
+  }
+
 </style>
 </head>
 <body>
@@ -2806,7 +2895,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.90</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.91</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -2837,7 +2926,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.90</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.91</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -6540,6 +6629,95 @@ if ("serviceWorker" in navigator) {
   setInterval(() => {
     if (bd.classList.contains("open")) syncState();
   }, 400);
+})();
+</script>
+
+
+<script>
+// Exclusive Single-Screen Tab Controller (v0.91 / v0.95)
+(function () {
+  const html = document.documentElement;
+  const bHome = document.getElementById("bnavHome");
+  const bChart = document.getElementById("bnavChart");
+  const bCalc = document.getElementById("bnavCalc");
+  const bNotice = document.getElementById("bnavNotice");
+  const bCfg = document.getElementById("bnavCfg");
+  const btns = { home: bHome, chart: bChart, calc: bCalc, notice: bNotice, cfg: bCfg };
+
+  const chartPanel = document.getElementById("chartPanel");
+  const calcBd = document.getElementById("calcBackdrop");
+  const noticeBd = document.getElementById("noticeBackdrop");
+  const cfgBd = document.getElementById("cfgBackdrop");
+
+  function setTab(name) {
+    html.setAttribute("data-tab", name);
+    Object.entries(btns).forEach(([k, el]) => {
+      if (!el) return;
+      const on = k === name;
+      el.classList.toggle("active", on);
+      if (on) el.setAttribute("aria-current", "page");
+      else el.removeAttribute("aria-current");
+    });
+
+    // Sync backdrops
+    if (name !== "calc" && calcBd) calcBd.classList.remove("open");
+    if (name !== "notice" && noticeBd) noticeBd.classList.remove("open");
+    if (name !== "cfg" && cfgBd) cfgBd.classList.remove("open");
+
+    if (name === "home") {
+      if (chartPanel) chartPanel.classList.remove("open");
+    } else if (name === "chart") {
+      if (chartPanel) chartPanel.classList.add("open");
+      try { if (typeof window.__dtRender === "function") window.__dtRender(); } catch (e) {}
+    } else if (name === "calc") {
+      if (calcBd) {
+        calcBd.classList.add("open");
+        calcBd.removeAttribute("inert");
+        calcBd.setAttribute("aria-hidden", "false");
+      }
+    } else if (name === "notice") {
+      const orig = document.getElementById("btnOpenNotice");
+      if (orig && noticeBd && !noticeBd.classList.contains("open")) orig.click();
+      if (noticeBd) {
+        noticeBd.classList.add("open");
+        noticeBd.removeAttribute("inert");
+        noticeBd.setAttribute("aria-hidden", "false");
+      }
+    } else if (name === "cfg") {
+      const orig = document.getElementById("btnOpenCfg");
+      if (orig && cfgBd && !cfgBd.classList.contains("open")) orig.click();
+      if (cfgBd) {
+        cfgBd.classList.add("open");
+        cfgBd.removeAttribute("inert");
+        cfgBd.setAttribute("aria-hidden", "false");
+      }
+    }
+    try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  // Override bottom-bar click handlers in capture phase so only clean single-screen runs
+  function bind(el, tab) {
+    if (!el) return;
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      setTab(tab);
+    }, true);
+  }
+  bind(bHome, "home");
+  bind(bChart, "chart");
+  bind(bCalc, "calc");
+  bind(bNotice, "notice");
+  bind(bCfg, "cfg");
+
+  // Returning to home when user taps X/Close inside standalone tabs
+  ["btnCloseCalc", "noticeClose", "noticeOk", "cfgClose", "btnCfgClose"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("click", () => setTimeout(() => setTab("home"), 30));
+  });
+
+  // Start on home tab cleanly
+  setTab("home");
 })();
 </script>
 
