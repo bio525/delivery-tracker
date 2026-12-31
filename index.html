@@ -2507,6 +2507,293 @@
     box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
   }
 
+
+  /* ===== RECORD INPUT MODAL REDESIGN: 4안 + A안 (v0.89 / v0.93) ===== */
+  #backdrop .sheet {
+    border-radius: 26px 26px 0 0 !important;
+    padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #backdrop .sheet-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 14px !important;
+  }
+  #backdrop .sheet-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #backdrop .sheet-del-ico {
+    appearance: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid rgba(244, 63, 94, 0.42);
+    background: rgba(244, 63, 94, 0.14);
+    color: #FDA4AF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.12s ease;
+  }
+  #backdrop .sheet-del-ico:active { transform: scale(0.92); }
+  #backdrop .sheet-del-ico.hidden { display: none !important; }
+  html[data-theme="light"] #backdrop .sheet-del-ico {
+    background: #FFE4E6;
+    border-color: rgba(225, 29, 72, 0.35);
+    color: #E11D48;
+  }
+
+  /* Compact top row: Date + Off-day pill */
+  #backdrop .ri-top-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 108px;
+    gap: 10px;
+    margin-bottom: 14px;
+    align-items: stretch;
+  }
+  #backdrop .ri-top-row .field.full {
+    margin: 0 !important;
+  }
+  #backdrop .ri-top-row .field.full label {
+    display: none !important;
+  }
+  #backdrop #inDate {
+    width: 100% !important;
+    height: 44px !important;
+    padding: 0 12px !important;
+    border-radius: 12px !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color-scheme: dark;
+    box-sizing: border-box !important;
+  }
+  html[data-theme="light"] #backdrop #inDate {
+    color-scheme: light;
+  }
+  #backdrop #inDate::-webkit-calendar-picker-indicator {
+    filter: invert(84%) sepia(24%) saturate(650%) hue-rotate(102deg) brightness(98%);
+    opacity: 0.95;
+    cursor: pointer;
+    padding: 2px;
+  }
+  html[data-theme="light"] #backdrop #inDate::-webkit-calendar-picker-indicator {
+    filter: none;
+  }
+  #backdrop .ri-off-pill {
+    position: relative;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 44px !important;
+    margin: 0 !important;
+    padding: 0 10px !important;
+    border-radius: 12px !important;
+    border: 1.5px solid rgba(245, 158, 11, 0.45) !important;
+    background: rgba(245, 158, 11, 0.14) !important;
+    color: #FDE68A !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    box-sizing: border-box !important;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  #backdrop .ri-off-pill input.toggle {
+    position: absolute !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    width: 1px !important;
+    height: 1px !important;
+  }
+  #backdrop .ri-off-pill.is-on {
+    background: #F59E0B !important;
+    border-color: #FBBF24 !important;
+    color: #1C1917 !important;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.30);
+  }
+  html[data-theme="light"] #backdrop .ri-off-pill {
+    background: #FEF3C7 !important;
+    border-color: #F59E0B !important;
+    color: #92400E !important;
+  }
+  html[data-theme="light"] #backdrop .ri-off-pill.is-on {
+    background: #F59E0B !important;
+    color: #FFFFFF !important;
+  }
+
+  /* High-contrast color-coded 3 cards */
+  #backdrop #countFields {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin-bottom: 14px !important;
+  }
+  #backdrop #countFields .field {
+    position: relative !important;
+    margin: 0 !important;
+    padding: 12px 6px 14px !important;
+    border-radius: 16px !important;
+    background: rgba(2, 6, 23, 0.42) !important;
+    border: 2px solid rgba(148, 163, 184, 0.25) !important;
+    text-align: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+  }
+  html[data-theme="light"] #backdrop #countFields .field {
+    background: #FFFFFF !important;
+  }
+  #backdrop #countFields .field::after {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 7px;
+    height: 3.5px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.4);
+  }
+  #backdrop #countFields .field:nth-child(1) { border-color: #60A5FA !important; }
+  #backdrop #countFields .field:nth-child(1) label { color: #60A5FA !important; }
+  #backdrop #countFields .field:nth-child(1)::after { background: #60A5FA !important; }
+  #backdrop #countFields .field:nth-child(2) { border-color: #FBBF24 !important; }
+  #backdrop #countFields .field:nth-child(2) label { color: #FBBF24 !important; }
+  #backdrop #countFields .field:nth-child(2)::after { background: #FBBF24 !important; }
+  #backdrop #countFields .field:nth-child(3) { border-color: #F43F5E !important; }
+  #backdrop #countFields .field:nth-child(3) label { color: #F43F5E !important; }
+  #backdrop #countFields .field:nth-child(3)::after { background: #F43F5E !important; }
+
+  html[data-theme="light"] #backdrop #countFields .field:nth-child(1) label { color: #2563EB !important; }
+  html[data-theme="light"] #backdrop #countFields .field:nth-child(2) label { color: #D97706 !important; }
+  html[data-theme="light"] #backdrop #countFields .field:nth-child(3) label { color: #E11D48 !important; }
+
+  #backdrop #countFields .field label {
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    margin: 0 !important;
+    letter-spacing: 0 !important;
+    text-align: center !important;
+  }
+  #backdrop #countFields .field input {
+    width: 100% !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 2px 0 4px !important;
+    margin: 0 !important;
+    text-align: center !important;
+    font-size: 28px !important;
+    font-weight: 800 !important;
+    line-height: 1.1 !important;
+    font-variant-numeric: tabular-nums !important;
+    color: #F8FAFC !important;
+  }
+  html[data-theme="light"] #backdrop #countFields .field input {
+    color: #0F172A !important;
+  }
+  #backdrop #countFields .field input::placeholder {
+    color: rgba(148, 163, 184, 0.55) !important;
+  }
+
+  /* Memo cleaner */
+  #backdrop #inNote {
+    height: 44px !important;
+    border-radius: 12px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+  }
+
+  /* Highlighted total + estimated pay banner */
+  #backdrop .preview-sum {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 13px 16px !important;
+    margin: 12px 0 14px !important;
+    border-radius: 16px !important;
+    background: rgba(16, 185, 129, 0.10) !important;
+    border: 1.5px solid rgba(52, 211, 153, 0.45) !important;
+  }
+  html[data-theme="navy"] #backdrop .preview-sum,
+  html[data-theme="ocean"] #backdrop .preview-sum {
+    background: rgba(59, 130, 246, 0.12) !important;
+    border-color: rgba(96, 165, 250, 0.45) !important;
+  }
+  html[data-theme="light"] #backdrop .preview-sum {
+    background: #EFF6FF !important;
+    border-color: #93C5FD !important;
+  }
+  #backdrop .ri-sum-left, #backdrop .ri-sum-right {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #backdrop .ri-sum-right { text-align: right; }
+  #backdrop .ri-sum-lbl {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: rgba(203, 213, 225, 0.80) !important;
+  }
+  html[data-theme="light"] #backdrop .ri-sum-lbl {
+    color: #475569 !important;
+  }
+  #backdrop #previewSum {
+    font-size: 24px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #backdrop #previewPay {
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    color: #6EE7B7 !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  html[data-theme="navy"] #backdrop #previewPay,
+  html[data-theme="ocean"] #backdrop #previewPay {
+    color: #93C5FD !important;
+  }
+  html[data-theme="light"] #backdrop #previewPay {
+    color: #2563EB !important;
+  }
+
+  /* Full-width Save / Edit button + hide bottom delete button (moved to header) */
+  #backdrop .sheet-actions {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    margin-bottom: 10px !important;
+  }
+  #backdrop #btnDel {
+    display: none !important;
+  }
+  #backdrop #btnSave {
+    width: 100% !important;
+    height: 48px !important;
+    border-radius: 14px !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.01em !important;
+  }
+  html[data-theme="forest"] #backdrop #btnSave {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+    color: #042F2E !important;
+    border: none !important;
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.30) !important;
+  }
+  #backdrop #btnShareDay {
+    height: 46px !important;
+    border-radius: 14px !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+  }
+
 </style>
 </head>
 <body>
@@ -2517,7 +2804,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.88</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.89</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -2548,7 +2835,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.88</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.89</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -6101,6 +6388,156 @@ if ("serviceWorker" in navigator) {
     if (el) el.click();
     setActive(bCfg);
   });
+})();
+</script>
+
+
+<script>
+// Record Input Modal A안 Enhancer (100% self-contained, zero regression)
+(function () {
+  const bd = document.getElementById("backdrop");
+  if (!bd) return;
+  const head = bd.querySelector(".sheet-head");
+  const titleEl = document.getElementById("sheetTitle");
+  const closeBtn = document.getElementById("sheetClose");
+  const btnDel = document.getElementById("btnDel");
+  const btnSave = document.getElementById("btnSave");
+  const inDate = document.getElementById("inDate");
+  const inOff = document.getElementById("inOff");
+  const inR1 = document.getElementById("inR1");
+  const inStop = document.getElementById("inStop");
+  const inR2 = document.getElementById("inR2");
+  const inNote = document.getElementById("inNote");
+  const pSumWrap = bd.querySelector(".preview-sum");
+  const pSum = document.getElementById("previewSum");
+
+  // 1. Add top-right trash button beside X
+  let topTrash = null;
+  if (head && closeBtn && !document.getElementById("btnDelTop")) {
+    const acts = document.createElement("div");
+    acts.className = "sheet-head-actions";
+    topTrash = document.createElement("button");
+    topTrash.type = "button";
+    topTrash.id = "btnDelTop";
+    topTrash.className = "sheet-del-ico hidden";
+    topTrash.setAttribute("aria-label", "이 날 기록 삭제");
+    topTrash.title = "삭제";
+    topTrash.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+    head.insertBefore(acts, closeBtn);
+    acts.appendChild(topTrash);
+    acts.appendChild(closeBtn);
+    topTrash.addEventListener("click", () => {
+      if (btnDel) btnDel.click();
+    });
+  }
+
+  // 2. Wrap Date + Off-day switch into ONE compact top row pill
+  const dateField = inDate ? inDate.closest(".field.full") : null;
+  const offRow = inOff ? inOff.closest("label.switch-row") : null;
+  let offTxt = null;
+  if (dateField && offRow && !bd.querySelector(".ri-top-row")) {
+    const row = document.createElement("div");
+    row.className = "ri-top-row";
+    dateField.parentNode.insertBefore(row, dateField);
+    row.appendChild(dateField);
+    offRow.classList.add("ri-off-pill");
+    const span = offRow.querySelector("span");
+    if (span) { offTxt = span; span.textContent = inOff.checked ? "휴무 ON" : "휴무 OFF"; }
+    row.appendChild(offRow);
+  }
+
+  // 3. Upgrade preview-sum to highlighted dual banner (이 날 합계 | 예상 금액)
+  let pPay = document.getElementById("previewPay");
+  if (pSumWrap && pSum && !pPay) {
+    const left = document.createElement("div");
+    left.className = "ri-sum-left";
+    const lLbl = document.createElement("span");
+    lLbl.className = "ri-sum-lbl";
+    lLbl.textContent = "이 날 합계";
+    left.appendChild(lLbl);
+    left.appendChild(pSum);
+
+    const right = document.createElement("div");
+    right.className = "ri-sum-right";
+    const rLbl = document.createElement("span");
+    rLbl.className = "ri-sum-lbl";
+    rLbl.textContent = "예상 금액";
+    pPay = document.createElement("strong");
+    pPay.id = "previewPay";
+    pPay.textContent = "0원";
+    right.appendChild(rLbl);
+    right.appendChild(pPay);
+
+    pSumWrap.innerHTML = "";
+    pSumWrap.appendChild(left);
+    pSumWrap.appendChild(right);
+  }
+
+  // Hide redundant "메모" label above placeholder-filled input
+  const noteField = inNote ? inNote.closest(".field.full") : null;
+  if (noteField) {
+    const nl = noteField.querySelector("label");
+    if (nl) nl.style.display = "none";
+  }
+
+  function getUnitRate() {
+    try {
+      const mode = localStorage.getItem("cfg_price_mode") || "flat";
+      if (mode === "route") {
+        const rs = JSON.parse(localStorage.getItem("cfg_routes") || "[]");
+        if (Array.isArray(rs) && rs.length && Number(rs[0].price) > 0) return Number(rs[0].price);
+      }
+      const p = JSON.parse(localStorage.getItem("cfg_prices") || "{}");
+      if (Number(p.p1) > 0) return Number(p.p1);
+    } catch (e) {}
+    return 0;
+  }
+
+  function syncState() {
+    // Sync off pill
+    if (offRow && inOff) {
+      offRow.classList.toggle("is-on", !!inOff.checked);
+      if (offTxt) offTxt.textContent = inOff.checked ? "휴무 ON" : "휴무 OFF";
+    }
+    // Check whether editing existing record by reading saved key directly
+    let isEdit = false;
+    try {
+      const d = inDate ? inDate.value : "";
+      if (d && localStorage.getItem("d_" + d) !== null) isEdit = true;
+    } catch (e) {}
+    if (btnDel && !isEdit) {
+      // fallback check if inline visibility wasn't hidden
+      if (btnDel.style.visibility !== "hidden" && btnDel.style.display !== "none" && btnDel.dataset.exists === "1") isEdit = true;
+    }
+    if (topTrash) topTrash.classList.toggle("hidden", !isEdit);
+    if (btnSave) btnSave.textContent = isEdit ? "수정 완료" : "저장하기";
+    if (titleEl && (titleEl.textContent === "기록 입력" || titleEl.textContent === "기록 수정")) {
+      titleEl.textContent = isEdit ? "기록 수정" : "기록 입력";
+    }
+    // Live estimated pay
+    if (pPay) {
+      if (inOff && inOff.checked) {
+        pPay.textContent = "0원";
+      } else {
+        const n1 = parseInt(inR1 && inR1.value, 10) || 0;
+        const n2 = parseInt(inStop && inStop.value, 10) || 0;
+        const n3 = parseInt(inR2 && inR2.value, 10) || 0;
+        const rate = getUnitRate();
+        const tot = n1 + n2 + n3;
+        pPay.textContent = (tot * rate).toLocaleString() + "원";
+      }
+    }
+  }
+
+  if (inOff) inOff.addEventListener("change", syncState);
+  if (inDate) inDate.addEventListener("change", () => setTimeout(syncState, 40));
+  [inR1, inStop, inR2].forEach(el => { if (el) el.addEventListener("input", syncState); });
+  if (window.MutationObserver) {
+    new MutationObserver(() => setTimeout(syncState, 20)).observe(bd, { attributes: true, attributeFilter: ["class"] });
+  }
+  setInterval(() => {
+    if (bd.classList.contains("open")) syncState();
+  }, 400);
 })();
 </script>
 
