@@ -3137,6 +3137,244 @@
     border-color: var(--u-bord) !important;
   }
 
+
+  /* ===== v0.94 / v0.98 CONTRAST + ACTIVE TAB + FULL-BG FIX ===== */
+
+  /* 1. Fill standalone tab backdrop with theme background (no black edges!) */
+  html[data-tab="calc"] #calcBackdrop,
+  html[data-tab="notice"] #noticeBackdrop,
+  html[data-tab="cfg"] #cfgBackdrop {
+    background: var(--u-bg) !important;
+  }
+
+  /* 2. Single-source-of-truth unmistakable active tab highlight */
+  .bottom-nav .bnav-btn {
+    color: var(--u-sub) !important;
+    opacity: 0.56 !important;
+    border-radius: 14px !important;
+    margin: 0 2px !important;
+    padding: 6px 2px 4px !important;
+    background: transparent !important;
+    transition: all 0.15s ease !important;
+  }
+  .bottom-nav .bnav-btn.active {
+    /* Neutralize stale JS .active classes so only html[data-tab] decides! */
+    color: var(--u-sub) !important;
+    opacity: 0.56 !important;
+    background: transparent !important;
+  }
+  html[data-tab="home"] .bottom-nav #bnavHome,
+  html[data-tab="list"] .bottom-nav #bnavList,
+  html[data-tab="chart"] .bottom-nav #bnavChart,
+  html[data-tab="calc"] .bottom-nav #bnavCalc,
+  html[data-tab="cfg"] .bottom-nav #bnavCfg {
+    color: var(--u-acc) !important;
+    opacity: 1 !important;
+    font-weight: 800 !important;
+    background: rgba(59, 130, 246, 0.16) !important;
+  }
+  html[data-theme="ocean"][data-tab="home"] .bottom-nav #bnavHome,
+  html[data-theme="ocean"][data-tab="list"] .bottom-nav #bnavList,
+  html[data-theme="ocean"][data-tab="chart"] .bottom-nav #bnavChart,
+  html[data-theme="ocean"][data-tab="calc"] .bottom-nav #bnavCalc,
+  html[data-theme="ocean"][data-tab="cfg"] .bottom-nav #bnavCfg {
+    background: rgba(56, 189, 248, 0.18) !important;
+  }
+  html[data-theme="forest"][data-tab="home"] .bottom-nav #bnavHome,
+  html[data-theme="forest"][data-tab="list"] .bottom-nav #bnavList,
+  html[data-theme="forest"][data-tab="chart"] .bottom-nav #bnavChart,
+  html[data-theme="forest"][data-tab="calc"] .bottom-nav #bnavCalc,
+  html[data-theme="forest"][data-tab="cfg"] .bottom-nav #bnavCfg {
+    background: rgba(16, 185, 129, 0.18) !important;
+  }
+  html[data-theme="mint"][data-tab="home"] .bottom-nav #bnavHome,
+  html[data-theme="mint"][data-tab="list"] .bottom-nav #bnavList,
+  html[data-theme="mint"][data-tab="chart"] .bottom-nav #bnavChart,
+  html[data-theme="mint"][data-tab="calc"] .bottom-nav #bnavCalc,
+  html[data-theme="mint"][data-tab="cfg"] .bottom-nav #bnavCfg {
+    background: rgba(13, 148, 136, 0.14) !important;
+  }
+  html[data-theme="cream"][data-tab="home"] .bottom-nav #bnavHome,
+  html[data-theme="cream"][data-tab="list"] .bottom-nav #bnavList,
+  html[data-theme="cream"][data-tab="chart"] .bottom-nav #bnavChart,
+  html[data-theme="cream"][data-tab="calc"] .bottom-nav #bnavCalc,
+  html[data-theme="cream"][data-tab="cfg"] .bottom-nav #bnavCfg {
+    background: rgba(217, 119, 6, 0.15) !important;
+  }
+
+  /* 3. Blanket high-contrast fix for ALL text in Light / Mint / Cream themes */
+  html[data-theme="light"] .hero *,
+  html[data-theme="mint"] .hero *,
+  html[data-theme="cream"] .hero * {
+    color: var(--u-txt);
+  }
+  html[data-theme="light"] .hero-cta,
+  html[data-theme="light"] .hero-cta *,
+  html[data-theme="mint"] .hero-cta,
+  html[data-theme="mint"] .hero-cta *,
+  html[data-theme="cream"] .hero-cta,
+  html[data-theme="cream"] .hero-cta * {
+    color: var(--u-acc-txt) !important;
+  }
+  html[data-theme="light"] #kpiWeather,
+  html[data-theme="mint"] #kpiWeather,
+  html[data-theme="cream"] #kpiWeather,
+  html[data-theme="light"] .kpi-weather,
+  html[data-theme="mint"] .kpi-weather,
+  html[data-theme="cream"] .kpi-weather {
+    background: var(--u-field) !important;
+    border-color: var(--u-bord) !important;
+    color: var(--u-txt) !important;
+  }
+  html[data-theme="light"] .goal-box,
+  html[data-theme="mint"] .goal-box,
+  html[data-theme="cream"] .goal-box {
+    background: var(--u-field) !important;
+    border-color: var(--u-bord) !important;
+    color: var(--u-txt) !important;
+  }
+  html[data-theme="light"] .goal-track,
+  html[data-theme="mint"] .goal-track,
+  html[data-theme="cream"] .goal-track {
+    background: rgba(15, 23, 42, 0.10) !important;
+  }
+  html[data-theme="light"] .desk-cal-head,
+  html[data-theme="mint"] .desk-cal-head,
+  html[data-theme="cream"] .desk-cal-head {
+    color: #FFFFFF !important;
+  }
+  html[data-theme="light"] .desk-cal-body,
+  html[data-theme="mint"] .desk-cal-body,
+  html[data-theme="cream"] .desk-cal-body,
+  html[data-theme="light"] .desk-cal-body *,
+  html[data-theme="mint"] .desk-cal-body *,
+  html[data-theme="cream"] .desk-cal-body * {
+    color: #0F172A !important;
+  }
+  html[data-theme="light"] #heroTodayIncome,
+  html[data-theme="mint"] #heroTodayIncome,
+  html[data-theme="cream"] #heroTodayIncome,
+  html[data-theme="light"] #kpiIncome,
+  html[data-theme="mint"] #kpiIncome,
+  html[data-theme="cream"] #kpiIncome {
+    color: var(--u-acc) !important;
+  }
+  html[data-theme="light"] .hero-sub,
+  html[data-theme="mint"] .hero-sub,
+  html[data-theme="cream"] .hero-sub,
+  html[data-theme="light"] #heroRange,
+  html[data-theme="mint"] #heroRange,
+  html[data-theme="cream"] #heroRange,
+  html[data-theme="light"] .hero-range,
+  html[data-theme="mint"] .hero-range,
+  html[data-theme="cream"] .hero-range,
+  html[data-theme="light"] .hero-today-sub,
+  html[data-theme="mint"] .hero-today-sub,
+  html[data-theme="cream"] .hero-today-sub,
+  html[data-theme="light"] .hero-stat .lbl,
+  html[data-theme="mint"] .hero-stat .lbl,
+  html[data-theme="cream"] .hero-stat .lbl {
+    color: var(--u-sub) !important;
+  }
+
+  /* Settings sheet contrast & theme accent in Light / Mint / Cream */
+  html[data-theme="light"] #cfgBackdrop label,
+  html[data-theme="mint"] #cfgBackdrop label,
+  html[data-theme="cream"] #cfgBackdrop label,
+  html[data-theme="light"] #cfgBackdrop .cfg-sec-title,
+  html[data-theme="mint"] #cfgBackdrop .cfg-sec-title,
+  html[data-theme="cream"] #cfgBackdrop .cfg-sec-title,
+  html[data-theme="light"] #cfgBackdrop .field label,
+  html[data-theme="mint"] #cfgBackdrop .field label,
+  html[data-theme="cream"] #cfgBackdrop .field label,
+  html[data-theme="light"] #cfgBackdrop .theme-chip,
+  html[data-theme="mint"] #cfgBackdrop .theme-chip,
+  html[data-theme="cream"] #cfgBackdrop .theme-chip,
+  html[data-theme="light"] #cfgBackdrop input,
+  html[data-theme="mint"] #cfgBackdrop input,
+  html[data-theme="cream"] #cfgBackdrop input {
+    color: var(--u-txt) !important;
+  }
+  html[data-theme="light"] #cfgBackdrop input,
+  html[data-theme="mint"] #cfgBackdrop input,
+  html[data-theme="cream"] #cfgBackdrop input {
+    background: var(--u-field) !important;
+    border-color: var(--u-bord) !important;
+  }
+  html[data-theme="light"] #cfgBackdrop .theme-chip,
+  html[data-theme="mint"] #cfgBackdrop .theme-chip,
+  html[data-theme="cream"] #cfgBackdrop .theme-chip {
+    background: var(--u-field) !important;
+    border: 1.5px solid var(--u-bord) !important;
+  }
+  html[data-theme="light"] #cfgBackdrop .theme-chip.active,
+  html[data-theme="mint"] #cfgBackdrop .theme-chip.active,
+  html[data-theme="cream"] #cfgBackdrop .theme-chip.active {
+    background: var(--u-card) !important;
+    border: 2px solid var(--u-acc) !important;
+    color: var(--u-acc) !important;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.04) !important;
+  }
+  html[data-theme="light"] #cfgBackdrop .seg button.active,
+  html[data-theme="mint"] #cfgBackdrop .seg button.active,
+  html[data-theme="cream"] #cfgBackdrop .seg button.active,
+  html[data-theme="light"] #cfgBackdrop #btnSaveCfg,
+  html[data-theme="mint"] #cfgBackdrop #btnSaveCfg,
+  html[data-theme="cream"] #cfgBackdrop #btnSaveCfg,
+  html[data-theme="light"] #cfgBackdrop .btn-save,
+  html[data-theme="mint"] #cfgBackdrop .btn-save,
+  html[data-theme="cream"] #cfgBackdrop .btn-save,
+  html[data-theme="light"] #cfgBackdrop .btn-primary,
+  html[data-theme="mint"] #cfgBackdrop .btn-primary,
+  html[data-theme="cream"] #cfgBackdrop .btn-primary {
+    background: var(--u-acc) !important;
+    color: var(--u-acc-txt) !important;
+    border-color: var(--u-acc) !important;
+  }
+
+  /* Calculator copy + rate pill contrast in Light / Mint / Cream */
+  html[data-theme="light"] .calc-copy,
+  html[data-theme="mint"] .calc-copy,
+  html[data-theme="cream"] .calc-copy {
+    background: var(--u-card) !important;
+    color: var(--u-txt) !important;
+    border: 1px solid var(--u-bord) !important;
+  }
+  html[data-theme="light"] .calc-pill,
+  html[data-theme="mint"] .calc-pill,
+  html[data-theme="cream"] .calc-pill {
+    background: var(--u-field) !important;
+    color: var(--u-acc) !important;
+    border: 1.5px solid var(--u-acc) !important;
+  }
+  html[data-theme="light"] .calc-key.op,
+  html[data-theme="mint"] .calc-key.op,
+  html[data-theme="cream"] .calc-key.op {
+    background: var(--u-card) !important;
+    color: var(--u-acc) !important;
+    border-color: var(--u-bord) !important;
+  }
+  html[data-theme="light"] .calc-key.clr,
+  html[data-theme="mint"] .calc-key.clr,
+  html[data-theme="cream"] .calc-key.clr {
+    background: #FFE4E6 !important;
+    color: #E11D48 !important;
+    border-color: #FECDD3 !important;
+  }
+
+  /* Ensure day-list & chart text readable in Light / Mint / Cream */
+  html[data-theme="light"] .day-row,
+  html[data-theme="mint"] .day-row,
+  html[data-theme="cream"] .day-row,
+  html[data-theme="light"] .list-head h2,
+  html[data-theme="mint"] .list-head h2,
+  html[data-theme="cream"] .list-head h2,
+  html[data-theme="light"] .cols-head span,
+  html[data-theme="mint"] .cols-head span,
+  html[data-theme="cream"] .cols-head span {
+    color: var(--u-txt) !important;
+  }
+
 </style>
 </head>
 <body>
@@ -3147,7 +3385,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.93</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.94</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -3178,7 +3416,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.93</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.94</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
