@@ -5571,7 +5571,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.41</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.42</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -5603,7 +5603,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.41</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.42</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -7972,35 +7972,65 @@
     const W = 1080;
     const padX = 48;
     const sDates = getSettlementDates(calYear, calMonth);
+    const _payM = (calMonth % 12) + 1;
+    const _payY = calMonth === 12 ? calYear + 1 : calYear;
     const startDow = sDates[0].dow;
     const rows = Math.ceil((startDow + sDates.length) / 7);
     const gap = 10;
     const cellW = Math.floor((W - padX * 2 - gap * 6) / 7);
-    const cellH = 128;
-    const topY = 230;
-    const H = topY + rows * (cellH + gap) + 74;
+    const cellH = 124;
+    const topY = 336;
+    const H = topY + rows * (cellH + gap) + 76;
 
     const canvas = document.createElement("canvas");
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext("2d");
 
-    // Dark navy card background
-    ctx.fillStyle = "#0F172A";
+    // Read active theme palette so exported image matches the live screen (6 themes)
+    const theme = document.documentElement.getAttribute("data-theme") || "navy";
+    const isLight = theme === "light" || theme === "mint" || theme === "cream";
+    const PALETTES = {
+      navy:   { bg: "#0F172A", cell: "#1E293B", kpi: "#162238", bord: "#2D3F5F", acc: "#3B82F6", txt: "#F8FAFC", sub: "#94A3B8", todayBg: "#1E3A5F", offBg: "rgba(245,158,11,0.22)", offFg: "#FBBF24", badgeBg: "#2563EB", badgeFg: "#FFFFFF", sun: "#F87171", sat: "#60A5FA" },
+      ocean:  { bg: "#0A1929", cell: "#132F4C", kpi: "#0F2740", bord: "#264B6E", acc: "#38BDF8", txt: "#F0F9FF", sub: "#94B8D3", todayBg: "#174269", offBg: "rgba(245,158,11,0.22)", offFg: "#FBBF24", badgeBg: "#0284C7", badgeFg: "#FFFFFF", sun: "#FB7185", sat: "#38BDF8" },
+      forest: { bg: "#0B1714", cell: "#162C25", kpi: "#10211C", bord: "#24473D", acc: "#25B57D", txt: "#F1F5F9", sub: "#9BB4AC", todayBg: "#143A2E", offBg: "rgba(245,158,11,0.22)", offFg: "#FBBF24", badgeBg: "#25B57D", badgeFg: "#062219", sun: "#F87171", sat: "#60A5FA" },
+      light:  { bg: "#F4F6FA", cell: "#FFFFFF", kpi: "#FFFFFF", bord: "#D8E1EC", acc: "#2563EB", txt: "#0F172A", sub: "#64748B", todayBg: "#DBEAFE", offBg: "#FEF3C7", offFg: "#B45309", badgeBg: "#2563EB", badgeFg: "#FFFFFF", sun: "#DC2626", sat: "#2563EB" },
+      mint:   { bg: "#EDF7F4", cell: "#FFFFFF", kpi: "#FFFFFF", bord: "#C2E0D6", acc: "#0D9488", txt: "#0F2D27", sub: "#4E746C", todayBg: "#CCFBF1", offBg: "#FEF3C7", offFg: "#B45309", badgeBg: "#0D9488", badgeFg: "#FFFFFF", sun: "#DC2626", sat: "#0284C7" },
+      cream:  { bg: "#FBF7F0", cell: "#FFFFFF", kpi: "#FFFFFF", bord: "#E6DAC6", acc: "#D97706", txt: "#2B2118", sub: "#7A6A58", todayBg: "#FEF3C7", offBg: "#FFEDD5", offFg: "#B45309", badgeBg: "#D97706", badgeFg: "#FFFFFF", sun: "#DC2626", sat: "#2563EB" },
+    };
+    const P = PALETTES[theme] || PALETTES.navy;
+
+    function rrect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // Theme-matched background
+    ctx.fillStyle = P.bg;
     ctx.fillRect(0, 0, W, H);
 
     // Owner title
     const owner = getOwnerName();
     const title = owner ? `${owner}님의 택배수첩` : "택배수첩";
-    ctx.fillStyle = "#93C5FD";
-    ctx.font = "700 26px sans-serif";
+    ctx.fillStyle = P.acc;
+    ctx.font = "700 25px sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText(title, padX, 66);
+    ctx.fillText(title, padX, 62);
 
-    // Month heading
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = "800 46px sans-serif";
-    ctx.fillText(`${calYear}년 ${calMonth}월 정산 달력 (${sDates[0].m}/${sDates[0].d}~${sDates[sDates.length-1].m}/${sDates[sDates.length-1].d})`, padX, 122);
+    // Deposit-month heading (matches live calendar header)
+    ctx.fillStyle = P.txt;
+    ctx.font = "800 44px sans-serif";
+    ctx.fillText(`${_payY}년 ${_payM}월 정산 달력`, padX, 114);
+
+    // Period sub-line
+    ctx.fillStyle = P.sub;
+    ctx.font = "600 22px sans-serif";
+    ctx.fillText(`${sDates[0].m}/${sDates[0].d} ~ ${sDates[sDates.length - 1].m}/${sDates[sDates.length - 1].d}`, padX, 148);
 
     // Totals summary
     let mR1 = 0, mSt = 0, mR2 = 0, mEx = 0, mDays = 0;
@@ -8018,31 +8048,65 @@
       }
     });
     const mTotal = mR1 + mSt + mR2 + mEx;
-    ctx.fillStyle = "#CBD5E1";
-    ctx.font = "600 24px sans-serif";
-    ctx.fillText(`합계 ${num(mTotal)}개 (${mDays}일)  ·  배송 ${num(mR1)} · 중단 ${num(mSt)} · 반품 ${num(mR2)}`, padX, 162);
+    const estEl = document.getElementById("calKpiAmt") || document.getElementById("calEst");
+    const estText = (estEl && estEl.textContent && estEl.textContent.trim()) ? estEl.textContent.trim() : `${num(mTotal * 800)}원`;
+
+    // 3-card KPI summary row (matches v0.99.14+ header!)
+    const kpiY = 172;
+    const kpiH = 92;
+    const kpiGap = 14;
+    const kpiW = Math.floor((W - padX * 2 - kpiGap * 2) / 3);
+    const kpis = [
+      { label: "물량 합계", value: `${num(mTotal)}개`, color: P.txt },
+      { label: "근무일", value: `${mDays}일`, color: P.txt },
+      { label: "예상 정산금", value: estText, color: P.acc },
+    ];
+    kpis.forEach((k, idx) => {
+      const kx = padX + idx * (kpiW + kpiGap);
+      ctx.fillStyle = P.kpi;
+      rrect(kx, kpiY, kpiW, kpiH, 16);
+      ctx.fill();
+      ctx.strokeStyle = P.bord;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = P.sub;
+      ctx.font = "600 19px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(k.label, kx + kpiW / 2, kpiY + 32);
+
+      ctx.fillStyle = k.color;
+      ctx.font = "800 30px sans-serif";
+      ctx.fillText(k.value, kx + kpiW / 2, kpiY + 72);
+    });
+
+    // Breakdown line right-aligned or left-aligned under KPI cards
+    ctx.fillStyle = P.sub;
+    ctx.font = "600 20px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(`배송 ${num(mR1)} · 중단 ${num(mSt)} · 반품 ${num(mR2)}`, padX, 290);
 
     // Legend dots right-aligned (detail mode only)
     if (calMode === "detail") {
-    const leg = [
-      { label: "반품", color: "#E11D48" },
-      { label: "중단", color: "#D97706" },
-      { label: "배송", color: "#1D4ED8" }
-    ];
-    let lx = W - padX;
-    ctx.font = "700 20px sans-serif";
-    leg.forEach(item => {
-      const tw = ctx.measureText(item.label).width;
-      ctx.fillStyle = "#E2E8F0";
-      ctx.textAlign = "right";
-      ctx.fillText(item.label, lx, 66);
-      lx -= tw + 12;
-      ctx.fillStyle = item.color;
-      ctx.beginPath();
-      ctx.arc(lx, 59, 8, 0, Math.PI * 2);
-      ctx.fill();
-      lx -= 24;
-    });
+      const leg = [
+        { label: "반품", color: "#E11D48" },
+        { label: "중단", color: "#D97706" },
+        { label: "배송", color: P.badgeBg }
+      ];
+      let lx = W - padX;
+      ctx.font = "700 20px sans-serif";
+      leg.forEach(item => {
+        const tw = ctx.measureText(item.label).width;
+        ctx.fillStyle = P.txt;
+        ctx.textAlign = "right";
+        ctx.fillText(item.label, lx, 62);
+        lx -= tw + 12;
+        ctx.fillStyle = item.color;
+        ctx.beginPath();
+        ctx.arc(lx, 55, 8, 0, Math.PI * 2);
+        ctx.fill();
+        lx -= 24;
+      });
     }
 
     // Day-of-week header
@@ -8051,22 +8115,11 @@
     ctx.textAlign = "center";
     for (let i = 0; i < 7; i++) {
       const cx = padX + i * (cellW + gap) + cellW / 2;
-      ctx.fillStyle = i === 0 ? "#F87171" : (i === 6 ? "#60A5FA" : "#94A3B8");
-      ctx.fillText(dows[i], cx, 210);
+      ctx.fillStyle = i === 0 ? P.sun : (i === 6 ? P.sat : P.sub);
+      ctx.fillText(dows[i], cx, 320);
     }
 
-    // Round-rect helper
-    function rrect(x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-
-    // Day cells
+    // Day cells (NO payday mark — matches live calendar!)
     const todayStr = getTodayISO();
     sDates.forEach((it, i) => {
       const idx = startDow + i;
@@ -8078,66 +8131,58 @@
       const rec = getRecord(iso);
       const isOff = Boolean(rec && rec.off);
       const isToday = iso === todayStr;
-      const isPayday = (it.d === 15);
 
-      ctx.fillStyle = isToday ? "#1E3A5F" : (isPayday ? "#132E28" : "#1E293B");
+      ctx.fillStyle = isToday ? P.todayBg : P.cell;
       rrect(x, y, cellW, cellH, 14);
       ctx.fill();
-      if (isToday || isPayday) {
-        ctx.strokeStyle = isToday ? "#3B82F6" : "#10B981";
+      if (isToday) {
+        ctx.strokeStyle = P.acc;
         ctx.lineWidth = 3;
+        ctx.stroke();
+      } else if (isLight) {
+        ctx.strokeStyle = P.bord;
+        ctx.lineWidth = 1.5;
         ctx.stroke();
       }
 
       const lbl = (i === 0 || it.d === 1) ? `${it.m}/${it.d}` : String(it.d);
-      if (isPayday) {
-        ctx.fillStyle = "#10B981";
-        ctx.beginPath();
-        ctx.arc(x + cellW / 2, y + 22, 16, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#062118";
-        ctx.font = "800 20px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(lbl, x + cellW / 2, y + 29);
-      } else {
-        ctx.fillStyle = col === 0 ? "#F87171" : (col === 6 ? "#60A5FA" : "#F8FAFC");
-        ctx.font = "700 21px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(lbl, x + cellW / 2, y + 29);
-      }
+      ctx.fillStyle = col === 0 ? P.sun : (col === 6 ? P.sat : P.txt);
+      ctx.font = "700 21px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(lbl, x + cellW / 2, y + 30);
 
       if (isOff) {
-        ctx.fillStyle = "rgba(245, 158, 11, 0.25)";
-        rrect(x + 10, y + 52, cellW - 20, 32, 8);
+        ctx.fillStyle = P.offBg;
+        rrect(x + 12, y + 52, cellW - 24, 34, 9);
         ctx.fill();
-        ctx.fillStyle = "#FBBF24";
+        ctx.fillStyle = P.offFg;
         ctx.font = "700 18px sans-serif";
-        ctx.fillText("휴무", x + cellW / 2, y + 74);
+        ctx.fillText("휴무", x + cellW / 2, y + 75);
       } else if (rec) {
         let py = y + 40;
         const hasAny = (Number(rec.r1) || 0) > 0 || (Number(rec.stop) || 0) > 0 || (Number(rec.r2) || 0) > 0 || (Number(rec.extra) || 0) > 0;
         if (hasAny) {
           if (calMode === "total") {
-            ctx.fillStyle = "#1D4ED8";
-            rrect(x + 8, y + 52, cellW - 16, 44, 10);
+            ctx.fillStyle = P.badgeBg;
+            rrect(x + 8, y + 50, cellW - 16, 44, 10);
             ctx.fill();
-            ctx.fillStyle = "#FFFFFF";
+            ctx.fillStyle = P.badgeFg;
             ctx.font = "900 26px sans-serif";
-            ctx.fillText(num(getSum(rec)), x + cellW / 2, y + 83);
+            ctx.fillText(num(getSum(rec)), x + cellW / 2, y + 81);
           } else {
             const badges = [
-              { val: num(Number(rec.r1) || 0), bg: "#1D4ED8", fg: "#FFFFFF" },
+              { val: num(Number(rec.r1) || 0), bg: P.badgeBg, fg: P.badgeFg },
               { val: num(Number(rec.stop) || 0), bg: "#D97706", fg: "#111827" },
               { val: num(Number(rec.r2) || 0), bg: "#E11D48", fg: "#FFFFFF" }
             ];
             badges.forEach(b => {
               ctx.fillStyle = b.bg;
-              rrect(x + 8, py, cellW - 16, 24, 6);
+              rrect(x + 8, py, cellW - 16, 23, 6);
               ctx.fill();
               ctx.fillStyle = b.fg;
               ctx.font = "800 17px sans-serif";
-              ctx.fillText(b.val, x + cellW / 2, py + 18);
-              py += 28;
+              ctx.fillText(b.val, x + cellW / 2, py + 17);
+              py += 27;
             });
           }
         }
@@ -8145,12 +8190,12 @@
     });
 
     // Footer
-    ctx.fillStyle = "#64748B";
+    ctx.fillStyle = P.sub;
     ctx.font = "600 18px sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText("Made by Kyoung Hwan", W - padX, H - 26);
+    ctx.fillText("Made by Kyoung Hwan", W - padX, H - 28);
 
-    const fname = `정산달력_${calYear}_${String(calMonth).padStart(2, "0")}.png`;
+    const fname = `정산달력_${_payY}_${String(_payM).padStart(2, "0")}.png`;
     if (canvas.toBlob) {
       canvas.toBlob(blob => {
         if (!blob) return;
