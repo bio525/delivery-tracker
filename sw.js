@@ -1,5 +1,5 @@
-const CACHE = "delivery-tracker-v0.99.30";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./doodle-newyear-2027.png"];
+const CACHE = "delivery-tracker-v0.99.31";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./doodle-newyear-2027.png", "./doodle-2027-magpie.png", "./doodle-2027-sheep.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

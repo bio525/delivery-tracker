@@ -5022,6 +5022,74 @@
     white-space: nowrap !important;
   }
 
+
+  /* ===== v0.99.31 / v0.99.35 INDEPENDENT LIVING NAVER-STYLE ANIMATION ===== */
+  .nd-stage {
+    position: relative;
+    width: 112px;
+    height: 62px;
+    flex: 0 0 auto;
+    pointer-events: none;
+  }
+  .nd-magpie {
+    position: absolute;
+    left: 2px;
+    top: -4px;
+    height: 46px;
+    width: auto;
+    transform-origin: center center;
+    animation: ndMagpieFly 3.6s ease-in-out infinite;
+    filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.12));
+  }
+  .nd-sheep {
+    position: absolute;
+    right: 2px;
+    bottom: 0;
+    height: 46px;
+    width: auto;
+    transform-origin: center bottom;
+    animation: ndSheepHop 3.1s cubic-bezier(.34,1.25,.5,1) infinite;
+    filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.10));
+  }
+  .nd-spark {
+    position: absolute;
+    top: 4px;
+    right: 40px;
+    font-size: 9px;
+    color: #F59E0B;
+    animation: ndSparkle 2.4s ease-in-out infinite;
+  }
+  .nd-spark.s2 {
+    top: 14px;
+    left: 44px;
+    right: auto;
+    font-size: 7px;
+    color: #38BDF8;
+    animation-delay: 1.1s;
+  }
+  @keyframes ndMagpieFly {
+    0%   { transform: translate(0px, 2px) rotate(-5deg) scale(1); }
+    25%  { transform: translate(12px, -7px) rotate(6deg) scale(1.03); }
+    50%  { transform: translate(20px, -1px) rotate(-3deg) scale(1); }
+    75%  { transform: translate(6px, -6px) rotate(5deg) scale(1.02); }
+    100% { transform: translate(0px, 2px) rotate(-5deg) scale(1); }
+  }
+  @keyframes ndSheepHop {
+    0%, 52%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+    10% { transform: translateY(-2px) scale(1.04, 0.94) rotate(-2deg); }
+    20% { transform: translateY(-9px) scale(0.96, 1.05) rotate(2deg); }
+    30% { transform: translateY(0) scale(1.05, 0.93) rotate(-1deg); }
+    38% { transform: translateY(-5px) scale(0.98, 1.03) rotate(1.5deg); }
+    46% { transform: translateY(0) scale(1.02, 0.97) rotate(0deg); }
+  }
+  @keyframes ndSparkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.75) rotate(0deg); }
+    50%      { opacity: 1;    transform: scale(1.25) rotate(20deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nd-magpie, .nd-sheep, .nd-spark { animation: none !important; }
+  }
+
 </style>
 </head>
 <body>
@@ -5032,7 +5100,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.30</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.31</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -5064,7 +5132,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.30</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.31</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -9380,7 +9448,7 @@ if ("serviceWorker" in navigator) {
     if (md === "01-01" || hName.includes("신정")) {
       return {
         text: "2027년\n좋은 소식 가득하세요",
-        svg: `<img src="doodle-newyear-2027.png" class="naver-doodle-img nd-bob" alt="2027 붉은 양과 까치">`
+        svg: `<div class="nd-stage" aria-hidden="true"><span class="nd-spark">✦</span><span class="nd-spark s2">✦</span><img src="doodle-2027-magpie.png" class="nd-magpie" alt=""><img src="doodle-2027-sheep.png" class="nd-sheep" alt=""></div>`
       };
     }
     if (hName.includes("설날")) {
