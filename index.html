@@ -4783,6 +4783,76 @@
     padding-bottom: 5px !important;
   }
 
+
+  /* ===== v0.99.25 / v0.99.29 NAVER-STYLE BORDERLESS HEADER DOODLE + FIXED PERIOD PILL ===== */
+  html[data-theme] .period-nav {
+    background: var(--u-field) !important;
+    border: 1.5px solid var(--u-bord) !important;
+    box-shadow: none !important;
+  }
+  html[data-theme] .period-nav .icon-btn {
+    background: var(--u-card) !important;
+    border: 1px solid var(--u-bord) !important;
+    color: var(--u-txt) !important;
+  }
+  html[data-theme] .period-nav .period-label {
+    color: var(--u-txt) !important;
+  }
+  .naver-doodle-wrap {
+    position: relative;
+    width: 100%;
+    height: 76px;
+    margin: -12px 0 -8px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 0 8px 6px;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: 0 0 22px 22px;
+    background: radial-gradient(ellipse at 38% 100%, rgba(251, 146, 160, 0.24) 0%, rgba(147, 197, 253, 0.14) 45%, transparent 78%);
+  }
+  html[data-theme="navy"] .naver-doodle-wrap,
+  html[data-theme="ocean"] .naver-doodle-wrap,
+  html[data-theme="forest"] .naver-doodle-wrap {
+    background: radial-gradient(ellipse at 40% 100%, rgba(251, 113, 133, 0.22) 0%, rgba(56, 189, 248, 0.14) 48%, transparent 80%);
+  }
+  .naver-doodle-svg {
+    height: 74px;
+    width: auto;
+    overflow: visible;
+    flex: 0 0 auto;
+  }
+  .naver-doodle-copy {
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--u-acc);
+    text-align: left;
+    white-space: pre-line;
+    margin-right: 4px;
+    text-shadow: 0 1px 8px rgba(255,255,255,0.45);
+  }
+  html[data-theme="navy"] .naver-doodle-copy,
+  html[data-theme="ocean"] .naver-doodle-copy,
+  html[data-theme="forest"] .naver-doodle-copy {
+    color: #E0F2FE;
+    text-shadow: 0 1px 10px rgba(0,0,0,0.35);
+  }
+  @keyframes ndFloat { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+  @keyframes ndBob { 0%,100% { transform: translateY(0px) rotate(-1.5deg); } 50% { transform: translateY(-3px) rotate(1.5deg); } }
+  @keyframes ndDrift { 0%,100% { transform: translate(0,0); opacity: 0.9; } 50% { transform: translate(4px,-5px); opacity: 1; } }
+  @keyframes ndSpin { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  .nd-float { animation: ndFloat 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .nd-bob { animation: ndBob 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+  .nd-drift { animation: ndDrift 3.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .nd-spin { animation: ndSpin 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @media (prefers-reduced-motion: reduce) {
+    .nd-float, .nd-bob, .nd-drift, .nd-spin { animation: none !important; }
+  }
+
 </style>
 </head>
 <body>
@@ -4793,7 +4863,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.24</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.25</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -4810,7 +4880,8 @@
   <symbol id="glyph-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
 </svg>
 <div class="wrap">
-  <header class="top">
+  <div class="naver-doodle-wrap" id="naverDoodleWrap" aria-hidden="true"></div>
+<header class="top">
     <div class="title-block">
       <h1 id="appMainTitle">택배수첩</h1>
     </div>
@@ -4824,7 +4895,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.24</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.25</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -9122,6 +9193,146 @@ if ("serviceWorker" in navigator) {
     const btn = document.getElementById(ORDER[nextIdx].id);
     if (btn) btn.click();
   }, { passive: true });
+})();
+</script>
+
+
+<script>
+(function() {
+  function getScene(date) {
+    const y = date.getFullYear();
+    const m = date.getMonth() + 1;
+    const d = date.getDate();
+    const key = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const md = `${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const hName = (window.__krHolidayName ? window.__krHolidayName(key) : "") || "";
+
+    // 1. Holidays first (Naver-style special edition!)
+    if (md === "01-01" || hName.includes("신정")) {
+      return {
+        text: "2027년\n좋은 소식 가득하세요",
+        svg: `<svg class="naver-doodle-svg" viewBox="0 0 180 76" xmlns="http://www.w3.org/2000/svg">
+          <!-- soft halo -->
+          <circle cx="38" cy="24" r="18" fill="rgba(255,255,255,0.68)"/>
+          <!-- blue bird flying -->
+          <g class="nd-drift">
+            <path d="M28 24 C36 16, 48 16, 56 22 C48 23, 40 28, 30 28 Z" fill="#0284C7"/>
+            <path d="M44 19 C49 10, 58 8, 63 11 C57 14, 52 17, 48 21 Z" fill="#38BDF8"/>
+            <circle cx="31" cy="23" r="1.4" fill="#0F172A"/>
+          </g>
+          <!-- sparkles -->
+          <circle cx="14" cy="18" r="2.2" fill="#38BDF8" class="nd-float"/>
+          <circle cx="70" cy="14" r="2" fill="#FB7185" class="nd-float" style="animation-delay:.6s"/>
+          <path d="M160 12 l2 5 5 2 -5 2 -2 5 -2-5 -5-2 5-2z" fill="#FBBF24" class="nd-spin"/>
+          <!-- adorable 2027 red sheep/lamb with sky-blue ribbon -->
+          <g class="nd-bob">
+            <!-- legs -->
+            <rect x="92" y="57" width="6" height="17" rx="3" fill="#DC2626"/>
+            <rect x="103" y="59" width="6" height="15" rx="3" fill="#EF4444"/>
+            <rect x="128" y="58" width="6" height="16" rx="3" fill="#DC2626"/>
+            <rect x="139" y="56" width="6" height="18" rx="3" fill="#EF4444"/>
+            <!-- fluffy red body -->
+            <ellipse cx="118" cy="48" rx="28" ry="18" fill="#EF4444"/>
+            <circle cx="96" cy="42" r="10" fill="#EF4444"/>
+            <circle cx="109" cy="36" r="11" fill="#F43F5E"/>
+            <circle cx="124" cy="36" r="11" fill="#EF4444"/>
+            <circle cx="137" cy="42" r="10" fill="#F43F5E"/>
+            <circle cx="146" cy="49" r="5" fill="#DC2626"/>
+            <!-- head -->
+            <ellipse cx="86" cy="37" rx="13" ry="10.5" fill="#EF4444"/>
+            <!-- ear -->
+            <ellipse cx="94" cy="31" rx="6" ry="3.4" transform="rotate(-18 94 31)" fill="#DC2626"/>
+            <!-- eye & smile -->
+            <circle cx="81" cy="35" r="1.8" fill="#FFFFFF"/>
+            <circle cx="81" cy="35" r="0.9" fill="#0F172A"/>
+            <circle cx="75" cy="39" r="1.5" fill="#7F1D1D"/>
+            <!-- cute sky-blue neck ribbon -->
+            <path d="M90 44 L82 40 L83 48 Z" fill="#38BDF8"/>
+            <path d="M90 44 L98 40 L97 48 Z" fill="#0EA5E9"/>
+            <circle cx="90" cy="44" r="2.6" fill="#7DD3FC"/>
+          </g>
+        </svg>`
+      };
+    }
+    if (hName.includes("설날")) {
+      return {
+        text: "새해 복\n많이 받으세요",
+        svg: `<svg class="naver-doodle-svg" viewBox="0 0 130 76" xmlns="http://www.w3.org/2000/svg">
+          <g class="nd-bob">
+            <path d="M44 26 Q65 10 86 26 L92 54 Q92 68 65 68 Q38 68 38 54 Z" fill="#EF4444"/>
+            <path d="M48 26 Q65 34 82 26" stroke="#FBBF24" stroke-width="3" fill="none"/>
+            <circle cx="65" cy="48" r="10" fill="#FDE68A"/>
+            <text x="65" y="53" text-anchor="middle" font-size="12" font-weight="900" fill="#B91C1C">복</text>
+          </g>
+          <circle cx="24" cy="24" r="3" fill="#FBBF24" class="nd-float"/>
+          <circle cx="106" cy="20" r="3.2" fill="#38BDF8" class="nd-float" style="animation-delay:.7s"/>
+        </svg>`
+      };
+    }
+    if (md === "03-01" || md === "08-15" || hName.includes("삼일") || hName.includes("광복")) {
+      return {
+        text: md === "03-01" ? "3·1절\n잊지 않을게요" : "광복절\n빛을 되찾은 날",
+        svg: `<svg class="naver-doodle-svg" viewBox="0 0 130 76" xmlns="http://www.w3.org/2000/svg">
+          <line x1="36" y1="12" x2="36" y2="74" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+          <g class="nd-bob">
+            <rect x="38" y="14" width="64" height="40" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+            <circle cx="70" cy="34" r="10" fill="#EF4444"/>
+            <path d="M60 34 A10 10 0 0 0 80 34 A5 5 0 0 1 70 34 A5 5 0 0 0 60 34 Z" fill="#2563EB"/>
+          </g>
+        </svg>`
+      };
+    }
+    if (hName.includes("추석")) {
+      return {
+        text: "풍성하고 따뜻한\n한가위 되세요",
+        svg: `<svg class="naver-doodle-svg" viewBox="0 0 130 76" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="66" cy="38" r="24" fill="#FDE68A" class="nd-float"/>
+          <circle cx="76" cy="32" r="20" fill="rgba(255,255,255,0.22)"/>
+          <ellipse cx="42" cy="54" rx="22" ry="7" fill="rgba(255,255,255,0.8)" class="nd-drift"/>
+        </svg>`
+      };
+    }
+    if (md === "12-25" || hName.includes("크리스마스") || hName.includes("성탄")) {
+      return {
+        text: "메리 크리스마스\n따뜻한 하루 되세요",
+        svg: `<svg class="naver-doodle-svg" viewBox="0 0 130 76" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="65,12 44,44 86,44" fill="#16A34A"/>
+          <polygon points="65,26 38,60 92,60" fill="#15803D"/>
+          <rect x="60" y="60" width="10" height="12" rx="2" fill="#92400E"/>
+          <circle cx="65" cy="11" r="4.5" fill="#FBBF24" class="nd-spin"/>
+          <circle cx="54" cy="40" r="2.6" fill="#EF4444" class="nd-float"/>
+          <circle cx="76" cy="50" r="2.6" fill="#38BDF8" class="nd-float" style="animation-delay:.5s"/>
+        </svg>`
+      };
+    }
+    // 2. Monthly Seasonal Doodles (1~12)
+    const monthly = {
+      1: { text: "올해도 건강하고\n안전운행 하세요", svg: `<svg class="naver-doodle-svg" viewBox="0 0 110 76"><circle cx="48" cy="40" r="16" fill="#F97316" class="nd-float"/><circle cx="78" cy="22" r="4" fill="#38BDF8" class="nd-drift"/><circle cx="24" cy="22" r="3" fill="#7DD3FC" class="nd-drift"/></svg>` },
+      2: { text: "추위 조심하시고\n따뜻한 하루!", svg: `<svg class="naver-doodle-svg" viewBox="0 0 110 76"><circle cx="56" cy="50" r="16" fill="#FFFFFF" stroke="#CBD5E1"/><circle cx="56" cy="28" r="11" fill="#FFFFFF" stroke="#CBD5E1" class="nd-bob"/><rect x="46" y="36" width="20" height="4" rx="2" fill="#EF4444"/></svg>` },
+      3: { text: "봄바람 살랑,\n기분 좋은 출발", svg: `<svg class="naver-doodle-svg" viewBox="0 0 110 76"><circle cx="40" cy="30" r="10" fill="#F9A8D4" class="nd-drift"/><circle cx="72" cy="42" r="12" fill="#FBCFE8" class="nd-float"/><circle cx="58" cy="20" r="7" fill="#F472B6" class="nd-drift"/></svg>` },
+      4: { text: "꽃길만 달리는\n즐거운 4월!", svg: `<svg class="naver-doodle-svg" viewBox="0 0 110 76"><g class="nd-bob"><rect x="53" y="38" width="4" height="32" rx="2" fill="#22C55E"/><path d="M40 34 Q55 12 70 34 Q55 48 40 34 Z" fill="#FB7185"/></g></svg>` },
+      5: { text: "푸르른 5월,\n웃음 가득한 하루", svg: `<svg class="naver-doodle-svg" viewBox="0 0 110 76"><g class="nd-bob"><rect x="53" y="36" width="4" height="34" rx="2" fill="#16A34A"/><ellipse cx="42" cy="34" rx="12" ry="7" transform="rotate(-24 42 34)" fill="#4ADE80"/><ellipse cx="68" cy="32" rx="12" ry="7" transform="rotate(24 68 32)" fill="#22C55E"/></g></svg>` },
+      6: { text: "빗길 미끄럼 주의,\n안전운행!", svg: `<svg class="naver-doodle-svg" viewBox="0 0 110 76"><g class="nd-bob"><path d="M28 42 A28 24 0 0 1 84 42 Z" fill="#38BDF8"/><line x1="56" y1="42" x2="56" y2="66" stroke="#0284C7" stroke-width="3"/></g><circle cx="28" cy="60" r="3" fill="#60A5FA" class="nd-drift"/><circle cx="80" cy="56" r="3" fill="#60A5FA" class="nd-drift"/></svg>` },
+      7: { text: "시원한 물 챙기시고\n화이팅!", svg: `<svg class="naver-doodle-svg" viewBox="0 0 110 76"><circle cx="56" cy="34" r="16" fill="#FACC15" class="nd-spin"/><path d="M22 58 Q38 48 54 58 T86 58" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/></svg>` },
+      8: { text: "무더위 조심!\n잠깐씩 쉬어가세요", svg: `<svg class="naver-doodle-svg" viewBox="0 0 110 76"><path d="M26 36 A30 28 0 0 0 86 36 Z" fill="#F43F5E" class="nd-bob"/><path d="M26 36 A30 28 0 0 0 86 36" fill="none" stroke="#16A34A" stroke-width="5"/></svg>` },
+      9: { text: "선선한 가을바람,\n좋은 하루", svg: `<svg class="naver-doodle-svg" viewBox="0 0 110 76"><circle cx="56" cy="38" r="10" fill="#FBBF24"/><circle cx="40" cy="30" r="8" fill="#F472B6" class="nd-spin"/><circle cx="72" cy="44" r="8" fill="#FB7185" class="nd-spin"/></svg>` },
+      10: { text: "단풍처럼 풍성한\n10월 되세요", svg: `<svg class="naver-doodle-svg" viewBox="0 0 110 76"><path d="M56 16 L64 34 L82 32 L68 46 L74 64 L56 54 L38 64 L44 46 L30 32 L48 34 Z" fill="#F97316" class="nd-bob"/></svg>` },
+      11: { text: "따뜻한 커피 한 잔\n어떠세요?", svg: `<svg class="naver-doodle-svg" viewBox="0 0 110 76"><rect x="34" y="34" width="38" height="30" rx="8" fill="#92400E"/><path d="M72 40 A8 8 0 0 1 72 56" fill="none" stroke="#92400E" stroke-width="4"/><path d="M46 28 Q42 18 48 12" fill="none" stroke="#CBD5E1" stroke-width="3" class="nd-drift"/><path d="M60 28 Q56 18 62 12" fill="none" stroke="#CBD5E1" stroke-width="3" class="nd-drift"/></svg>` },
+      12: { text: "한 해 수고 많으셨어요\n따뜻한 연말!", svg: `<svg class="naver-doodle-svg" viewBox="0 0 110 76"><path d="M56 16 L62 32 L78 32 L65 42 L70 58 L56 48 L42 58 L47 42 L34 32 L50 32 Z" fill="#FBBF24" class="nd-spin"/><circle cx="24" cy="24" r="3" fill="#38BDF8" class="nd-drift"/><circle cx="88" cy="20" r="3" fill="#7DD3FC" class="nd-drift"/></svg>` }
+    };
+    return monthly[m] || monthly[1];
+  }
+  function renderDoodle() {
+    const wrap = document.getElementById("naverDoodleWrap");
+    if (!wrap) return;
+    const sc = getScene(new Date());
+    wrap.innerHTML = sc.svg + `<div class="naver-doodle-copy">${sc.text}</div>`;
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderDoodle);
+  } else {
+    renderDoodle();
+  }
 })();
 </script>
 
