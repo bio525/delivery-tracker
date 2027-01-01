@@ -3528,6 +3528,70 @@
     color: #FDA4AF !important;
   }
 
+
+  /* ===== v0.99 / v0.99.4 EXIT CONFIRM MODAL ===== */
+  #exitBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 120 !important;
+    background: rgba(2, 6, 23, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #exitBackdrop.open {
+    display: flex !important;
+  }
+  .exit-card {
+    width: 100%;
+    max-width: 300px;
+    border-radius: 20px;
+    padding: 22px 20px 18px;
+    background: var(--u-sheet, #162033);
+    border: 1.5px solid var(--u-bord, rgba(148,163,184,0.28));
+    color: var(--u-txt, #F8FAFC);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+    text-align: center;
+  }
+  .exit-title {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .exit-desc {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--u-sub, #94A3B8);
+    margin-bottom: 18px;
+  }
+  .exit-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .exit-btn {
+    appearance: none;
+    height: 44px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .exit-btn.cancel {
+    background: var(--u-field, #0F172A);
+    color: var(--u-txt, #F8FAFC);
+    border: 1.5px solid var(--u-bord, rgba(148,163,184,0.32));
+  }
+  .exit-btn.ok {
+    background: #EF4444;
+    color: #FFFFFF;
+    border: none;
+  }
+
 </style>
 </head>
 <body>
@@ -3538,7 +3602,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.98</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -3569,7 +3633,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.98</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -7514,6 +7578,86 @@ if ("serviceWorker" in navigator) {
       returnToHomeTab();
     }, true);
   });
+})();
+</script>
+
+
+<div id="exitBackdrop" role="dialog" aria-modal="true" aria-labelledby="exitTitle">
+  <div class="exit-card">
+    <div class="exit-title" id="exitTitle">택배수첩을 종료할까요?</div>
+    <div class="exit-desc">입력한 기록은 자동으로 저장돼 있어요.</div>
+    <div class="exit-btns">
+      <button type="button" class="exit-btn cancel" id="exitCancelBtn">취소</button>
+      <button type="button" class="exit-btn ok" id="exitOkBtn">종료</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// Home-screen Back-button Exit Confirm Modal (v0.99 / v0.99.4)
+(function () {
+  const html = document.documentElement;
+  const bd = document.getElementById("exitBackdrop");
+  const btnCancel = document.getElementById("exitCancelBtn");
+  const btnOk = document.getElementById("exitOkBtn");
+  if (!bd || !btnCancel || !btnOk) return;
+
+  const MODALS = ["resetBackdrop", "bulkBackdrop", "wxBackdrop", "calBackdrop", "noticeBackdrop", "backdrop"];
+  let allowExit = false;
+
+  function armGuard() {
+    try {
+      if (!history.state || !history.state.__dtExitGuard) {
+        history.pushState({ __dtExitGuard: true }, "");
+      }
+    } catch (e) {}
+  }
+
+  function hasOpenModal() {
+    return MODALS.some(id => {
+      const el = document.getElementById(id);
+      return el && el.classList.contains("open");
+    });
+  }
+
+  armGuard();
+
+  btnCancel.addEventListener("click", () => {
+    bd.classList.remove("open");
+    armGuard();
+  });
+
+  btnOk.addEventListener("click", () => {
+    allowExit = true;
+    bd.classList.remove("open");
+    try { window.close(); } catch (e) {}
+    try { history.go(-2); } catch (e) { history.back(); }
+  });
+
+  bd.addEventListener("click", (e) => {
+    if (e.target === bd) {
+      bd.classList.remove("open");
+      armGuard();
+    }
+  });
+
+  // Run after the popstate step-back handler: if still on home with no modal open, ask exit!
+  window.addEventListener("popstate", () => {
+    if (allowExit) return;
+    if (bd.classList.contains("open")) {
+      bd.classList.remove("open");
+      armGuard();
+      return;
+    }
+    setTimeout(() => {
+      if (allowExit) return;
+      const tab = html.getAttribute("data-tab") || "home";
+      if (tab === "home" && !hasOpenModal()) {
+        bd.classList.add("open");
+      }
+    }, 30);
+  }, false);
 })();
 </script>
 
