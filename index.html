@@ -5317,6 +5317,53 @@
     margin-top: 0 !important;
   }
 
+
+  /* ===== v0.99.37 / v0.99.41: 942개 -> 정산 달력 + '택배수첩' & 'Made by Kyoung Hwan' 동일 기준선 ===== */
+  .l6-month-main-row .hero-main {
+    cursor: pointer !important;
+    user-select: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: transform 0.12s ease, opacity 0.12s ease !important;
+  }
+  .l6-month-main-row .hero-main:active {
+    transform: scale(0.97) !important;
+    opacity: 0.85 !important;
+  }
+  .brand-made-row {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin-top: -8px !important;
+    margin-bottom: 8px !important;
+    padding: 0 2px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .brand-made-title {
+    font-size: 22px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.1 !important;
+    color: var(--u-txt, var(--text)) !important;
+    white-space: nowrap !important;
+  }
+  .brand-made-right {
+    display: inline-flex !important;
+    align-items: baseline !important;
+    gap: 6px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    color: var(--u-sub, var(--quiet)) !important;
+    white-space: nowrap !important;
+  }
+  .brand-app-title.is-split {
+    white-space: nowrap !important;
+  }
+  .brand-app-title.is-split .brand-main-word {
+    display: none !important;
+  }
+
 </style>
 </head>
 <body>
@@ -5327,7 +5374,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.36</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.37</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -5359,7 +5406,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.36</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.37</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -9923,6 +9970,67 @@ if ("serviceWorker" in navigator) {
     document.addEventListener("DOMContentLoaded", function() { setTimeout(applyLayout2Bar, 80); });
   } else {
     setTimeout(applyLayout2Bar, 80);
+  }
+})();
+</script>
+
+
+<script>
+(function() {
+  function wire942AndBrandLine() {
+    // 1) Tap 942개 -> open 정산 달력 (#todayBadge)
+    const hm = document.querySelector(".l6-month-main-row .hero-main");
+    if (hm && !hm.dataset.calWired) {
+      hm.dataset.calWired = "1";
+      hm.setAttribute("role", "button");
+      hm.setAttribute("tabindex", "0");
+      hm.setAttribute("title", "눌러서 정산 달력 보기");
+      const openCal = () => {
+        const badge = document.getElementById("todayBadge");
+        if (badge) badge.click();
+      };
+      hm.addEventListener("click", openCal);
+      hm.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCal(); }
+      });
+    }
+
+    // 2) Align '택배수첩' on the exact same baseline as 'Made by Kyoung Hwan  v...'
+    const verEl = document.getElementById("appVerMain");
+    if (!verEl || document.querySelector(".brand-made-row")) return;
+    const madeDiv = verEl.parentElement;
+    if (!madeDiv) return;
+
+    const h1 = document.querySelector("header h1");
+    if (h1) {
+      const txt = h1.textContent || "";
+      if (txt.includes("택배수첩")) {
+        const prefix = txt.replace("택배수첩", "").trim();
+        h1.innerHTML = (prefix ? '<span class="brand-prefix">' + prefix + '</span>' : '') + '<span class="brand-main-word">택배수첩</span>';
+        h1.classList.add("brand-app-title", "is-split");
+      }
+    }
+
+    madeDiv.classList.add("brand-made-row");
+    madeDiv.style.textAlign = "left";
+    madeDiv.style.display = "flex";
+    madeDiv.style.alignItems = "baseline";
+    madeDiv.style.justifyContent = "space-between";
+    const rightWrap = document.createElement("span");
+    rightWrap.className = "brand-made-right";
+    while (madeDiv.firstChild) {
+      rightWrap.appendChild(madeDiv.firstChild);
+    }
+    const leftTitle = document.createElement("span");
+    leftTitle.className = "brand-made-title";
+    leftTitle.textContent = "택배수첩";
+    madeDiv.appendChild(leftTitle);
+    madeDiv.appendChild(rightWrap);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() { setTimeout(wire942AndBrandLine, 100); });
+  } else {
+    setTimeout(wire942AndBrandLine, 100);
   }
 })();
 </script>
