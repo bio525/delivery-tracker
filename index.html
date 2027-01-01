@@ -5562,56 +5562,118 @@
   }
 
 
-  /* ===== v0.99.43 / v0.99.47: 실시간 날씨 연동 화보 6종 (까치·양 삭제) ===== */
-  .wx-art-stage {
-    position: relative;
-    width: 64px;
-    height: 58px;
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: auto;
-    cursor: pointer;
+  
+  /* ===== v0.99.44 / v0.99.48: 상단 풀와이드 움직이는 날씨 화보 배너 6종 ===== */
+  header.top {
+    position: relative !important;
+    width: 100% !important;
+    height: 82px !important;
+    min-height: 82px !important;
+    margin: 0 0 10px 0 !important;
+    padding: 0 !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: flex-end !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    z-index: 2 !important;
   }
-  .wx-art-img {
-    max-width: 62px;
-    max-height: 56px;
-    width: auto;
-    height: auto;
-    object-fit: contain;
+  header.top .title-block {
+    display: none !important;
+  }
+  header.top #naverDoodleWrap,
+  .naver-doodle-wrap {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 1 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    display: block !important;
+    overflow: hidden !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    z-index: 0 !important;
+  }
+  .wxb-banner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .wxb-bg {
+    position: absolute;
+    inset: -4%;
+    width: 108%;
+    height: 108%;
+    object-fit: cover;
+    object-position: center 54%;
     display: block;
     user-select: none;
     -webkit-user-drag: none;
-    filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.14));
+    animation: wxbSlowPan 18s ease-in-out infinite alternate;
   }
-  .wx-art-clear { animation: wxSunPulse 4.6s ease-in-out infinite; }
-  .wx-art-partly { animation: wxCloudDrift 5.2s ease-in-out infinite; }
-  .wx-art-cloudy { animation: wxCloudDrift 6.0s ease-in-out infinite; }
-  .wx-art-rain { animation: wxRainBob 3.4s ease-in-out infinite; }
-  .wx-art-snow { animation: wxSnowFloat 4.8s ease-in-out infinite; }
-  .wx-art-storm { animation: wxStormPulse 3.8s ease-in-out infinite; }
-  @keyframes wxSunPulse {
-    0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 2px 6px rgba(251, 191, 36, 0.28)); }
-    50% { transform: scale(1.06) rotate(4deg); filter: drop-shadow(0 3px 10px rgba(251, 191, 36, 0.45)); }
+  @keyframes wxbSlowPan {
+    0% { transform: scale(1.0) translate(0%, 0%); }
+    100% { transform: scale(1.04) translate(-1.5%, -1%); }
   }
-  @keyframes wxCloudDrift {
-    0%, 100% { transform: translate(0, 0); }
-    50% { transform: translate(3px, -3px); }
+  .wxb-fx {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
   }
-  @keyframes wxRainBob {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(3px); }
+  .wxb-fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.04) 0%, rgba(15, 23, 42, 0.00) 55%, rgba(15, 23, 42, 0.24) 100%);
+    pointer-events: none;
   }
-  @keyframes wxSnowFloat {
-    0%, 100% { transform: translate(0, 0) rotate(-1.5deg); }
-    50% { transform: translate(2px, -4px) rotate(1.5deg); }
+  .wxb-pill {
+    position: absolute;
+    left: 10px;
+    bottom: 8px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
   }
-  @keyframes wxStormPulse {
-    0%, 82%, 100% { transform: translate(0, 0); filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.20)); }
-    86% { transform: translate(-1px, 1px); filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.65)); }
-    90% { transform: translate(1px, -1px); }
-    94% { transform: translate(0, 0); filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.40)); }
+  header.top #btnOpenNotice {
+    position: relative !important;
+    z-index: 3 !important;
+    margin: 9px 9px 0 0 !important;
+    background: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.65) !important;
+    color: #1e293b !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14) !important;
+  }
+  html[data-theme="navy"] header.top #btnOpenNotice,
+  html[data-theme="ocean"] header.top #btnOpenNotice,
+  html[data-theme="forest"] header.top #btnOpenNotice {
+    background: rgba(15, 23, 42, 0.52) !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    color: #f8fafc !important;
+  }
+  .brand-made-row {
+    margin-top: 2px !important;
+    margin-bottom: 10px !important;
   }
 
 </style>
@@ -5624,7 +5686,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.43</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.44</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -5656,7 +5718,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.43</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.44</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -10007,30 +10069,179 @@ if ("serviceWorker" in navigator) {
 <script>
 (function() {
   const WX_LAST_KEY = "dt_wx_last_code_v1";
-  function mapWeatherArt(code) {
+  let _wxRaf = 0;
+
+  function mapWeatherBanner(code) {
     const c = Number(code);
-    if (c === 0) {
-      return { file: "wx-clear.png", cls: "wx-art-clear", alt: "맑음", text: "맑은 하루\n기분 좋게 출발!" };
+    if (c === 0) return { key: "clear", file: "wxb-clear.jpg", label: "☀️ 맑음 · 기분 좋게 출발!" };
+    if (c === 1 || c === 2) return { key: "partly", file: "wxb-partly.jpg", label: "🌤️ 구름 조금 · 포근한 하루" };
+    if (c === 45 || c === 48) return { key: "cloudy", file: "wxb-cloudy.jpg", label: "🌫️ 안개 · 안전운행 하세요" };
+    if (c === 3) return { key: "cloudy", file: "wxb-cloudy.jpg", label: "☁️ 흐림 · 여유 있게 출발" };
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return { key: "rain", file: "wxb-rain.jpg", label: "🌧️ 비 · 빗길 미끄럼 주의!" };
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return { key: "snow", file: "wxb-snow.jpg", label: "🌨️ 눈 · 눈길 조심하세요!" };
+    if (c >= 95) return { key: "storm", file: "wxb-storm.jpg", label: "⛈️ 천둥번개 · 조심해서 다니세요" };
+    return { key: "partly", file: "wxb-partly.jpg", label: "🌤️ 오늘도 안전운행 하세요" };
+  }
+
+  function startBannerFx(canvas, kind) {
+    if (_wxRaf) { cancelAnimationFrame(_wxRaf); _wxRaf = 0; }
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let W = canvas.clientWidth || 360;
+    let H = canvas.clientHeight || 82;
+    const resize = () => {
+      W = canvas.clientWidth || 360;
+      H = canvas.clientHeight || 82;
+      canvas.width = Math.max(1, Math.round(W * dpr));
+      canvas.height = Math.max(1, Math.round(H * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+
+    const drops = Array.from({ length: kind === "storm" ? 32 : 36 }, () => ({
+      x: Math.random() * (W + 40),
+      y: Math.random() * H,
+      len: 8 + Math.random() * 10,
+      spd: 2.0 + Math.random() * 1.8
+    }));
+    const flakes = Array.from({ length: 34 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 1.2 + Math.random() * 2.2,
+      spd: 0.35 + Math.random() * 0.55,
+      ph: Math.random() * Math.PI * 2
+    }));
+    const sparks = Array.from({ length: 12 }, () => ({
+      x: 20 + Math.random() * (W - 40),
+      y: 10 + Math.random() * (H - 22),
+      ph: Math.random() * Math.PI * 2
+    }));
+    const birds = [
+      { x: 48, y: 26, spd: 0.28, ph: 0 },
+      { x: 86, y: 19, spd: 0.24, ph: 1.6 },
+      { x: 128, y: 31, spd: 0.31, ph: 3.1 }
+    ];
+    const puffs = [
+      { x: 40, y: 28, rx: 46, ry: 13, spd: 0.22, a: 0.24 },
+      { x: W * 0.58, y: 50, rx: 58, ry: 14, spd: 0.16, a: 0.20 },
+      { x: W * 0.85, y: 66, rx: 64, ry: 12, spd: -0.14, a: 0.18 }
+    ];
+
+    let t = 0;
+    let nextFlash = 140;
+
+    function drawPuff(cx, cy, rx, ry, alpha) {
+      ctx.fillStyle = `rgba(245, 250, 255, ${alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx - rx * 0.42, cy - ry * 0.45, rx * 0.46, ry * 0.85, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + rx * 0.25, cy - ry * 0.35, rx * 0.42, ry * 0.78, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
-    if (c === 1 || c === 2) {
-      return { file: "wx-partly.png", cls: "wx-art-partly", alt: "구름 조금", text: "구름 조금,\n무난한 하루예요" };
+
+    function frame() {
+      if (!canvas.isConnected) return;
+      ctx.clearRect(0, 0, W, H);
+      t += 0.02;
+
+      if (kind === "clear") {
+        const ga = 0.10 + 0.09 * Math.sin(t * 1.1);
+        const g = ctx.createRadialGradient(W * 0.14, H * 0.15, 4, W * 0.14, H * 0.15, 130);
+        g.addColorStop(0, `rgba(255, 240, 175, ${ga * 2.1})`);
+        g.addColorStop(1, "rgba(255, 240, 175, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        for (const s of sparks) {
+          const sa = Math.max(0, Math.sin(t * 1.4 + s.ph)) * 0.65;
+          if (sa > 0.08) {
+            ctx.fillStyle = `rgba(255, 252, 220, ${sa})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.strokeStyle = "rgba(85, 76, 64, 0.45)";
+        ctx.lineWidth = 1.2;
+        for (const b of birds) {
+          b.x = (b.x + b.spd) % (W + 40);
+          const bx = b.x - 20;
+          const by = b.y + Math.sin(t * 2 + b.ph) * 2.5;
+          const flap = Math.sin(t * 6 + b.ph) * 2.6;
+          ctx.beginPath();
+          ctx.moveTo(bx - 5, by + flap);
+          ctx.lineTo(bx, by);
+          ctx.lineTo(bx + 5, by + flap);
+          ctx.stroke();
+        }
+      } else if (kind === "partly") {
+        const ga = 0.08 + 0.08 * Math.sin(t * 0.9);
+        const g = ctx.createRadialGradient(W * 0.56, H * 0.25, 4, W * 0.56, H * 0.25, 120);
+        g.addColorStop(0, `rgba(255, 242, 185, ${ga * 1.9})`);
+        g.addColorStop(1, "rgba(255, 242, 185, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        for (let i = 0; i < 2; i++) {
+          const p = puffs[i];
+          p.x += p.spd;
+          if (p.x > W + p.rx + 20) p.x = -p.rx - 20;
+          drawPuff(p.x, p.y, p.rx, p.ry, p.a);
+        }
+      } else if (kind === "cloudy") {
+        for (const p of puffs) {
+          p.x += p.spd;
+          if (p.spd > 0 && p.x > W + p.rx + 20) p.x = -p.rx - 20;
+          if (p.spd < 0 && p.x < -p.rx - 20) p.x = W + p.rx + 20;
+          drawPuff(p.x, p.y, p.rx, p.ry, p.a);
+        }
+        const ma = 0.08 + 0.06 * Math.sin(t * 0.8);
+        ctx.fillStyle = `rgba(235, 242, 248, ${ma})`;
+        ctx.fillRect(0, H - 24, W, 24);
+      } else if (kind === "rain" || kind === "storm") {
+        ctx.strokeStyle = kind === "storm" ? "rgba(220, 232, 255, 0.50)" : "rgba(235, 246, 255, 0.62)";
+        ctx.lineWidth = kind === "storm" ? 1.1 : 1.3;
+        const slope = kind === "storm" ? -0.34 : -0.22;
+        for (const d of drops) {
+          d.y += d.spd;
+          d.x += d.spd * slope;
+          if (d.y > H + 12) { d.y = -12; d.x = Math.random() * (W + 40); }
+          if (d.x < -16) { d.x = W + 20; }
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x + d.len * slope, d.y + d.len);
+          ctx.stroke();
+        }
+        if (kind === "storm") {
+          nextFlash--;
+          if (nextFlash <= 0 && nextFlash > -10) {
+            const a = (nextFlash === -2 || nextFlash === -6) ? 0.28 : 0.08;
+            ctx.fillStyle = `rgba(255, 238, 170, ${a})`;
+            ctx.fillRect(0, 0, W, H);
+          } else if (nextFlash <= -10) {
+            nextFlash = 160 + Math.round(Math.random() * 140);
+          }
+        }
+      } else if (kind === "snow") {
+        for (const f of flakes) {
+          f.y += f.spd;
+          f.x += Math.sin(t * 1.1 + f.ph) * 0.35;
+          if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+          if (f.x < -6) f.x = W + 6;
+          if (f.x > W + 6) f.x = -6;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      _wxRaf = requestAnimationFrame(frame);
     }
-    if (c === 45 || c === 48) {
-      return { file: "wx-cloudy.png", cls: "wx-art-cloudy", alt: "안개", text: "안개 짙은 날\n안전운행 하세요" };
-    }
-    if (c === 3) {
-      return { file: "wx-cloudy.png", cls: "wx-art-cloudy", alt: "흐림", text: "흐린 날씨,\n여유 있게 출발" };
-    }
-    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) {
-      return { file: "wx-rain.png", cls: "wx-art-rain", alt: "비", text: "빗길 미끄럼 주의,\n안전운행!" };
-    }
-    if ((c >= 71 && c <= 77) || c === 85 || c === 86) {
-      return { file: "wx-snow.png", cls: "wx-art-snow", alt: "눈", text: "눈길 조심!\n따뜻하게 입으세요" };
-    }
-    if (c >= 95) {
-      return { file: "wx-storm.png", cls: "wx-art-storm", alt: "천둥번개", text: "천둥·번개 주의!\n조심해서 다니세요" };
-    }
-    return { file: "wx-partly.png", cls: "wx-art-partly", alt: "날씨", text: "오늘도 건강하고\n안전운행 하세요" };
+    _wxRaf = requestAnimationFrame(frame);
   }
 
   function renderWeatherDoodle(code) {
@@ -10047,19 +10258,23 @@ if ("serviceWorker" in navigator) {
     } else {
       try { localStorage.setItem(WX_LAST_KEY, String(useCode)); } catch (_) {}
     }
-    const art = mapWeatherArt(useCode);
+    const art = mapWeatherBanner(useCode);
     wrap.innerHTML =
-      `<div class="wx-art-stage" role="button" tabindex="0" title="눌러서 일주일 날씨 보기">` +
-      `<img src="${art.file}" class="wx-art-img ${art.cls}" alt="${art.alt}">` +
-      `</div>` +
-      `<div class="naver-doodle-copy">${art.text}</div>`;
-    const stage = wrap.querySelector(".wx-art-stage");
-    if (stage) {
-      stage.addEventListener("click", () => {
+      `<div class="wxb-banner" title="눌러서 일주일 날씨 보기">` +
+      `<img src="${art.file}" class="wxb-bg" alt="">` +
+      `<canvas class="wxb-fx"></canvas>` +
+      `<div class="wxb-fade"></div>` +
+      `<div class="wxb-pill">${art.label}</div>` +
+      `</div>`;
+    const banner = wrap.querySelector(".wxb-banner");
+    if (banner) {
+      banner.addEventListener("click", () => {
         const kw = document.getElementById("kpiWeather");
         if (kw) kw.click();
       });
     }
+    const canvas = wrap.querySelector(".wxb-fx");
+    startBannerFx(canvas, art.key);
   }
 
   window.__setWeatherDoodle = function(code) {
