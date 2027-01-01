@@ -3602,7 +3602,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.1</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -3633,7 +3633,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.1</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -5161,21 +5161,8 @@
       }
     } catch (_) {}
   }
-  function pushOverlay(name) {
-    try {
-      if (history.state && history.state.dtOverlay === name) return;
-      history.pushState({ dtOverlay: name }, "");
-    } catch (_) {}
-  }
-  function releaseOverlay(name) {
-    if (_fromPop) return;
-    try {
-      if (history.state && history.state.dtOverlay === name) {
-        _suppressPopUntil = Date.now() + 250;
-        history.back();
-      }
-    } catch (_) {}
-  }
+  function pushOverlay(name) { /* handled by single unified manager */ }
+  function releaseOverlay(name) { /* handled by single unified manager */ }
 
   function openSheet(iso) {
     loadSheetForDate(iso);
@@ -7481,105 +7468,7 @@ if ("serviceWorker" in navigator) {
 </script>
 
 
-<script>
-// Unified Back-button (Android popstate) & Safe Close Handler (v0.98 / v0.99.3)
-(function () {
-  const html = document.documentElement;
-  const OVERLAYS = ["resetBackdrop", "bulkBackdrop", "wxBackdrop", "calBackdrop", "noticeBackdrop", "backdrop"];
-  let handlingPop = false;
 
-  function forceCloseEl(id) {
-    const el = document.getElementById(id);
-    if (!el) return false;
-    if (el.classList.contains("open")) {
-      el.classList.remove("open");
-      el.setAttribute("aria-hidden", "true");
-      el.setAttribute("inert", "");
-      try { if (document.activeElement) document.activeElement.blur(); } catch (e) {}
-      return true;
-    }
-    return false;
-  }
-
-  function returnToHomeTab() {
-    const bHome = document.getElementById("bnavHome");
-    html.setAttribute("data-tab", "home");
-    ["calcBackdrop", "noticeBackdrop", "cfgBackdrop"].forEach(forceCloseEl);
-    const cp = document.getElementById("chartPanel");
-    if (cp) cp.classList.remove("open");
-    document.querySelectorAll(".bottom-nav .bnav-btn").forEach(b => {
-      const on = b === bHome;
-      b.classList.toggle("active", on);
-      if (on) b.setAttribute("aria-current", "page");
-      else b.removeAttribute("aria-current");
-    });
-    try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
-  }
-
-  function pushStep(tag) {
-    if (handlingPop) return;
-    try {
-      const cur = history.state && history.state.__dtStep;
-      if (cur !== tag) {
-        history.pushState({ __dtStep: tag }, "");
-      }
-    } catch (e) {}
-  }
-
-  // Push history entry whenever user opens a non-home bottom tab
-  ["bnavList", "bnavChart", "bnavCalc", "bnavCfg"].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener("click", () => pushStep("tab:" + id), false);
-  });
-  // Push history entry whenever user taps to open common modals
-  ["quickAdd", "btnOpenNotice", "deskCalBtn", "kpiWeather"].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener("click", () => pushStep("modal:" + id), false);
-  });
-
-  // Clean popstate capture: ALWAYS step back cleanly instead of freezing!
-  window.addEventListener("popstate", (e) => {
-    handlingPop = true;
-    try {
-      // 1. Close topmost open overlay modal first
-      for (const id of OVERLAYS) {
-        if (forceCloseEl(id)) {
-          e.stopImmediatePropagation();
-          return;
-        }
-      }
-      // 2. Otherwise if on a non-home tab (list/chart/calc/cfg), step back to home (수첩)
-      const tab = html.getAttribute("data-tab") || "home";
-      if (tab !== "home") {
-        returnToHomeTab();
-        e.stopImmediatePropagation();
-        return;
-      }
-    } finally {
-      setTimeout(() => { handlingPop = false; }, 60);
-    }
-  }, true);
-
-  // Make X close buttons inside standalone tabs always cleanly return to home without hanging history
-  ["cfgClose", "btnCfgClose", "btnCloseCalc", "noticeClose", "noticeOk"].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener("click", (e) => {
-      const tab = html.getAttribute("data-tab") || "home";
-      if (id === "noticeClose" || id === "noticeOk") {
-        forceCloseEl("noticeBackdrop");
-        if (tab === "notice") returnToHomeTab();
-        return;
-      }
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      returnToHomeTab();
-    }, true);
-  });
-})();
-</script>
 
 
 <div id="exitBackdrop" role="dialog" aria-modal="true" aria-labelledby="exitTitle">
@@ -7595,69 +7484,124 @@ if ("serviceWorker" in navigator) {
 
 
 <script>
-// Home-screen Back-button Exit Confirm Modal (v0.99 / v0.99.4)
+// ===== SINGLE UNIFIED ANDROID BACK-BUTTON MANAGER (v0.99.1 / v0.99.5) =====
 (function () {
   const html = document.documentElement;
-  const bd = document.getElementById("exitBackdrop");
-  const btnCancel = document.getElementById("exitCancelBtn");
-  const btnOk = document.getElementById("exitOkBtn");
-  if (!bd || !btnCancel || !btnOk) return;
-
-  const MODALS = ["resetBackdrop", "bulkBackdrop", "wxBackdrop", "calBackdrop", "noticeBackdrop", "backdrop"];
+  const OVERLAYS = ["resetBackdrop", "bulkBackdrop", "wxBackdrop", "calBackdrop", "noticeBackdrop", "backdrop"];
+  const exitBd = document.getElementById("exitBackdrop");
+  const exitCancel = document.getElementById("exitCancelBtn");
+  const exitOk = document.getElementById("exitOkBtn");
   let allowExit = false;
 
+  function blurNow() {
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+  }
+
   function armGuard() {
+    if (allowExit) return;
     try {
-      if (!history.state || !history.state.__dtExitGuard) {
-        history.pushState({ __dtExitGuard: true }, "");
+      if (!history.state || history.state.__dtGuard !== 1) {
+        history.pushState({ __dtGuard: 1 }, "");
       }
     } catch (e) {}
   }
 
-  function hasOpenModal() {
-    return MODALS.some(id => {
-      const el = document.getElementById(id);
-      return el && el.classList.contains("open");
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (!el || !el.classList.contains("open")) return false;
+    el.classList.remove("open");
+    el.setAttribute("aria-hidden", "true");
+    el.setAttribute("inert", "");
+    blurNow();
+    return true;
+  }
+
+  function returnHome() {
+    html.setAttribute("data-tab", "home");
+    ["calcBackdrop", "noticeBackdrop", "cfgBackdrop"].forEach(closeModal);
+    const cp = document.getElementById("chartPanel");
+    if (cp) cp.classList.remove("open");
+    const bHome = document.getElementById("bnavHome");
+    document.querySelectorAll(".bottom-nav .bnav-btn").forEach(b => {
+      const on = b === bHome;
+      b.classList.toggle("active", on);
+      if (on) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    blurNow();
+    try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  // Arm ONE clean guard entry on startup (no duplicate history stacking!)
+  armGuard();
+
+  if (exitCancel) {
+    exitCancel.addEventListener("click", () => {
+      if (exitBd) exitBd.classList.remove("open");
+      armGuard();
+    });
+  }
+  if (exitOk) {
+    exitOk.addEventListener("click", () => {
+      allowExit = true;
+      if (exitBd) exitBd.classList.remove("open");
+      try { window.close(); } catch (e) {}
+      try { history.go(-1); } catch (e) {}
+    });
+  }
+  if (exitBd) {
+    exitBd.addEventListener("click", (e) => {
+      if (e.target === exitBd) {
+        exitBd.classList.remove("open");
+        armGuard();
+      }
     });
   }
 
-  armGuard();
-
-  btnCancel.addEventListener("click", () => {
-    bd.classList.remove("open");
-    armGuard();
+  // Safe X close buttons inside standalone tabs (never touch history.back!)
+  ["cfgClose", "btnCfgClose", "btnCloseCalc", "noticeClose", "noticeOk"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", (e) => {
+      const tab = html.getAttribute("data-tab") || "home";
+      if (id === "noticeClose" || id === "noticeOk") {
+        closeModal("noticeBackdrop");
+        if (tab === "notice") returnHome();
+        return;
+      }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      returnHome();
+    }, true);
   });
 
-  btnOk.addEventListener("click", () => {
-    allowExit = true;
-    bd.classList.remove("open");
-    try { window.close(); } catch (e) {}
-    try { history.go(-2); } catch (e) { history.back(); }
-  });
-
-  bd.addEventListener("click", (e) => {
-    if (e.target === bd) {
-      bd.classList.remove("open");
-      armGuard();
-    }
-  });
-
-  // Run after the popstate step-back handler: if still on home with no modal open, ask exit!
-  window.addEventListener("popstate", () => {
+  // THE ONLY popstate handler in the entire app
+  window.addEventListener("popstate", (e) => {
     if (allowExit) return;
-    if (bd.classList.contains("open")) {
-      bd.classList.remove("open");
+    e.stopImmediatePropagation();
+
+    if (exitBd && exitBd.classList.contains("open")) {
+      exitBd.classList.remove("open");
       armGuard();
       return;
     }
-    setTimeout(() => {
-      if (allowExit) return;
-      const tab = html.getAttribute("data-tab") || "home";
-      if (tab === "home" && !hasOpenModal()) {
-        bd.classList.add("open");
+    for (const id of OVERLAYS) {
+      if (closeModal(id)) {
+        armGuard();
+        return;
       }
-    }, 30);
-  }, false);
+    }
+    const tab = html.getAttribute("data-tab") || "home";
+    if (tab !== "home") {
+      returnHome();
+      armGuard();
+      return;
+    }
+    if (exitBd) {
+      exitBd.classList.add("open");
+    }
+    armGuard();
+  }, true);
 })();
 </script>
 
