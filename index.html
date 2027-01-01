@@ -2914,6 +2914,229 @@
     z-index: 95 !important;
   }
 
+
+  /* ===== UNIFIED 6-THEME ENGINE (3 DARK + 3 LIGHT) — ALL WINDOWS & MODALS (v0.93 / v0.97) ===== */
+  #cfgThemeGrid .theme-chip {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    padding: 9px 4px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    border-radius: 12px !important;
+    white-space: nowrap !important;
+  }
+  #cfgThemeGrid .theme-swatch {
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 50% !important;
+    display: inline-block !important;
+  }
+
+  /* 1. NAVY (default) */
+  :root, html[data-theme="navy"] {
+    --u-bg: #0B1120; --u-card: #162033; --u-sheet: #111C2D; --u-field: #0F172A;
+    --u-bord: rgba(148,163,184,0.22); --u-txt: #F8FAFC; --u-sub: #94A3B8;
+    --u-acc: #3B82F6; --u-acc-txt: #FFFFFF; --u-nav: rgba(11,17,32,0.95);
+    --u-hero: linear-gradient(155deg,#111C2D 0%,#1B2B45 100%);
+  }
+  /* 2. OCEAN */
+  html[data-theme="ocean"] {
+    --u-bg: #08192E; --u-card: #12325A; --u-sheet: #0E2747; --u-field: #0A1B33;
+    --u-bord: rgba(96,165,250,0.30); --u-txt: #F0F9FF; --u-sub: #93C5FD;
+    --u-acc: #38BDF8; --u-acc-txt: #082F49; --u-nav: rgba(8,25,46,0.95);
+    --u-hero: linear-gradient(155deg,#0C2340 0%,#163E70 100%);
+  }
+  /* 3. FOREST */
+  html[data-theme="forest"] {
+    --u-bg: #0B1A15; --u-card: #153329; --u-sheet: #11261F; --u-field: #0D1E18;
+    --u-bord: rgba(52,211,153,0.28); --u-txt: #F0FDF4; --u-sub: #A7C4BA;
+    --u-acc: #10B981; --u-acc-txt: #042F2E; --u-nav: rgba(11,26,21,0.95);
+    --u-hero: linear-gradient(155deg,#0F2921 0%,#1A4034 100%);
+  }
+  /* 4. CLEAN LIGHT */
+  html[data-theme="light"] {
+    --u-bg: #F1F5F9; --u-card: #FFFFFF; --u-sheet: #FFFFFF; --u-field: #F8FAFC;
+    --u-bord: #CBD5E1; --u-txt: #0F172A; --u-sub: #475569;
+    --u-acc: #2563EB; --u-acc-txt: #FFFFFF; --u-nav: rgba(255,255,255,0.97);
+    --u-hero: linear-gradient(155deg,#FFFFFF 0%,#F8FAFC 100%);
+  }
+  /* 5. MINT BREEZE */
+  html[data-theme="mint"] {
+    --u-bg: #ECFDF5; --u-card: #FFFFFF; --u-sheet: #FFFFFF; --u-field: #F0FDFA;
+    --u-bord: #A7F3D0; --u-txt: #064E3B; --u-sub: #0F766E;
+    --u-acc: #0D9488; --u-acc-txt: #FFFFFF; --u-nav: rgba(240,253,250,0.97);
+    --u-hero: linear-gradient(155deg,#FFFFFF 0%,#E6FBF3 100%);
+  }
+  /* 6. WARM CREAM */
+  html[data-theme="cream"] {
+    --u-bg: #FAF5EE; --u-card: #FFFDF9; --u-sheet: #FFFDF9; --u-field: #F5ECE0;
+    --u-bord: #E5D5C0; --u-txt: #451A03; --u-sub: #78533A;
+    --u-acc: #D97706; --u-acc-txt: #FFFFFF; --u-nav: rgba(250,245,238,0.97);
+    --u-hero: linear-gradient(155deg,#FFFDF9 0%,#F6EDE1 100%);
+  }
+
+  /* Apply unified tokens to EVERY window, sheet, card, modal, nav, and input */
+  html[data-theme] body {
+    background: var(--u-bg) !important;
+    color: var(--u-txt) !important;
+  }
+  html[data-theme] .card,
+  html[data-theme] #chartPanel {
+    background: var(--u-card) !important;
+    border-color: var(--u-bord) !important;
+    color: var(--u-txt) !important;
+  }
+  html[data-theme] .hero {
+    background: var(--u-hero) !important;
+    border-color: var(--u-bord) !important;
+    color: var(--u-txt) !important;
+  }
+  html[data-theme] .sheet,
+  html[data-theme] .calc-sheet,
+  html[data-theme] #backdrop .sheet,
+  html[data-theme] #calBackdrop .sheet,
+  html[data-theme] #cfgBackdrop .sheet,
+  html[data-theme] #noticeBackdrop .sheet,
+  html[data-theme] #bulkBackdrop .sheet,
+  html[data-theme] #resetBackdrop .sheet,
+  html[data-theme] #wxBackdrop .sheet {
+    background: var(--u-sheet) !important;
+    border-color: var(--u-bord) !important;
+    color: var(--u-txt) !important;
+  }
+  html[data-theme] .bottom-nav {
+    background: var(--u-nav) !important;
+    border-top-color: var(--u-bord) !important;
+  }
+  html[data-theme] .bnav-btn.active {
+    color: var(--u-acc) !important;
+  }
+  html[data-theme] .hero-cta,
+  html[data-theme] #backdrop #btnSave,
+  html[data-theme] .calc-key.eq,
+  html[data-theme] .cfg-save-btn {
+    background: var(--u-acc) !important;
+    color: var(--u-acc-txt) !important;
+    border: none !important;
+  }
+
+  /* Light-family contrast overrides (light, mint, cream) */
+  html[data-theme="light"], html[data-theme="mint"], html[data-theme="cream"] {
+    --ink: var(--u-txt);
+    --quiet: var(--u-sub);
+    --line: var(--u-bord);
+    --card: var(--u-card);
+    --field: var(--u-field);
+  }
+  html[data-theme="light"] .hero-stat,
+  html[data-theme="mint"] .hero-stat,
+  html[data-theme="cream"] .hero-stat {
+    background: var(--u-field) !important;
+    border: 1px solid var(--u-bord) !important;
+  }
+  html[data-theme="light"] .hero-stat .lbl,
+  html[data-theme="mint"] .hero-stat .lbl,
+  html[data-theme="cream"] .hero-stat .lbl,
+  html[data-theme="light"] .hero-unit,
+  html[data-theme="mint"] .hero-unit,
+  html[data-theme="cream"] .hero-unit,
+  html[data-theme="light"] .hero-sub,
+  html[data-theme="mint"] .hero-sub,
+  html[data-theme="cream"] .hero-sub,
+  html[data-theme="light"] .brand h1,
+  html[data-theme="mint"] .brand h1,
+  html[data-theme="cream"] .brand h1 {
+    color: var(--u-txt) !important;
+  }
+  html[data-theme="light"] .hero-stat .val,
+  html[data-theme="mint"] .hero-stat .val,
+  html[data-theme="cream"] .hero-stat .val,
+  html[data-theme="light"] .hero-num,
+  html[data-theme="mint"] .hero-num,
+  html[data-theme="cream"] .hero-num {
+    color: var(--u-txt) !important;
+  }
+  html[data-theme="light"] .bnav-btn,
+  html[data-theme="mint"] .bnav-btn,
+  html[data-theme="cream"] .bnav-btn {
+    color: var(--u-sub) !important;
+  }
+  html[data-theme="light"] .calc-display,
+  html[data-theme="mint"] .calc-display,
+  html[data-theme="cream"] .calc-display,
+  html[data-theme="light"] .calc-key,
+  html[data-theme="mint"] .calc-key,
+  html[data-theme="cream"] .calc-key {
+    background: var(--u-field) !important;
+    color: var(--u-txt) !important;
+    border-color: var(--u-bord) !important;
+  }
+  html[data-theme="light"] .calc-key.fn,
+  html[data-theme="mint"] .calc-key.fn,
+  html[data-theme="cream"] .calc-key.fn {
+    background: var(--u-bord) !important;
+    color: var(--u-txt) !important;
+  }
+  html[data-theme="light"] #backdrop #inDate,
+  html[data-theme="mint"] #backdrop #inDate,
+  html[data-theme="cream"] #backdrop #inDate,
+  html[data-theme="light"] #backdrop #inNote,
+  html[data-theme="mint"] #backdrop #inNote,
+  html[data-theme="cream"] #backdrop #inNote,
+  html[data-theme="light"] #backdrop #countFields .field,
+  html[data-theme="mint"] #backdrop #countFields .field,
+  html[data-theme="cream"] #backdrop #countFields .field {
+    background: var(--u-field) !important;
+    color: var(--u-txt) !important;
+  }
+  html[data-theme="light"] #backdrop #inDate,
+  html[data-theme="mint"] #backdrop #inDate,
+  html[data-theme="cream"] #backdrop #inDate {
+    color-scheme: light !important;
+  }
+  html[data-theme="light"] #backdrop #inDate::-webkit-calendar-picker-indicator,
+  html[data-theme="mint"] #backdrop #inDate::-webkit-calendar-picker-indicator,
+  html[data-theme="cream"] #backdrop #inDate::-webkit-calendar-picker-indicator {
+    filter: none !important;
+  }
+  html[data-theme="light"] #backdrop #countFields .field input,
+  html[data-theme="mint"] #backdrop #countFields .field input,
+  html[data-theme="cream"] #backdrop #countFields .field input {
+    color: var(--u-txt) !important;
+  }
+  html[data-theme="light"] #backdrop .preview-sum,
+  html[data-theme="mint"] #backdrop .preview-sum,
+  html[data-theme="cream"] #backdrop .preview-sum {
+    background: var(--u-field) !important;
+    border-color: var(--u-acc) !important;
+  }
+  html[data-theme="light"] #backdrop .ri-sum-lbl,
+  html[data-theme="mint"] #backdrop .ri-sum-lbl,
+  html[data-theme="cream"] #backdrop .ri-sum-lbl {
+    color: var(--u-sub) !important;
+  }
+  html[data-theme="light"] #backdrop #previewPay,
+  html[data-theme="mint"] #backdrop #previewPay,
+  html[data-theme="cream"] #backdrop #previewPay {
+    color: var(--u-acc) !important;
+  }
+  html[data-theme="light"] .icon-btn,
+  html[data-theme="mint"] .icon-btn,
+  html[data-theme="cream"] .icon-btn,
+  html[data-theme="light"] .month-nav,
+  html[data-theme="mint"] .month-nav,
+  html[data-theme="cream"] .month-nav,
+  html[data-theme="light"] .notice-bell-btn,
+  html[data-theme="mint"] .notice-bell-btn,
+  html[data-theme="cream"] .notice-bell-btn {
+    background: var(--u-card) !important;
+    color: var(--u-txt) !important;
+    border-color: var(--u-bord) !important;
+  }
+
 </style>
 </head>
 <body>
@@ -2924,7 +3147,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.92</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.93</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -2955,7 +3178,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.92</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.93</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -3288,18 +3511,24 @@
 
     <div class="cfg-sec">
       <div class="cfg-sec-title">배경 테마 (누르면 즉시 적용)</div>
-      <div class="theme-grid" id="cfgThemeGrid">
+      <div class="theme-grid" id="cfgThemeGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
         <button type="button" class="theme-chip" data-theme="navy">
-          <span class="theme-swatch" style="background:linear-gradient(135deg,#0F172A,#1E293B);"></span>딥 네이비
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#0B1120,#3B82F6);"></span>딥 네이비
         </button>
         <button type="button" class="theme-chip" data-theme="ocean">
-          <span class="theme-swatch" style="background:linear-gradient(135deg,#0D2240,#2563EB);"></span>오션 블루
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#08192E,#38BDF8);"></span>오션 블루
         </button>
         <button type="button" class="theme-chip" data-theme="forest">
-          <span class="theme-swatch" style="background:linear-gradient(135deg,#0F2921,#10B981);"></span>포레스트 그린
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#0B1A15,#10B981);"></span>포레스트
         </button>
         <button type="button" class="theme-chip" data-theme="light">
-          <span class="theme-swatch" style="background:linear-gradient(135deg,#F8FAFC,#CBD5E1);border-color:#94A3B8;"></span>클린 라이트
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#F1F5F9,#2563EB);border:1px solid #CBD5E1;"></span>클린 라이트
+        </button>
+        <button type="button" class="theme-chip" data-theme="mint">
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#ECFDF5,#0D9488);border:1px solid #A7F3D0;"></span>민트 브리즈
+        </button>
+        <button type="button" class="theme-chip" data-theme="cream">
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#FAF5EE,#D97706);border:1px solid #E5D5C0;"></span>웜 크림
         </button>
       </div>
     </div>
@@ -5829,9 +6058,9 @@ if ("serviceWorker" in navigator) {
 
   // v0.80 Theme Switcher (persists in localStorage.cfg_theme)
   function applyTheme(t) {
-    const valid = ["navy", "ocean", "forest", "light"].includes(t) ? t : "navy";
+    const valid = ["navy", "ocean", "forest", "light", "mint", "cream"].includes(t) ? t : "navy";
     if (valid === "navy") {
-      document.documentElement.removeAttribute("data-theme");
+      document.documentElement.setAttribute("data-theme", "navy");
     } else {
       document.documentElement.setAttribute("data-theme", valid);
     }
