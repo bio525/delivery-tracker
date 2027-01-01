@@ -1,4 +1,4 @@
-const CACHE = "delivery-tracker-v0.99.31";
+const CACHE = "delivery-tracker-v0.99.32";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./doodle-newyear-2027.png", "./doodle-2027-magpie.png", "./doodle-2027-sheep.png"];
 
 self.addEventListener("install", e => {
