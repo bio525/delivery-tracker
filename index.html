@@ -5364,6 +5364,82 @@
     display: none !important;
   }
 
+
+  /* ===== v0.99.38 / v0.99.42: '김경환님의 / 택배수첩' 묶음 + 날씨·월이동 무테두리 클린룩 ===== */
+  .brand-made-row {
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin-top: -12px !important;
+    margin-bottom: 10px !important;
+    padding: 0 2px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .brand-left-group {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    line-height: 1.08 !important;
+  }
+  .brand-left-group .brand-prefix-inline {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--u-sub, var(--quiet)) !important;
+    margin-bottom: 2px !important;
+  }
+  .brand-made-title {
+    font-size: 22px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.08 !important;
+    color: var(--u-txt, var(--text)) !important;
+  }
+  header h1.brand-app-title.is-split {
+    display: none !important;
+  }
+
+  /* 날씨(#kpiWeather) 무테두리 */
+  #kpiWeather,
+  .hero-weather-mini,
+  html[data-theme="light"] #kpiWeather,
+  html[data-theme="mint"] #kpiWeather,
+  html[data-theme="cream"] #kpiWeather,
+  html[data-theme="light"] .kpi-weather,
+  html[data-theme="mint"] .kpi-weather,
+  html[data-theme="cream"] .kpi-weather {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 2px !important;
+  }
+
+  /* 월이동(.period-nav) 무테두리 */
+  .l2-month-bar .period-nav,
+  .period-nav {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    gap: 2px !important;
+  }
+  .l2-month-bar .period-nav .icon-btn,
+  .period-nav .icon-btn {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    color: var(--u-txt, var(--text)) !important;
+  }
+  .l2-month-bar .period-nav .icon-btn:active,
+  .period-nav .icon-btn:active {
+    background: rgba(148, 163, 184, 0.18) !important;
+    border-radius: 999px !important;
+  }
+
 </style>
 </head>
 <body>
@@ -5374,7 +5450,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.37</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.38</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -5406,7 +5482,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.37</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.38</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -10031,6 +10107,44 @@ if ("serviceWorker" in navigator) {
     document.addEventListener("DOMContentLoaded", function() { setTimeout(wire942AndBrandLine, 100); });
   } else {
     setTimeout(wire942AndBrandLine, 100);
+  }
+})();
+</script>
+
+
+<script>
+(function() {
+  function groupBrandLeft() {
+    const row = document.querySelector(".brand-made-row");
+    const titleEl = row && row.querySelector(".brand-made-title");
+    if (!row || !titleEl || row.querySelector(".brand-left-group")) return;
+
+    const h1 = document.querySelector("header h1");
+    let prefixText = "";
+    if (h1) {
+      const pEl = h1.querySelector(".brand-prefix");
+      prefixText = pEl ? pEl.textContent.trim() : "";
+      if (!prefixText) {
+        const t = (h1.textContent || "").replace("택배수첩", "").trim();
+        if (t) prefixText = t;
+      }
+      h1.classList.add("brand-app-title", "is-split");
+    }
+    const group = document.createElement("div");
+    group.className = "brand-left-group";
+    if (prefixText) {
+      const pre = document.createElement("span");
+      pre.className = "brand-prefix-inline";
+      pre.textContent = prefixText;
+      group.appendChild(pre);
+    }
+    row.insertBefore(group, titleEl);
+    group.appendChild(titleEl);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() { setTimeout(groupBrandLeft, 130); });
+  } else {
+    setTimeout(groupBrandLeft, 130);
   }
 })();
 </script>
