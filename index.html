@@ -5703,6 +5703,54 @@
     margin-bottom: 10px !important;
   }
 
+
+  /* ===== v0.99.47 / v0.99.51: 홈 화면 상하 여백 압축 (오늘의 배송기록 잘림 해결) ===== */
+  body {
+    padding-top: 8px !important;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .wrap {
+    gap: 8px !important;
+  }
+  header.top {
+    height: 74px !important;
+    min-height: 74px !important;
+    margin: 0 0 2px 0 !important;
+    border-radius: 16px !important;
+  }
+  header.top #btnOpenNotice {
+    margin: 7px 7px 0 0 !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+  }
+  .brand-made-row {
+    margin-top: 0px !important;
+    margin-bottom: 2px !important;
+  }
+  .hero {
+    padding: 14px 16px !important;
+    gap: 10px !important;
+    border-radius: 18px !important;
+  }
+  .hero-num {
+    font-size: 40px !important;
+    line-height: 1.05 !important;
+  }
+  .l2-month-bar {
+    padding: 5px 0 4px !important;
+  }
+  .kpi-row, .hero-kpi, .kpi-grid, .stats-grid {
+    gap: 6px !important;
+  }
+  .card {
+    padding: 14px 16px !important;
+    border-radius: 18px !important;
+  }
+  .card h2, .card-title {
+    margin-bottom: 8px !important;
+  }
+
 </style>
 </head>
 <body>
@@ -5713,7 +5761,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.46</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.47</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -5745,7 +5793,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.46</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.47</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
