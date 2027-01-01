@@ -4928,6 +4928,100 @@
     top: -6px !important;
   }
 
+
+  /* ===== v0.99.30 / v0.99.34 LAYOUT #6 (ULTRA-CLEAN 5-ELEMENT ARRANGEMENT) ===== */
+  header.top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+    position: relative !important;
+    z-index: 2 !important;
+  }
+  header.top .title-block {
+    flex: 0 0 auto !important;
+  }
+  header.top .naver-doodle-wrap {
+    position: static !important;
+    flex: 1 1 auto !important;
+    height: 62px !important;
+    margin: 0 !important;
+    padding: 0 2px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    opacity: 0.98 !important;
+    background: none !important;
+    border: none !important;
+    z-index: 1 !important;
+    overflow: visible !important;
+    pointer-events: none !important;
+  }
+  header.top .naver-doodle-img {
+    height: 60px !important;
+    width: auto !important;
+    filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.08)) !important;
+  }
+  header.top .naver-doodle-copy {
+    display: none !important;
+  }
+  header.top #btnOpenNotice {
+    flex: 0 0 auto !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 12px !important;
+    background: var(--u-card) !important;
+    border: 1.5px solid var(--u-bord) !important;
+    color: var(--u-txt) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .l6-today-head {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+  }
+  .l6-today-head #kpiWeather {
+    margin: 0 !important;
+    padding: 2px 9px !important;
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+    border-radius: 999px !important;
+  }
+  .l6-month-main-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    margin-top: 4px !important;
+  }
+  .l6-month-main-row .hero-main {
+    margin-top: 0 !important;
+    flex: 0 0 auto !important;
+  }
+  .l6-month-main-row .period-nav {
+    flex: 0 0 auto !important;
+    padding: 3px !important;
+    gap: 2px !important;
+    border-radius: 999px !important;
+  }
+  .l6-month-main-row .period-nav .icon-btn {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    border-radius: 999px !important;
+    padding: 0 !important;
+  }
+  .l6-month-main-row .period-nav .period-label {
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    padding: 0 6px !important;
+    white-space: nowrap !important;
+  }
+
 </style>
 </head>
 <body>
@@ -4938,7 +5032,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.29</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.30</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -4970,7 +5064,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.29</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.30</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -9367,6 +9461,48 @@ if ("serviceWorker" in navigator) {
     document.addEventListener("DOMContentLoaded", renderDoodle);
   } else {
     renderDoodle();
+  }
+})();
+</script>
+
+
+<script>
+(function() {
+  function applyLayout6() {
+    const header = document.querySelector("header.top");
+    const doodle = document.getElementById("naverDoodleWrap");
+    const bell = document.getElementById("btnOpenNotice");
+    const pNav = document.querySelector(".period-nav");
+    const wx = document.getElementById("kpiWeather");
+    const todayLbl = document.getElementById("heroTodayLabel");
+    const kpiTotal = document.getElementById("kpiTotal");
+
+    if (header && doodle && bell) {
+      header.appendChild(doodle);
+      header.appendChild(bell);
+    }
+    if (todayLbl && wx) {
+      const rangeDiv = todayLbl.parentElement;
+      if (rangeDiv && !rangeDiv.classList.contains("l6-today-head")) {
+        rangeDiv.classList.add("l6-today-head");
+        rangeDiv.appendChild(wx);
+      }
+    }
+    if (kpiTotal && pNav) {
+      const heroMain = kpiTotal.closest(".hero-main");
+      if (heroMain && heroMain.parentElement && !heroMain.parentElement.classList.contains("l6-month-main-row")) {
+        const row = document.createElement("div");
+        row.className = "l6-month-main-row";
+        heroMain.parentElement.insertBefore(row, heroMain);
+        row.appendChild(heroMain);
+        row.appendChild(pNav);
+      }
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyLayout6);
+  } else {
+    applyLayout6();
   }
 })();
 </script>
