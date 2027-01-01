@@ -3592,6 +3592,31 @@
     border: none;
   }
 
+
+  /* ===== v0.99.3 / v0.99.7 DOUBLE-BACK EXIT TOAST ===== */
+  #exitToast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateY(10px);
+    background: rgba(15, 23, 42, 0.92);
+    color: #F8FAFC;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 11px 18px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  #exitToast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
 </style>
 </head>
 <body>
@@ -3602,7 +3627,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.2</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.3</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -3633,7 +3658,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.2</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.3</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -7483,18 +7508,29 @@ if ("serviceWorker" in navigator) {
 </div>
 
 
+<div id="exitToast" role="status" aria-live="polite">뒤로 가기를 한 번 더 누르면 종료돼요</div>
 <script>
-// ===== SIMPLE UNIFIED BACK RULE: ANY SCREEN -> 수첩, HOME -> EXIT CONFIRM (v0.99.2 / v0.99.6) =====
+// ===== SIMPLE UNIFIED BACK RULE: ANY SCREEN -> 수첩, HOME DOUBLE-BACK (2s) -> EXIT (v0.99.3 / v0.99.7) =====
 (function () {
   const html = document.documentElement;
   const OVERLAYS = ["resetBackdrop", "bulkBackdrop", "wxBackdrop", "calBackdrop", "noticeBackdrop", "backdrop"];
+  const toast = document.getElementById("exitToast");
   const exitBd = document.getElementById("exitBackdrop");
-  const exitCancel = document.getElementById("exitCancelBtn");
-  const exitOk = document.getElementById("exitOkBtn");
+  if (exitBd) exitBd.classList.remove("open");
+
+  let lastHomeBackAt = 0;
+  let toastTimer = null;
   let allowExit = false;
 
   function blurNow() {
     try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+  }
+
+  function showExitToast() {
+    if (!toast) return;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.classList.remove("show"); }, 2000);
   }
 
   function armGuard() {
@@ -7517,6 +7553,8 @@ if ("serviceWorker" in navigator) {
   }
 
   function returnHome() {
+    lastHomeBackAt = 0;
+    if (toast) toast.classList.remove("show");
     html.setAttribute("data-tab", "home");
     ["calcBackdrop", "noticeBackdrop", "cfgBackdrop"].forEach(closeModal);
     OVERLAYS.forEach(closeModal);
@@ -7533,11 +7571,9 @@ if ("serviceWorker" in navigator) {
     try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
   }
 
-  // Re-arm guard on startup AND on every tap (Android Chrome requires user gesture for reliable popstate!)
   armGuard();
   document.addEventListener("pointerdown", () => armGuard(), { passive: true, capture: true });
 
-  // Explicitly ensure bnavChart / bnavList / bnavCalc / bnavCfg always sync data-tab AND guard
   const TAB_MAP = {
     bnavHome: "home",
     bnavList: "list",
@@ -7550,32 +7586,11 @@ if ("serviceWorker" in navigator) {
     if (!btn) return;
     btn.addEventListener("click", () => {
       html.setAttribute("data-tab", TAB_MAP[id]);
+      lastHomeBackAt = 0;
+      if (toast) toast.classList.remove("show");
       armGuard();
     }, false);
   });
-
-  if (exitCancel) {
-    exitCancel.addEventListener("click", () => {
-      if (exitBd) exitBd.classList.remove("open");
-      armGuard();
-    });
-  }
-  if (exitOk) {
-    exitOk.addEventListener("click", () => {
-      allowExit = true;
-      if (exitBd) exitBd.classList.remove("open");
-      try { window.close(); } catch (e) {}
-      try { history.go(-1); } catch (e) {}
-    });
-  }
-  if (exitBd) {
-    exitBd.addEventListener("click", (e) => {
-      if (e.target === exitBd) {
-        exitBd.classList.remove("open");
-        armGuard();
-      }
-    });
-  }
 
   // Safe X close buttons inside standalone tabs
   ["cfgClose", "btnCfgClose", "btnCloseCalc", "noticeClose", "noticeOk"].forEach(id => {
@@ -7595,17 +7610,11 @@ if ("serviceWorker" in navigator) {
   });
 
   // THE ONLY popstate handler:
-  // Any modal OR any non-home tab (including chartPanel!) -> ALWAYS go straight to 수첩!
-  // Only on 수첩 home with nothing open -> show exit confirmation!
+  // Any modal OR non-home tab (including chartPanel) -> return to 수첩
+  // On 수첩 home -> 1st press shows 2s toast, 2nd press within 2s exits!
   window.addEventListener("popstate", (e) => {
     if (allowExit) return;
     e.stopImmediatePropagation();
-
-    if (exitBd && exitBd.classList.contains("open")) {
-      exitBd.classList.remove("open");
-      armGuard();
-      return;
-    }
 
     const tab = html.getAttribute("data-tab") || "home";
     const cp = document.getElementById("chartPanel");
@@ -7621,7 +7630,17 @@ if ("serviceWorker" in navigator) {
       return;
     }
 
-    if (exitBd) exitBd.classList.add("open");
+    const now = Date.now();
+    if (now - lastHomeBackAt < 2000) {
+      allowExit = true;
+      if (toast) toast.classList.remove("show");
+      try { window.close(); } catch (_) {}
+      try { history.go(-1); } catch (_) {}
+      return;
+    }
+
+    lastHomeBackAt = now;
+    showExitToast();
     armGuard();
   }, true);
 })();
