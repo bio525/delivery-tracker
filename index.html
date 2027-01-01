@@ -5563,12 +5563,13 @@
 
 
   
-  /* ===== v0.99.44 / v0.99.48: 상단 풀와이드 움직이는 날씨 화보 배너 6종 ===== */
+  
+  /* ===== v0.99.45 / v0.99.49: 2027 양 기사님의 하루 (7장면 × 사계절) ===== */
   header.top {
     position: relative !important;
     width: 100% !important;
-    height: 82px !important;
-    min-height: 82px !important;
+    height: 86px !important;
+    min-height: 86px !important;
     margin: 0 0 10px 0 !important;
     padding: 0 !important;
     border-radius: 18px !important;
@@ -5577,7 +5578,7 @@
     align-items: flex-start !important;
     justify-content: flex-end !important;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14) !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
     z-index: 2 !important;
   }
   header.top .title-block {
@@ -5608,20 +5609,30 @@
   }
   .wxb-bg {
     position: absolute;
-    inset: -4%;
-    width: 108%;
-    height: 108%;
+    inset: -3%;
+    width: 106%;
+    height: 106%;
     object-fit: cover;
-    object-position: center 54%;
+    object-position: center 42%;
     display: block;
     user-select: none;
     -webkit-user-drag: none;
-    animation: wxbSlowPan 18s ease-in-out infinite alternate;
+    animation: wxbSlowPan 20s ease-in-out infinite alternate;
+    transition: opacity 0.35s ease;
   }
   @keyframes wxbSlowPan {
     0% { transform: scale(1.0) translate(0%, 0%); }
-    100% { transform: scale(1.04) translate(-1.5%, -1%); }
+    100% { transform: scale(1.04) translate(-1.2%, -0.8%); }
   }
+  .wxb-season-tint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .wxb-season-spring { background: rgba(255, 198, 220, 0.12); }
+  .wxb-season-summer { background: rgba(145, 232, 220, 0.10); }
+  .wxb-season-autumn { background: rgba(235, 145, 65, 0.14); }
+  .wxb-season-winter { background: rgba(165, 205, 248, 0.15); }
   .wxb-fx {
     position: absolute;
     inset: 0;
@@ -5633,7 +5644,7 @@
   .wxb-fade {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.04) 0%, rgba(15, 23, 42, 0.00) 55%, rgba(15, 23, 42, 0.24) 100%);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.04) 0%, rgba(15, 23, 42, 0.00) 56%, rgba(15, 23, 42, 0.28) 100%);
     pointer-events: none;
   }
   .wxb-pill {
@@ -5642,32 +5653,48 @@
     bottom: 8px;
     padding: 3px 10px;
     border-radius: 999px;
-    background: rgba(15, 23, 42, 0.56);
+    background: rgba(22, 20, 18, 0.56);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    color: #ffffff;
+    color: #fffcf7;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.3;
     pointer-events: none;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  }
+  .wxb-tag {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #1e293b;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.3;
+    pointer-events: none;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
   }
   header.top #btnOpenNotice {
     position: relative !important;
     z-index: 3 !important;
     margin: 9px 9px 0 0 !important;
-    background: rgba(255, 255, 255, 0.72) !important;
+    background: rgba(255, 255, 255, 0.76) !important;
     backdrop-filter: blur(8px) !important;
     -webkit-backdrop-filter: blur(8px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.65) !important;
+    border: 1px solid rgba(255, 255, 255, 0.70) !important;
     color: #1e293b !important;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14) !important;
   }
   html[data-theme="navy"] header.top #btnOpenNotice,
   html[data-theme="ocean"] header.top #btnOpenNotice,
   html[data-theme="forest"] header.top #btnOpenNotice {
-    background: rgba(15, 23, 42, 0.52) !important;
+    background: rgba(15, 23, 42, 0.56) !important;
     border: 1px solid rgba(255, 255, 255, 0.24) !important;
     color: #f8fafc !important;
   }
@@ -5686,7 +5713,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.44</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.45</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -5718,7 +5745,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.44</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.45</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -10068,223 +10095,197 @@ if ("serviceWorker" in navigator) {
 
 <script>
 (function() {
-  const WX_LAST_KEY = "dt_wx_last_code_v1";
-  let _wxRaf = 0;
+  let _sheepRaf = 0;
+  let _manualIdx = null;
+  let _autoTimer = 0;
 
-  function mapWeatherBanner(code) {
-    const c = Number(code);
-    if (c === 0) return { key: "clear", file: "wxb-clear.jpg", label: "☀️ 맑음 · 기분 좋게 출발!" };
-    if (c === 1 || c === 2) return { key: "partly", file: "wxb-partly.jpg", label: "🌤️ 구름 조금 · 포근한 하루" };
-    if (c === 45 || c === 48) return { key: "cloudy", file: "wxb-cloudy.jpg", label: "🌫️ 안개 · 안전운행 하세요" };
-    if (c === 3) return { key: "cloudy", file: "wxb-cloudy.jpg", label: "☁️ 흐림 · 여유 있게 출발" };
-    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return { key: "rain", file: "wxb-rain.jpg", label: "🌧️ 비 · 빗길 미끄럼 주의!" };
-    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return { key: "snow", file: "wxb-snow.jpg", label: "🌨️ 눈 · 눈길 조심하세요!" };
-    if (c >= 95) return { key: "storm", file: "wxb-storm.jpg", label: "⛈️ 천둥번개 · 조심해서 다니세요" };
-    return { key: "partly", file: "wxb-partly.jpg", label: "🌤️ 오늘도 안전운행 하세요" };
+  const SCENES = [
+    { file: "sheep-01.jpg", label: "05:00 · 새벽 기상 & 출근 준비", sleep: false },
+    { file: "sheep-02.jpg", label: "05:40 · 택배차 타고 캠프 이동", sleep: false },
+    { file: "sheep-03.jpg", label: "06:30~09:00 · 1회전 소분·상차", sleep: false },
+    { file: "sheep-04.jpg", label: "09:00~13:00 · 1회전 배송 출발!", sleep: false },
+    { file: "sheep-05.jpg", label: "13:00~15:30 · 2회전 소분·상차", sleep: false },
+    { file: "sheep-06.jpg", label: "15:30~20:00 · 2회전 배송", sleep: false },
+    { file: "sheep-07.jpg", label: "20:00~05:00 · 퇴근 후 꿀잠 💤", sleep: true }
+  ];
+
+  function getCurrentSceneIdx(d) {
+    const mins = d.getHours() * 60 + d.getMinutes();
+    if (mins >= 300 && mins < 340) return 0;   // 05:00 ~ 05:39
+    if (mins >= 340 && mins < 390) return 1;   // 05:40 ~ 06:29
+    if (mins >= 390 && mins < 540) return 2;   // 06:30 ~ 08:59
+    if (mins >= 540 && mins < 780) return 3;   // 09:00 ~ 12:59
+    if (mins >= 780 && mins < 930) return 4;   // 13:00 ~ 15:29
+    if (mins >= 930 && mins < 1200) return 5;  // 15:30 ~ 19:59
+    return 6;                                  // 20:00 ~ 04:59
   }
 
-  function startBannerFx(canvas, kind) {
-    if (_wxRaf) { cancelAnimationFrame(_wxRaf); _wxRaf = 0; }
+  function getSeasonInfo(d) {
+    const m = d.getMonth() + 1;
+    if (m >= 3 && m <= 5) return { key: "spring", name: "🌸 봄" };
+    if (m >= 6 && m <= 8) return { key: "summer", name: "☀️ 여름" };
+    if (m >= 9 && m <= 11) return { key: "autumn", name: "🍁 가을" };
+    return { key: "winter", name: "❄️ 겨울" };
+  }
+
+  function startSheepFx(canvas, seasonKey, isSleep) {
+    if (_sheepRaf) { cancelAnimationFrame(_sheepRaf); _sheepRaf = 0; }
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let W = canvas.clientWidth || 360;
-    let H = canvas.clientHeight || 82;
+    let H = canvas.clientHeight || 86;
     const resize = () => {
       W = canvas.clientWidth || 360;
-      H = canvas.clientHeight || 82;
+      H = canvas.clientHeight || 86;
       canvas.width = Math.max(1, Math.round(W * dpr));
       canvas.height = Math.max(1, Math.round(H * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
 
-    const drops = Array.from({ length: kind === "storm" ? 32 : 36 }, () => ({
-      x: Math.random() * (W + 40),
-      y: Math.random() * H,
-      len: 8 + Math.random() * 10,
-      spd: 2.0 + Math.random() * 1.8
-    }));
-    const flakes = Array.from({ length: 34 }, () => ({
+    const autumnCols = ["rgba(214,72,42,0.72)", "rgba(232,134,38,0.72)", "rgba(242,186,62,0.70)", "rgba(186,56,36,0.70)"];
+    const items = Array.from({ length: seasonKey === "winter" ? 26 : 18 }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
-      r: 1.2 + Math.random() * 2.2,
-      spd: 0.35 + Math.random() * 0.55,
-      ph: Math.random() * Math.PI * 2
+      r: seasonKey === "winter" ? (1.2 + Math.random() * 2.0) : (2.2 + Math.random() * 2.4),
+      spd: seasonKey === "summer" ? 0 : (0.28 + Math.random() * 0.42),
+      vx: seasonKey === "spring" ? 0.35 + Math.random() * 0.3 : (seasonKey === "autumn" ? 0.25 + Math.random() * 0.3 : 0),
+      ph: Math.random() * Math.PI * 2,
+      col: autumnCols[Math.floor(Math.random() * autumnCols.length)]
     }));
-    const sparks = Array.from({ length: 12 }, () => ({
-      x: 20 + Math.random() * (W - 40),
-      y: 10 + Math.random() * (H - 22),
-      ph: Math.random() * Math.PI * 2
-    }));
-    const birds = [
-      { x: 48, y: 26, spd: 0.28, ph: 0 },
-      { x: 86, y: 19, spd: 0.24, ph: 1.6 },
-      { x: 128, y: 31, spd: 0.31, ph: 3.1 }
-    ];
-    const puffs = [
-      { x: 40, y: 28, rx: 46, ry: 13, spd: 0.22, a: 0.24 },
-      { x: W * 0.58, y: 50, rx: 58, ry: 14, spd: 0.16, a: 0.20 },
-      { x: W * 0.85, y: 66, rx: 64, ry: 12, spd: -0.14, a: 0.18 }
-    ];
 
     let t = 0;
-    let nextFlash = 140;
-
-    function drawPuff(cx, cy, rx, ry, alpha) {
-      ctx.fillStyle = `rgba(245, 250, 255, ${alpha})`;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-      ctx.ellipse(cx - rx * 0.42, cy - ry * 0.45, rx * 0.46, ry * 0.85, 0, 0, Math.PI * 2);
-      ctx.ellipse(cx + rx * 0.25, cy - ry * 0.35, rx * 0.42, ry * 0.78, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
     function frame() {
       if (!canvas.isConnected) return;
       ctx.clearRect(0, 0, W, H);
-      t += 0.02;
+      t += 0.025;
 
-      if (kind === "clear") {
-        const ga = 0.10 + 0.09 * Math.sin(t * 1.1);
-        const g = ctx.createRadialGradient(W * 0.14, H * 0.15, 4, W * 0.14, H * 0.15, 130);
-        g.addColorStop(0, `rgba(255, 240, 175, ${ga * 2.1})`);
-        g.addColorStop(1, "rgba(255, 240, 175, 0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, W, H);
-
-        for (const s of sparks) {
-          const sa = Math.max(0, Math.sin(t * 1.4 + s.ph)) * 0.65;
+      // Seasonal ambient particles
+      for (const p of items) {
+        if (seasonKey === "spring") {
+          p.x += p.vx + Math.sin(t + p.ph) * 0.25;
+          p.y += p.spd;
+          if (p.y > H + 6) { p.y = -6; p.x = Math.random() * W; }
+          if (p.x > W + 8) p.x = -8;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(t * 0.7 + p.ph);
+          ctx.fillStyle = "rgba(255, 194, 214, 0.78)";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r * 1.15, p.r * 0.65, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (seasonKey === "summer") {
+          const sa = Math.max(0, Math.sin(t * 1.3 + p.ph)) * 0.55;
           if (sa > 0.08) {
-            ctx.fillStyle = `rgba(255, 252, 220, ${sa})`;
+            ctx.fillStyle = `rgba(255, 252, 200, ${sa})`;
             ctx.beginPath();
-            ctx.arc(s.x, s.y, 1.3, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2);
             ctx.fill();
           }
-        }
-        ctx.strokeStyle = "rgba(85, 76, 64, 0.45)";
-        ctx.lineWidth = 1.2;
-        for (const b of birds) {
-          b.x = (b.x + b.spd) % (W + 40);
-          const bx = b.x - 20;
-          const by = b.y + Math.sin(t * 2 + b.ph) * 2.5;
-          const flap = Math.sin(t * 6 + b.ph) * 2.6;
+        } else if (seasonKey === "autumn") {
+          p.x += p.vx + Math.sin(t * 1.1 + p.ph) * 0.35;
+          p.y += p.spd * 1.1;
+          if (p.y > H + 8) { p.y = -8; p.x = Math.random() * W; }
+          if (p.x > W + 10) p.x = -10;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(Math.sin(t + p.ph) * 0.8);
+          ctx.fillStyle = p.col;
           ctx.beginPath();
-          ctx.moveTo(bx - 5, by + flap);
-          ctx.lineTo(bx, by);
-          ctx.lineTo(bx + 5, by + flap);
-          ctx.stroke();
-        }
-      } else if (kind === "partly") {
-        const ga = 0.08 + 0.08 * Math.sin(t * 0.9);
-        const g = ctx.createRadialGradient(W * 0.56, H * 0.25, 4, W * 0.56, H * 0.25, 120);
-        g.addColorStop(0, `rgba(255, 242, 185, ${ga * 1.9})`);
-        g.addColorStop(1, "rgba(255, 242, 185, 0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, W, H);
-
-        for (let i = 0; i < 2; i++) {
-          const p = puffs[i];
-          p.x += p.spd;
-          if (p.x > W + p.rx + 20) p.x = -p.rx - 20;
-          drawPuff(p.x, p.y, p.rx, p.ry, p.a);
-        }
-      } else if (kind === "cloudy") {
-        for (const p of puffs) {
-          p.x += p.spd;
-          if (p.spd > 0 && p.x > W + p.rx + 20) p.x = -p.rx - 20;
-          if (p.spd < 0 && p.x < -p.rx - 20) p.x = W + p.rx + 20;
-          drawPuff(p.x, p.y, p.rx, p.ry, p.a);
-        }
-        const ma = 0.08 + 0.06 * Math.sin(t * 0.8);
-        ctx.fillStyle = `rgba(235, 242, 248, ${ma})`;
-        ctx.fillRect(0, H - 24, W, 24);
-      } else if (kind === "rain" || kind === "storm") {
-        ctx.strokeStyle = kind === "storm" ? "rgba(220, 232, 255, 0.50)" : "rgba(235, 246, 255, 0.62)";
-        ctx.lineWidth = kind === "storm" ? 1.1 : 1.3;
-        const slope = kind === "storm" ? -0.34 : -0.22;
-        for (const d of drops) {
-          d.y += d.spd;
-          d.x += d.spd * slope;
-          if (d.y > H + 12) { d.y = -12; d.x = Math.random() * (W + 40); }
-          if (d.x < -16) { d.x = W + 20; }
-          ctx.beginPath();
-          ctx.moveTo(d.x, d.y);
-          ctx.lineTo(d.x + d.len * slope, d.y + d.len);
-          ctx.stroke();
-        }
-        if (kind === "storm") {
-          nextFlash--;
-          if (nextFlash <= 0 && nextFlash > -10) {
-            const a = (nextFlash === -2 || nextFlash === -6) ? 0.28 : 0.08;
-            ctx.fillStyle = `rgba(255, 238, 170, ${a})`;
-            ctx.fillRect(0, 0, W, H);
-          } else if (nextFlash <= -10) {
-            nextFlash = 160 + Math.round(Math.random() * 140);
-          }
-        }
-      } else if (kind === "snow") {
-        for (const f of flakes) {
-          f.y += f.spd;
-          f.x += Math.sin(t * 1.1 + f.ph) * 0.35;
-          if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
-          if (f.x < -6) f.x = W + 6;
-          if (f.x > W + 6) f.x = -6;
+          ctx.ellipse(0, 0, p.r * 1.2, p.r * 0.65, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          p.x += Math.sin(t + p.ph) * 0.28;
+          p.y += p.spd * 0.85;
+          if (p.y > H + 6) { p.y = -6; p.x = Math.random() * W; }
+          if (p.x < -6) p.x = W + 6;
+          if (p.x > W + 6) p.x = -6;
           ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
           ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      _wxRaf = requestAnimationFrame(frame);
+      // Gentle floating Zzz when sleeping at night (Scene 7)
+      if (isSleep) {
+        for (let i = 0; i < 3; i++) {
+          const prog = (t * 0.24 + i * 0.33) % 1;
+          const zx = W * 0.44 + i * 10 + Math.sin(prog * Math.PI * 2) * 3;
+          const zy = H * 0.46 - prog * 28;
+          const za = Math.sin(prog * Math.PI) * 0.85;
+          if (za > 0.05) {
+            ctx.fillStyle = `rgba(255, 252, 240, ${za})`;
+            ctx.font = `800 ${10 + i * 2}px sans-serif`;
+            ctx.fillText("Z", zx, zy);
+          }
+        }
+      }
+
+      _sheepRaf = requestAnimationFrame(frame);
     }
-    _wxRaf = requestAnimationFrame(frame);
+    _sheepRaf = requestAnimationFrame(frame);
   }
 
-  function renderWeatherDoodle(code) {
+  function renderSheepStory() {
     const wrap = document.getElementById("naverDoodleWrap");
     if (!wrap) return;
-    let useCode = code;
-    if (useCode === undefined || useCode === null || Number.isNaN(Number(useCode))) {
-      try {
-        const saved = localStorage.getItem(WX_LAST_KEY);
-        useCode = saved !== null ? Number(saved) : 1;
-      } catch (_) {
-        useCode = 1;
-      }
-    } else {
-      try { localStorage.setItem(WX_LAST_KEY, String(useCode)); } catch (_) {}
-    }
-    const art = mapWeatherBanner(useCode);
+    const now = new Date();
+    const autoIdx = getCurrentSceneIdx(now);
+    const idx = _manualIdx !== null ? _manualIdx : autoIdx;
+    const sc = SCENES[idx];
+    const season = getSeasonInfo(now);
+    const tagTxt = _manualIdx !== null
+      ? `${season.name} · ${idx + 1}/7 장면`
+      : `${season.name} · 양 기사님의 하루`;
+
     wrap.innerHTML =
-      `<div class="wxb-banner" title="눌러서 일주일 날씨 보기">` +
-      `<img src="${art.file}" class="wxb-bg" alt="">` +
+      `<div class="wxb-banner" title="눌러서 7장면 순서대로 보기">` +
+      `<img src="${sc.file}" class="wxb-bg" alt="">` +
+      `<div class="wxb-season-tint wxb-season-${season.key}"></div>` +
       `<canvas class="wxb-fx"></canvas>` +
       `<div class="wxb-fade"></div>` +
-      `<div class="wxb-pill">${art.label}</div>` +
+      `<div class="wxb-tag">${tagTxt}</div>` +
+      `<div class="wxb-pill">${sc.label}</div>` +
       `</div>`;
+
     const banner = wrap.querySelector(".wxb-banner");
     if (banner) {
       banner.addEventListener("click", () => {
-        const kw = document.getElementById("kpiWeather");
-        if (kw) kw.click();
+        if (_manualIdx === null) {
+          _manualIdx = (autoIdx + 1) % SCENES.length;
+        } else if (_manualIdx === (autoIdx + SCENES.length - 1) % SCENES.length) {
+          _manualIdx = null; // back to live time mode after cycling all 7
+        } else {
+          _manualIdx = (_manualIdx + 1) % SCENES.length;
+        }
+        renderSheepStory();
       });
     }
     const canvas = wrap.querySelector(".wxb-fx");
-    startBannerFx(canvas, art.key);
+    startSheepFx(canvas, season.key, sc.sleep);
   }
 
-  window.__setWeatherDoodle = function(code) {
-    renderWeatherDoodle(code);
-  };
+  // Keep live weather text pill working cleanly without resetting banner
+  window.__setWeatherDoodle = function() {};
+
+  function init() {
+    renderSheepStory();
+    if (_autoTimer) clearInterval(_autoTimer);
+    _autoTimer = setInterval(() => {
+      if (_manualIdx === null) renderSheepStory();
+    }, 60 * 1000);
+  }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => renderWeatherDoodle());
+    document.addEventListener("DOMContentLoaded", init);
   } else {
-    renderWeatherDoodle();
+    init();
   }
 })();
 </script>

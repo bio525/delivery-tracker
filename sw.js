@@ -1,5 +1,5 @@
-const CACHE = "delivery-tracker-v0.99.44";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./wxb-clear.jpg", "./wxb-partly.jpg", "./wxb-cloudy.jpg", "./wxb-rain.jpg", "./wxb-snow.jpg", "./wxb-storm.jpg"];
+const CACHE = "delivery-tracker-v0.99.45";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./sheep-01.jpg", "./sheep-02.jpg", "./sheep-03.jpg", "./sheep-04.jpg", "./sheep-05.jpg", "./sheep-06.jpg", "./sheep-07.jpg"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
