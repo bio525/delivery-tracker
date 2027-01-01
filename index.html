@@ -5829,6 +5829,13 @@
     50% { transform: scale(1.16); box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.0); }
   }
 
+
+  /* ===== v0.99.55 / v0.99.59: 설정 섹션 제목 다크 테마 시인성 보강 ===== */
+  .cfg-sec-title {
+    color: var(--text) !important;
+    opacity: 0.92 !important;
+  }
+
 </style>
 </head>
 <body>
@@ -5839,7 +5846,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.54</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.55</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -5871,7 +5878,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.54</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.55</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -6210,7 +6217,8 @@
     </div>
 
     <div class="cfg-sec">
-      <div class="cfg-sec-title">내 이름 (제목 표시)</div>
+      <div id="cfgFirstHint" style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:rgba(13,148,136,0.14);border:1px solid rgba(13,148,136,0.35);font-size:13px;font-weight:700;line-height:1.4;">환영합니다! 처음 한 번만 <b>내 이름</b>과 <b>정산 단가 방식</b>을 설정해 주세요.</div>
+      <div class="cfg-sec-title">내 이름 <span style="color:#f43f5e;">(필수)</span></div>
       <div class="field" style="margin-bottom:0;">
         <input type="text" id="cfgName" maxlength="20" placeholder="예: 김경환 (비우면 기본 제목)">
       </div>
@@ -6263,14 +6271,14 @@
       </div>
     </div>
 
-    <div class="cfg-sec">
+    <div class="cfg-sec" style="display:none;">
       <div class="cfg-sec-title">이번 달 목표 개수 (26일~익월 25일)</div>
       <div class="field" style="margin-bottom:0;">
         <input type="number" id="cfgGoal" inputmode="numeric" min="0" placeholder="예: 6000 (비우면 숨김)">
       </div>
     </div>
 
-    <button type="button" class="btn-save" id="btnSaveCfg" style="width:100%;margin-bottom:16px;">단가 · 목표 저장</button>
+    <button type="button" class="btn-save" id="btnSaveCfg" style="width:100%;margin-bottom:16px;">저장하고 나가기</button>
 
     <div class="cfg-sec" style="margin-bottom:4px;">
       <div class="cfg-sec-title">백업 · 내보내기</div>
@@ -7913,14 +7921,31 @@
   }
   els.btnOpenCfg.addEventListener("click", openCfgSheet);
   if (els.kpiIncome) els.kpiIncome.addEventListener("click", openCfgSheet);
-  els.cfgClose.addEventListener("click", closeCfgSheet);
+  els.cfgClose.addEventListener("click", () => {
+    const hasName = (localStorage.getItem("cfg_name") || "").trim();
+    if (!hasName) {
+      els.cfgMsg.textContent = "처음 1회 내 이름을 입력하고 저장해 주세요!";
+      els.cfgMsg.style.color = "#f43f5e";
+      try { els.cfgName.focus(); } catch (_) {}
+      return;
+    }
+    closeCfgSheet();
+  });
   els.cfgBackdrop.addEventListener("click", e => {
     if (e.target === els.cfgBackdrop) closeCfgSheet();
   });
   els.btnSaveCfg.addEventListener("click", () => {
     const ownerName = (els.cfgName.value || "").trim();
-    if (ownerName) localStorage.setItem("cfg_name", ownerName);
-    else localStorage.removeItem("cfg_name");
+    if (!ownerName) {
+      els.cfgMsg.textContent = "내 이름을 입력해 주세요!";
+      els.cfgMsg.style.color = "#f43f5e";
+      try { els.cfgName.focus(); } catch (_) {}
+      return;
+    }
+    els.cfgMsg.style.color = "";
+    localStorage.setItem("cfg_name", ownerName);
+    const _fh = document.getElementById("cfgFirstHint");
+    if (_fh) _fh.style.display = "none";
     localStorage.setItem("cfg_price_mode", _draftMode);
     const cleanedRoutes = _draftRoutes.map((r, i) => ({
       id: r.id || ("rt" + (i + 1)),
@@ -7940,7 +7965,11 @@
     else localStorage.removeItem("cfg_goal");
     els.cfgMsg.textContent = "저장했어요!";
     render();
-    setTimeout(closeCfgSheet, 320);
+    setTimeout(() => {
+      closeCfgSheet();
+      const homeBtn = document.getElementById("bnavHome");
+      if (homeBtn) homeBtn.click();
+    }, 260);
   });
 
   function triggerDownload(filename, content, mime) {
@@ -9111,11 +9140,34 @@ if ("serviceWorker" in navigator) {
     const _lid = getLatestNoticeId();
     const gate = document.getElementById("inviteGate");
     const gateHidden = !gate || gate.classList.contains("hidden") || gate.style.display === "none";
-    if (_lid && seenId !== _lid && gateHidden) {
+    if (_lid && seenId !== _lid && gateHidden && (localStorage.getItem("cfg_name") || "").trim()) {
       setTimeout(openNoticeSheet, 350);
     }
   }
   initNotice();
+
+  // 최초 1회 이름 필수 입력 & 정산 단가 방식 선택 안내
+  setTimeout(() => {
+    try {
+      const hasName = (localStorage.getItem("cfg_name") || "").trim();
+      const gate = document.getElementById("inviteGate");
+      const gateHidden = !gate || gate.classList.contains("hidden") || gate.style.display === "none";
+      if (!hasName && gateHidden) {
+        const fh = document.getElementById("cfgFirstHint");
+        if (fh) fh.style.display = "block";
+        const nb = document.getElementById("noticeBackdrop");
+        if (nb && nb.classList.contains("open")) {
+          nb.classList.remove("open");
+          nb.setAttribute("aria-hidden", "true");
+          nb.setAttribute("inert", "");
+        }
+        const cfgBtn = document.getElementById("bnavCfg");
+        if (cfgBtn) cfgBtn.click();
+        setTimeout(() => { try { if (els.cfgName) els.cfgName.focus(); } catch (_) {} }, 180);
+      }
+    } catch (_) {}
+  }, 420);
+
 
 
   // v0.83 Self-contained Bulk Import (Quick Month Grid + Smart Text Paste)
