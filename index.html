@@ -4853,6 +4853,35 @@
     .nd-float, .nd-bob, .nd-drift, .nd-spin { animation: none !important; }
   }
 
+
+  /* ===== v0.99.26 / v0.99.30 REAL ILLUSTRATION DOODLE (MAGPIE + 2027 RED SHEEP) ===== */
+  .naver-doodle-wrap {
+    height: 92px !important;
+    margin: -10px 0 -6px !important;
+    justify-content: center !important;
+    gap: 14px !important;
+    padding: 4px 10px 2px !important;
+  }
+  .naver-doodle-img {
+    height: 86px !important;
+    width: auto !important;
+    display: block !important;
+    object-fit: contain !important;
+    user-select: none !important;
+    -webkit-user-drag: none !important;
+    filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.08));
+  }
+  html[data-theme="navy"] .naver-doodle-img,
+  html[data-theme="ocean"] .naver-doodle-img,
+  html[data-theme="forest"] .naver-doodle-img {
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+  }
+  .naver-doodle-copy {
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.32 !important;
+  }
+
 </style>
 </head>
 <body>
@@ -4863,7 +4892,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.25</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.26</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -4895,7 +4924,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.25</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.26</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -9210,48 +9239,9 @@ if ("serviceWorker" in navigator) {
     // 1. Holidays first (Naver-style special edition!)
     if (md === "01-01" || hName.includes("신정")) {
       return {
-        text: "2027년\n좋은 소식 가득하세요",
-        svg: `<svg class="naver-doodle-svg" viewBox="0 0 180 76" xmlns="http://www.w3.org/2000/svg">
-          <!-- soft halo -->
-          <circle cx="38" cy="24" r="18" fill="rgba(255,255,255,0.68)"/>
-          <!-- blue bird flying -->
-          <g class="nd-drift">
-            <path d="M28 24 C36 16, 48 16, 56 22 C48 23, 40 28, 30 28 Z" fill="#0284C7"/>
-            <path d="M44 19 C49 10, 58 8, 63 11 C57 14, 52 17, 48 21 Z" fill="#38BDF8"/>
-            <circle cx="31" cy="23" r="1.4" fill="#0F172A"/>
-          </g>
-          <!-- sparkles -->
-          <circle cx="14" cy="18" r="2.2" fill="#38BDF8" class="nd-float"/>
-          <circle cx="70" cy="14" r="2" fill="#FB7185" class="nd-float" style="animation-delay:.6s"/>
-          <path d="M160 12 l2 5 5 2 -5 2 -2 5 -2-5 -5-2 5-2z" fill="#FBBF24" class="nd-spin"/>
-          <!-- adorable 2027 red sheep/lamb with sky-blue ribbon -->
-          <g class="nd-bob">
-            <!-- legs -->
-            <rect x="92" y="57" width="6" height="17" rx="3" fill="#DC2626"/>
-            <rect x="103" y="59" width="6" height="15" rx="3" fill="#EF4444"/>
-            <rect x="128" y="58" width="6" height="16" rx="3" fill="#DC2626"/>
-            <rect x="139" y="56" width="6" height="18" rx="3" fill="#EF4444"/>
-            <!-- fluffy red body -->
-            <ellipse cx="118" cy="48" rx="28" ry="18" fill="#EF4444"/>
-            <circle cx="96" cy="42" r="10" fill="#EF4444"/>
-            <circle cx="109" cy="36" r="11" fill="#F43F5E"/>
-            <circle cx="124" cy="36" r="11" fill="#EF4444"/>
-            <circle cx="137" cy="42" r="10" fill="#F43F5E"/>
-            <circle cx="146" cy="49" r="5" fill="#DC2626"/>
-            <!-- head -->
-            <ellipse cx="86" cy="37" rx="13" ry="10.5" fill="#EF4444"/>
-            <!-- ear -->
-            <ellipse cx="94" cy="31" rx="6" ry="3.4" transform="rotate(-18 94 31)" fill="#DC2626"/>
-            <!-- eye & smile -->
-            <circle cx="81" cy="35" r="1.8" fill="#FFFFFF"/>
-            <circle cx="81" cy="35" r="0.9" fill="#0F172A"/>
-            <circle cx="75" cy="39" r="1.5" fill="#7F1D1D"/>
-            <!-- cute sky-blue neck ribbon -->
-            <path d="M90 44 L82 40 L83 48 Z" fill="#38BDF8"/>
-            <path d="M90 44 L98 40 L97 48 Z" fill="#0EA5E9"/>
-            <circle cx="90" cy="44" r="2.6" fill="#7DD3FC"/>
-          </g>
-        </svg>`
+        text: "2027년
+좋은 소식 가득하세요",
+        svg: `<img src="doodle-newyear-2027.png" class="naver-doodle-img nd-bob" alt="2027 붉은 양과 까치">`
       };
     }
     if (hName.includes("설날")) {
