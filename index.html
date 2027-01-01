@@ -4463,6 +4463,79 @@
     color: var(--u-acc);
   }
 
+
+  /* ===== v0.99.16 / v0.99.20 COMPACT ONE-SCREEN CALENDAR + NO PAYDAY ===== */
+  #calBackdrop .sheet {
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    max-height: 94vh !important;
+  }
+  #calBackdrop .sheet-head {
+    margin-bottom: 4px !important;
+  }
+  #calBackdrop .cal-head-nav {
+    margin: 2px 0 4px !important;
+  }
+  #calBackdrop .cal-head-nav .icon-btn {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  #calBackdrop .cal-kpi-grid {
+    gap: 5px !important;
+    margin: 2px 0 6px !important;
+  }
+  #calBackdrop .cal-kpi-card {
+    padding: 5px 4px !important;
+    border-radius: 9px !important;
+  }
+  #calBackdrop .cal-kpi-card .k-lbl {
+    font-size: 10px !important;
+  }
+  #calBackdrop .cal-kpi-card .k-val {
+    font-size: 13px !important;
+    margin-top: 1px !important;
+  }
+  #calBackdrop .cal-toggle-row {
+    padding: 3px 8px !important;
+    gap: 6px !important;
+  }
+  #calBackdrop .cal-legend {
+    margin: 4px 0 4px !important;
+    font-size: 10.5px !important;
+  }
+  #calBackdrop .cal-dow {
+    margin-bottom: 3px !important;
+    font-size: 11px !important;
+  }
+  #calBackdrop .cal-grid {
+    gap: 2.5px !important;
+  }
+  #calBackdrop .cal-cell {
+    min-height: 54px !important;
+    padding: 3px 2px !important;
+    border-radius: 8px !important;
+    gap: 1.5px !important;
+  }
+  #calBackdrop .cal-num {
+    font-size: 11px !important;
+    line-height: 1.1 !important;
+  }
+  #calBackdrop .cal-pills span,
+  #calBackdrop .cal-r1,
+  #calBackdrop .cal-st,
+  #calBackdrop .cal-r2 {
+    font-size: 9.5px !important;
+    padding: 0.5px 3px !important;
+    line-height: 1.18 !important;
+    border-radius: 4px !important;
+  }
+  #calBackdrop .cal-off {
+    font-size: 9.5px !important;
+  }
+  #calBackdrop .cal-cell.payday {
+    border-color: var(--u-bord) !important;
+    background: var(--u-field) !important;
+  }
+
 </style>
 </head>
 <body>
@@ -4473,7 +4546,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.15</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.16</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -4504,7 +4577,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.15</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.16</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -4783,7 +4856,7 @@
         <div class="k-val" id="calKpiPay">-</div>
       </div>
     </div>
-    <div style="display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:nowrap;margin:8px 0 10px;">
+    <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:nowrap;margin:4px 0 4px;">
       <div class="cal-toggle-row" id="calModeToggleWrap" style="margin:0;">
         <span class="cal-toggle-lbl active" id="calLblDetail">상세</span>
         <button type="button" class="cal-switch" id="calModeSwitch" role="switch" aria-checked="false" aria-label="총합 보기 토글"></button>
@@ -4799,7 +4872,6 @@
       <span><i class="cal-dot" style="background:#60A5FA"></i>배송</span>
       <span><i class="cal-dot" style="background:#FBBF24"></i>중단</span>
       <span><i class="cal-dot" style="background:#F43F5E"></i>반품</span>
-      <span><i class="cal-dot" style="background:#10B981"></i>전월 입금</span>
     </div>
     <div class="cal-dow">
       <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
@@ -6671,7 +6743,9 @@
     const dates = getSettlementDates(calYear, calMonth);
     const first = dates[0];
     const last = dates[dates.length - 1];
-    calMonthLabel.textContent = `${calYear}년 ${calMonth}월 정산`;
+    const _payM = (calMonth % 12) + 1;
+    const _payY = calMonth === 12 ? calYear + 1 : calYear;
+    calMonthLabel.textContent = `${_payY}년 ${_payM}월 정산`;
     const startDow = first.dow;
     let html = "";
     let mTotal = 0;
@@ -6696,11 +6770,11 @@
       if (iso === todayStr) cls.push("today");
       if (sum > 0) cls.push("has-data");
       if (isOff) cls.push("off-day");
-      if (isPayday) cls.push("payday");
-      const numCls = (dow === 0 ? "sun" : (dow === 6 ? "sat" : "")) + (isPayday ? " payday-mark" : "");
+      // payday mark removed
+      const numCls = (dow === 0 ? "sun" : (dow === 6 ? "sat" : "")) + "";
       const dayLabel = (i === 0 || it.d === 1) ? `${it.m}/${it.d}` : `${it.d}`;
       let inner = `<span class="cal-num ${numCls}">${dayLabel}</span>`;
-      if (isPayday) { const _pm = ((it.m + 10) % 12) + 1; inner += `<span class="cal-payday-sub" style="display:block;font-size:9px;font-weight:800;color:#059669;line-height:1.1;margin-top:1px;">${_pm}월분</span>`; }
+      
       if (isOff) inner += `<span class="cal-off">휴무</span>`;
       else if (rec && ((Number(rec.r1) || 0) > 0 || (Number(rec.stop) || 0) > 0 || (Number(rec.r2) || 0) > 0 || (Number(rec.extra) || 0) > 0)) {
         if (calMode === "total") {
@@ -6723,7 +6797,7 @@
     const elKDays = document.getElementById("calKpiDays");
     const elKPay = document.getElementById("calKpiPay");
     const payM = (calMonth % 12) + 1;
-    if (elPSub) elPSub.textContent = `${first.m}/${first.d} ~ ${last.m}/${last.d} · ${payM}/15 입금`;
+    if (elPSub) elPSub.textContent = `${first.m}/${first.d} ~ ${last.m}/${last.d}`;
     if (elKQty) elKQty.textContent = `${num(mTotal)}개`;
     if (elKDays) elKDays.textContent = `${mDays}일`;
     if (elKPay) elKPay.textContent = hasAnyPrice() ? `${num(mIncome)}원` : "단가 미설정";
