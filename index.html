@@ -3954,6 +3954,91 @@
   }
   /* Dark mode keeps its sharp white numbers on dark cards untouched */
 
+
+  /* ===== v0.99.8 / v0.99.12 SURGICAL FIX: #previewSum + .ai-card + .ai-metrics ===== */
+  /* 1. The EXACT id for 이 날 합계 number is #previewSum! */
+  html[data-theme="light"] #previewSum,
+  html[data-theme="mint"] #previewSum,
+  html[data-theme="cream"] #previewSum,
+  html[data-theme="light"] .preview-sum,
+  html[data-theme="mint"] .preview-sum,
+  html[data-theme="cream"] .preview-sum,
+  html[data-theme="light"] .preview-sum *,
+  html[data-theme="mint"] .preview-sum *,
+  html[data-theme="cream"] .preview-sum * {
+    color: var(--u-txt) !important;
+  }
+  html[data-theme="light"] #previewSum,
+  html[data-theme="mint"] #previewSum,
+  html[data-theme="cream"] #previewSum {
+    font-weight: 900 !important;
+  }
+  html[data-theme="light"] #previewPay,
+  html[data-theme="mint"] #previewPay,
+  html[data-theme="cream"] #previewPay {
+    color: var(--u-acc) !important;
+    font-weight: 900 !important;
+  }
+
+  /* 2. Prediction card (.ai-card) crisp dark text in Light / Mint / Cream */
+  html[data-theme="light"] .ai-card,
+  html[data-theme="mint"] .ai-card,
+  html[data-theme="cream"] .ai-card {
+    background: var(--u-field) !important;
+    border: 1px solid var(--u-bord) !important;
+    color: var(--u-txt) !important;
+  }
+  html[data-theme="light"] .ai-card *,
+  html[data-theme="mint"] .ai-card *,
+  html[data-theme="cream"] .ai-card * {
+    color: var(--u-txt) !important;
+  }
+  html[data-theme="light"] .ai-card .ai-title,
+  html[data-theme="mint"] .ai-card .ai-title,
+  html[data-theme="cream"] .ai-card .ai-title,
+  html[data-theme="light"] .ai-card .ai-m .v,
+  html[data-theme="mint"] .ai-card .ai-m .v,
+  html[data-theme="cream"] .ai-card .ai-m .v {
+    color: var(--u-txt) !important;
+    font-weight: 900 !important;
+  }
+  html[data-theme="light"] .ai-card .ai-m .l,
+  html[data-theme="mint"] .ai-card .ai-m .l,
+  html[data-theme="cream"] .ai-card .ai-m .l {
+    color: var(--u-sub) !important;
+    font-weight: 700 !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+  html[data-theme="light"] .ai-card .ai-badge,
+  html[data-theme="mint"] .ai-card .ai-badge,
+  html[data-theme="cream"] .ai-card .ai-badge {
+    background: #FEF3C7 !important;
+    border: 1px solid #F59E0B !important;
+    color: #92400E !important;
+    font-weight: 800 !important;
+  }
+  html[data-theme="light"] .ai-card .ai-ex,
+  html[data-theme="mint"] .ai-card .ai-ex,
+  html[data-theme="cream"] .ai-card .ai-ex,
+  html[data-theme="light"] .ai-card [style*="#FBBF24"],
+  html[data-theme="mint"] .ai-card [style*="#FBBF24"],
+  html[data-theme="cream"] .ai-card [style*="#FBBF24"] {
+    color: #B45309 !important;
+    font-weight: 800 !important;
+  }
+  /* Align 3 metrics neatly in one crisp row across all themes */
+  .ai-metrics {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    align-items: start !important;
+  }
+  .ai-metrics .ai-m .l {
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+
 </style>
 </head>
 <body>
@@ -3964,7 +4049,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.7</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.8</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -3995,7 +4080,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.7</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.8</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -4960,7 +5045,7 @@
       ${memoLines.length ? `<div class="ai-foot" style="color:var(--amber);font-weight:600;">${memoLines.join(" · ")}</div>` : ""}
       <div class="ai-metrics">
         <div class="ai-m">
-          <div class="l">다음 근무일 예상</div>
+          <div class="l">다음 근무 예상</div>
           <div class="v">${num(nextPred)}개</div>
         </div>
         <div class="ai-m">
