@@ -4730,6 +4730,59 @@
     letter-spacing: -0.04em !important;
   }
 
+
+  /* ===== v0.99.23 / v0.99.27 FINAL 10/10 DESK CAL (CENTERED + CORNER DOW + HOLIDAY) ===== */
+  html[data-theme] .desk-cal {
+    min-width: 72px !important;
+  }
+  html[data-theme] .desk-cal-body {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 48px !important;
+    padding: 6px 5px 5px !important;
+  }
+  .desk-cal-mainrow {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    position: static !important;
+  }
+  html[data-theme] .desk-cal-day {
+    font-size: 25px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    text-align: center !important;
+    width: 100% !important;
+    display: block !important;
+  }
+  html[data-theme] .desk-cal-dow {
+    position: absolute !important;
+    top: 5px !important;
+    right: 7px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+  }
+  html[data-theme] .desk-cal-hol {
+    font-size: 9.5px !important;
+    font-weight: 800 !important;
+    color: #EF4444 !important;
+    line-height: 1.15 !important;
+    margin-top: 3px !important;
+    white-space: nowrap !important;
+    letter-spacing: -0.04em !important;
+    text-align: center !important;
+  }
+  html[data-theme] .desk-cal.is-holiday .desk-cal-body {
+    padding-top: 8px !important;
+    padding-bottom: 5px !important;
+  }
+
 </style>
 </head>
 <body>
@@ -4740,7 +4793,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.22</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.23</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -4771,7 +4824,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.22</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.23</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
