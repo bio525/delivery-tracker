@@ -3654,6 +3654,84 @@
     font-weight: 800 !important;
   }
 
+
+  /* ===== v0.99.6 / v0.99.10 MODERN SLEEK RECORD SHEET + CONTRAST FIX ===== */
+  /* 1. Sleek Toss-style metric cards: remove loud full colored borders! */
+  #backdrop #countFields .field {
+    border: 1px solid var(--u-bord, rgba(148,163,184,0.22)) !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+    border-radius: 16px !important;
+  }
+  html[data-theme="light"] #backdrop #countFields .field:nth-child(1),
+  html[data-theme="mint"] #backdrop #countFields .field:nth-child(1),
+  html[data-theme="cream"] #backdrop #countFields .field:nth-child(1) {
+    background: #F4F8FF !important;
+    border-color: rgba(59, 130, 246, 0.16) !important;
+  }
+  html[data-theme="light"] #backdrop #countFields .field:nth-child(2),
+  html[data-theme="mint"] #backdrop #countFields .field:nth-child(2),
+  html[data-theme="cream"] #backdrop #countFields .field:nth-child(2) {
+    background: #FFFBEB !important;
+    border-color: rgba(245, 158, 11, 0.20) !important;
+  }
+  html[data-theme="light"] #backdrop #countFields .field:nth-child(3),
+  html[data-theme="mint"] #backdrop #countFields .field:nth-child(3),
+  html[data-theme="cream"] #backdrop #countFields .field:nth-child(3) {
+    background: #FFF5F6 !important;
+    border-color: rgba(244, 63, 94, 0.16) !important;
+  }
+  html[data-theme="navy"] #backdrop #countFields .field:nth-child(1),
+  html[data-theme="ocean"] #backdrop #countFields .field:nth-child(1),
+  html[data-theme="forest"] #backdrop #countFields .field:nth-child(1) {
+    background: rgba(59, 130, 246, 0.10) !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+  }
+  html[data-theme="navy"] #backdrop #countFields .field:nth-child(2),
+  html[data-theme="ocean"] #backdrop #countFields .field:nth-child(2),
+  html[data-theme="forest"] #backdrop #countFields .field:nth-child(2) {
+    background: rgba(245, 158, 11, 0.10) !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+  }
+  html[data-theme="navy"] #backdrop #countFields .field:nth-child(3),
+  html[data-theme="ocean"] #backdrop #countFields .field:nth-child(3),
+  html[data-theme="forest"] #backdrop #countFields .field:nth-child(3) {
+    background: rgba(244, 63, 94, 0.10) !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+  }
+  /* Thin refined bottom accent bar */
+  #backdrop #countFields .field::after {
+    height: 2.5px !important;
+    opacity: 0.72 !important;
+  }
+
+  /* 2. Fix white-on-light invisible "341개" (이 날 합계) */
+  html[data-theme="light"] #backdrop #previewTotal,
+  html[data-theme="mint"] #backdrop #previewTotal,
+  html[data-theme="cream"] #backdrop #previewTotal,
+  html[data-theme="light"] #backdrop .preview-total,
+  html[data-theme="mint"] #backdrop .preview-total,
+  html[data-theme="cream"] #backdrop .preview-total,
+  html[data-theme="light"] #backdrop .preview-box *,
+  html[data-theme="mint"] #backdrop .preview-box *,
+  html[data-theme="cream"] #backdrop .preview-box * {
+    color: var(--u-txt) !important;
+  }
+  html[data-theme="light"] #backdrop #previewPay,
+  html[data-theme="mint"] #backdrop #previewPay,
+  html[data-theme="cream"] #backdrop #previewPay {
+    color: var(--u-acc) !important;
+  }
+
+  /* 3. Fix faint 휴무 OFF pill text on light themes */
+  html[data-theme="light"] #backdrop .ri-off-pill,
+  html[data-theme="mint"] #backdrop .ri-off-pill,
+  html[data-theme="cream"] #backdrop .ri-off-pill {
+    background: #FEF3C7 !important;
+    border: 1px solid #F59E0B !important;
+    color: #92400E !important;
+    font-weight: 800 !important;
+  }
+
 </style>
 </head>
 <body>
@@ -3664,7 +3742,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.5</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.6</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -3695,7 +3773,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.5</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.6</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
