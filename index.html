@@ -5836,6 +5836,123 @@
     opacity: 0.92 !important;
   }
 
+
+  /* ===== v0.99.56 / v0.99.60: 수첩 2버튼(기록 | 채번) & 반품 채번 요청 모달 ===== */
+  .hero-btns {
+    grid-template-columns: 1.85fr 1fr !important;
+    gap: 10px !important;
+  }
+  #btnOpenChaebun {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 12px !important;
+    white-space: nowrap;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    border-radius: 14px !important;
+    border: 1px solid var(--card-border, rgba(255,255,255,0.18)) !important;
+    background: var(--surface, rgba(255,255,255,0.10)) !important;
+    color: var(--text) !important;
+    min-height: 48px;
+  }
+  .cb-note {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--sub);
+    background: var(--surface, rgba(255,255,255,0.06));
+    border: 1px solid var(--card-border, rgba(255,255,255,0.12));
+    border-radius: 12px;
+    padding: 9px 11px;
+    margin-bottom: 12px;
+  }
+  .cb-row-inline {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .cb-paste-btn {
+    flex-shrink: 0;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border, rgba(255,255,255,0.18));
+    background: var(--surface, rgba(255,255,255,0.10));
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cb-stepper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cb-step-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border, rgba(255,255,255,0.18));
+    background: var(--surface, rgba(255,255,255,0.10));
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .cb-step-val {
+    flex: 1;
+    text-align: center !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+  }
+  .cb-camp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--accent, #2563eb);
+    background: rgba(37,99,235,0.12);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+  .cb-hist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+    max-height: 170px;
+    overflow-y: auto;
+  }
+  .cb-hist-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: var(--surface, rgba(255,255,255,0.06));
+    border: 1px solid var(--card-border, rgba(255,255,255,0.12));
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .cb-hist-meta { color: var(--sub); font-size: 11px; margin-bottom: 2px; }
+  .cb-hist-del {
+    border: none;
+    background: transparent;
+    color: var(--sub);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+
 </style>
 </head>
 <body>
@@ -5846,7 +5963,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.55</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.56</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -5878,7 +5995,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.55</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.56</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -5966,6 +6083,10 @@
         <button type="button" class="hero-cta" id="quickAdd">
           <svg class="glyph" style="width:18px;height:18px" aria-hidden="true"><use href="#glyph-plus"></use></svg>
           오늘 배송 기록하기
+        </button>
+        <button type="button" class="hero-cta-sec" id="btnOpenChaebun">
+          <svg class="glyph" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          채번 요청
         </button>
         <button type="button" class="hero-cta-sec" id="btnToggleChart" aria-expanded="false">
           <svg class="glyph" style="width:17px;height:17px" aria-hidden="true"><use href="#glyph-chart-bar"></use></svg>
@@ -6217,10 +6338,14 @@
     </div>
 
     <div class="cfg-sec">
-      <div id="cfgFirstHint" style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:rgba(13,148,136,0.14);border:1px solid rgba(13,148,136,0.35);font-size:13px;font-weight:700;line-height:1.4;">환영합니다! 처음 한 번만 <b>내 이름</b>과 <b>정산 단가 방식</b>을 설정해 주세요.</div>
+      <div id="cfgFirstHint" style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:rgba(13,148,136,0.14);border:1px solid rgba(13,148,136,0.35);font-size:13px;font-weight:700;line-height:1.4;">환영합니다! 처음 한 번만 <b>내 이름</b>, <b>기사님 아이디</b>, <b>정산 단가 방식</b>을 설정해 주세요.</div>
       <div class="cfg-sec-title">내 이름 <span style="color:#f43f5e;">(필수)</span></div>
+      <div class="field" style="margin-bottom:10px;">
+        <input type="text" id="cfgName" maxlength="20" placeholder="예: 김경환">
+      </div>
+      <div class="cfg-sec-title">기사님 아이디 <span style="color:#f43f5e;">(필수 · 채번용)</span></div>
       <div class="field" style="margin-bottom:0;">
-        <input type="text" id="cfgName" maxlength="20" placeholder="예: 김경환 (비우면 기본 제목)">
+        <input type="text" id="cfgDriverId" maxlength="40" placeholder="예: bio525" autocapitalize="none" autocorrect="off" spellcheck="false">
       </div>
     </div>
 
@@ -7892,6 +8017,8 @@
 
   function openCfgSheet() {
     els.cfgName.value = getOwnerName();
+    const _cdi = document.getElementById("cfgDriverId");
+    if (_cdi) _cdi.value = localStorage.getItem("cfg_driver_id") || "";
     const pr = getPrices();
     els.cfgP1.value = pr.p1 ? pr.p1 : "";
     els.cfgP2.value = pr.p1 ? pr.p1 : "";
@@ -7943,7 +8070,16 @@
       return;
     }
     els.cfgMsg.style.color = "";
+    const _cdiEl = document.getElementById("cfgDriverId");
+    const driverIdVal = _cdiEl ? (_cdiEl.value || "").trim() : "";
+    if (!driverIdVal) {
+      els.cfgMsg.textContent = "기사님 아이디를 입력해 주세요!";
+      els.cfgMsg.style.color = "#f43f5e";
+      try { if (_cdiEl) _cdiEl.focus(); } catch (_) {}
+      return;
+    }
     localStorage.setItem("cfg_name", ownerName);
+    localStorage.setItem("cfg_driver_id", driverIdVal);
     const _fh = document.getElementById("cfgFirstHint");
     if (_fh) _fh.style.display = "none";
     localStorage.setItem("cfg_price_mode", _draftMode);
@@ -10826,6 +10962,212 @@ if ("serviceWorker" in navigator) {
   } else {
     setTimeout(moveWeatherUnderCal, 160);
   }
+})();
+</script>
+
+
+<div class="sheet-backdrop" id="chaebunBackdrop" aria-hidden="true" inert>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="chaebunTitle" style="max-height:88vh;overflow-y:auto;">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title" id="chaebunTitle">📦 반품 채번 요청</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:2px;">M진천1캠프 · 자동 채움 후 제출</div>
+      </div>
+      <button type="button" class="icon-btn" id="chaebunClose" aria-label="닫기" style="font-size:20px;line-height:1;">×</button>
+    </div>
+
+    <div class="cb-note">
+      회수한 박스 개수 내에서 요청해 주세요 (<b>이미 시스템 발급된 1개 제외</b>).<br>
+      아래 버튼을 누르면 4칸이 채워진 구글 폼이 열리며, 맨 아래 <b>[제출]</b>만 한 번 누르시면 완료됩니다.
+    </div>
+
+    <div class="cfg-sec">
+      <div class="cfg-sec-title">1. 운송장번호 <span style="color:#f43f5e;">(필수)</span></div>
+      <div class="cb-row-inline">
+        <input type="text" id="cbTrack" placeholder="어플에서 복사한 내용 붙여넣기" style="flex:1;height:44px;">
+        <button type="button" class="cb-paste-btn" id="cbPasteBtn">붙여넣기</button>
+      </div>
+      <div style="font-size:11px;color:var(--sub);margin-top:4px;">예) 운송장번호 994667647503 주문번호 29100092477318</div>
+    </div>
+
+    <div class="cfg-sec">
+      <div class="cfg-sec-title">2. 기사님 아이디 <span style="color:#f43f5e;">(필수)</span></div>
+      <input type="text" id="cbDriverId" placeholder="예: bio525" autocapitalize="none" autocorrect="off" spellcheck="false" style="width:100%;height:44px;">
+    </div>
+
+    <div class="cfg-sec">
+      <div class="cfg-sec-title">3. 채번 수량 (숫자만 · 기본 1개 제외)</div>
+      <div class="cb-stepper">
+        <button type="button" class="cb-step-btn" id="cbQtyMinus">−</button>
+        <input type="number" id="cbQty" class="cb-step-val" inputmode="numeric" min="1" value="1" style="height:44px;">
+        <button type="button" class="cb-step-btn" id="cbQtyPlus">+</button>
+      </div>
+    </div>
+
+    <div class="cfg-sec">
+      <div class="cfg-sec-title">4. 요청 캠프</div>
+      <div class="cb-camp-pill">✓ M진천1캠프</div>
+    </div>
+
+    <div id="cbMsg" style="min-height:18px;font-size:12.5px;font-weight:700;margin-bottom:8px;color:var(--sub);"></div>
+
+    <button type="button" class="btn-save" id="cbSubmitBtn" style="width:100%;margin-bottom:14px;">자동 채움으로 구글 폼 열기</button>
+
+    <div class="cfg-sec" style="margin-bottom:4px;">
+      <div class="cfg-sec-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>최근 채번 요청 기록</span>
+        <span id="cbHistCount" style="font-size:11px;color:var(--sub);">0건</span>
+      </div>
+      <div class="cb-hist-list" id="cbHistList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const FORM_BASE = "https://docs.google.com/forms/d/e/1FAIpQLSfWClj-joUKqWvlcXl4Oq-JNJzveQYA3HD4wCT90yH0jI66RA/viewform";
+  const HIST_KEY = "dt_chaebun_log_v1";
+
+  const btnOpen = document.getElementById("btnOpenChaebun");
+  const backdrop = document.getElementById("chaebunBackdrop");
+  const btnClose = document.getElementById("chaebunClose");
+  const cbTrack = document.getElementById("cbTrack");
+  const cbPasteBtn = document.getElementById("cbPasteBtn");
+  const cbDriverId = document.getElementById("cbDriverId");
+  const cbQty = document.getElementById("cbQty");
+  const cbQtyMinus = document.getElementById("cbQtyMinus");
+  const cbQtyPlus = document.getElementById("cbQtyPlus");
+  const cbMsg = document.getElementById("cbMsg");
+  const cbSubmitBtn = document.getElementById("cbSubmitBtn");
+  const cbHistList = document.getElementById("cbHistList");
+  const cbHistCount = document.getElementById("cbHistCount");
+
+  function loadHist() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+  function saveHist(arr) {
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(arr.slice(0, 20))); } catch (_) {}
+  }
+  function escapeHtml(t) {
+    return String(t || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+  function renderHist() {
+    const arr = loadHist();
+    if (cbHistCount) cbHistCount.textContent = arr.length + "건";
+    if (!cbHistList) return;
+    if (!arr.length) {
+      cbHistList.innerHTML = '<div style="font-size:12px;color:var(--sub);padding:6px 2px;">아직 요청 기록이 없어요.</div>';
+      return;
+    }
+    cbHistList.innerHTML = arr.map((it, idx) => (
+      '<div class="cb-hist-item">'
+      + '<div style="min-width:0;flex:1;">'
+      + '<div class="cb-hist-meta">' + escapeHtml(it.at) + ' · ' + escapeHtml(it.driverId) + ' · <b>' + escapeHtml(it.qty) + '개</b></div>'
+      + '<div style="word-break:break-all;font-weight:700;">' + escapeHtml(it.track) + '</div>'
+      + '</div>'
+      + '<button type="button" class="cb-hist-del" data-idx="' + idx + '" aria-label="삭제">×</button>'
+      + '</div>'
+    )).join("");
+    cbHistList.querySelectorAll(".cb-hist-del").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.getAttribute("data-idx"));
+        const cur = loadHist();
+        cur.splice(i, 1);
+        saveHist(cur);
+        renderHist();
+      });
+    });
+  }
+
+  function openSheet() {
+    if (!backdrop) return;
+    cbMsg.textContent = "";
+    cbMsg.style.color = "var(--sub)";
+    cbDriverId.value = (localStorage.getItem("cfg_driver_id") || "").trim();
+    if (!cbQty.value || Number(cbQty.value) < 1) cbQty.value = "1";
+    renderHist();
+    backdrop.removeAttribute("inert");
+    backdrop.classList.add("open");
+    backdrop.setAttribute("aria-hidden", "false");
+    setTimeout(() => { try { cbTrack.focus(); } catch (_) {} }, 160);
+  }
+  function closeSheet() {
+    if (!backdrop) return;
+    backdrop.classList.remove("open");
+    backdrop.setAttribute("aria-hidden", "true");
+    backdrop.setAttribute("inert", "");
+  }
+
+  if (btnOpen) btnOpen.addEventListener("click", openSheet);
+  if (btnClose) btnClose.addEventListener("click", closeSheet);
+  if (backdrop) backdrop.addEventListener("click", e => { if (e.target === backdrop) closeSheet(); });
+
+  if (cbQtyMinus) cbQtyMinus.addEventListener("click", () => {
+    const v = Math.max(1, (parseInt(cbQty.value, 10) || 1) - 1);
+    cbQty.value = String(v);
+  });
+  if (cbQtyPlus) cbQtyPlus.addEventListener("click", () => {
+    const v = Math.min(99, (parseInt(cbQty.value, 10) || 1) + 1);
+    cbQty.value = String(v);
+  });
+  if (cbPasteBtn) cbPasteBtn.addEventListener("click", async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        const txt = await navigator.clipboard.readText();
+        if (txt) {
+          cbTrack.value = txt.trim();
+          cbMsg.textContent = "붙여넣기 완료!";
+          cbMsg.style.color = "#10b981";
+          return;
+        }
+      }
+    } catch (_) {}
+    cbTrack.focus();
+    cbMsg.textContent = "입력 칸을 길게 눌러 붙여넣어 주세요.";
+    cbMsg.style.color = "var(--sub)";
+  });
+
+  if (cbSubmitBtn) cbSubmitBtn.addEventListener("click", () => {
+    const track = (cbTrack.value || "").trim();
+    const driverId = (cbDriverId.value || "").trim();
+    const qty = Math.max(1, parseInt(cbQty.value, 10) || 0);
+    if (!track) {
+      cbMsg.textContent = "운송장번호를 입력해 주세요!";
+      cbMsg.style.color = "#f43f5e";
+      try { cbTrack.focus(); } catch (_) {}
+      return;
+    }
+    if (!driverId) {
+      cbMsg.textContent = "기사님 아이디를 입력해 주세요! (설정에서도 저장 가능)";
+      cbMsg.style.color = "#f43f5e";
+      try { cbDriverId.focus(); } catch (_) {}
+      return;
+    }
+    localStorage.setItem("cfg_driver_id", driverId);
+    const params = new URLSearchParams({
+      "usp": "pp_url",
+      "entry.697011792": track,
+      "entry.1887682621": driverId,
+      "entry.778812706": String(qty),
+      "entry.744523999": "M진천1캠프"
+    });
+    const url = FORM_BASE + "?" + params.toString();
+
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    const at = pad(now.getMonth() + 1) + "/" + pad(now.getDate()) + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
+    const arr = loadHist();
+    arr.unshift({ at, track, driverId, qty });
+    saveHist(arr);
+    renderHist();
+
+    cbMsg.textContent = "구글 폼을 열었어요! 내용 확인 후 [제출]을 눌러 주세요.";
+    cbMsg.style.color = "#10b981";
+    window.open(url, "_blank", "noopener");
+  });
 })();
 </script>
 
