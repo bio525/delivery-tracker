@@ -5903,10 +5903,60 @@
     flex-shrink: 0;
   }
   .cb-step-val {
-    flex: 1;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: 0 !important;
     text-align: center !important;
     font-size: 18px !important;
     font-weight: 800 !important;
+    padding: 0 6px !important;
+  }
+  #chaebunBackdrop .sheet {
+    max-height: 78vh !important;
+    padding: 16px 16px 14px !important;
+    border-radius: 22px !important;
+  }
+  #chaebunBackdrop .cfg-sec {
+    margin-bottom: 10px !important;
+  }
+  #chaebunBackdrop .cfg-sec-title {
+    margin-bottom: 5px !important;
+    font-size: 12.5px !important;
+  }
+  #chaebunBackdrop input[type="text"],
+  #chaebunBackdrop input[type="number"] {
+    height: 40px !important;
+    padding: 0 11px !important;
+    border-radius: 11px !important;
+    border: 1.5px solid var(--card-border, rgba(148,163,184,0.35)) !important;
+    background: var(--surface, rgba(255,255,255,0.08)) !important;
+    color: var(--text) !important;
+    font-size: 13.5px !important;
+    box-sizing: border-box !important;
+  }
+  #chaebunBackdrop .cb-paste-btn,
+  #chaebunBackdrop .cb-step-btn {
+    height: 40px !important;
+  }
+  #chaebunBackdrop .cb-step-btn {
+    width: 42px !important;
+  }
+  #chaebunBackdrop .cb-note {
+    padding: 7px 10px !important;
+    font-size: 11.5px !important;
+    margin-bottom: 10px !important;
+    line-height: 1.38 !important;
+  }
+  #chaebunBackdrop #cbSubmitBtn {
+    min-height: 46px !important;
+    margin-bottom: 10px !important;
+    font-size: 14.5px !important;
+  }
+  #chaebunBackdrop .cb-hist-list {
+    max-height: 120px !important;
+  }
+  #chaebunBackdrop .sheet-head {
+    margin-bottom: 8px !important;
   }
   .cb-camp-pill {
     display: inline-flex;
@@ -5963,7 +6013,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.56</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.57</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -5995,7 +6045,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.56</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.57</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -10967,7 +11017,7 @@ if ("serviceWorker" in navigator) {
 
 
 <div class="sheet-backdrop" id="chaebunBackdrop" aria-hidden="true" inert>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="chaebunTitle" style="max-height:88vh;overflow-y:auto;">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="chaebunTitle" style="max-height:78vh;overflow-y:auto;">
     <div class="sheet-head">
       <div>
         <div class="sheet-title" id="chaebunTitle">📦 반품 채번 요청</div>
@@ -11092,7 +11142,7 @@ if ("serviceWorker" in navigator) {
     backdrop.removeAttribute("inert");
     backdrop.classList.add("open");
     backdrop.setAttribute("aria-hidden", "false");
-    setTimeout(() => { try { cbTrack.focus(); } catch (_) {} }, 160);
+    // 키보드 자동 올라옴 방지: 사용자가 직접 입력 칸을 누르거나 붙여넣기 버튼 탭
   }
   function closeSheet() {
     if (!backdrop) return;
