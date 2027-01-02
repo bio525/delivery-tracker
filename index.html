@@ -6003,6 +6003,22 @@
     flex-shrink: 0;
   }
 
+
+  /* ===== v0.99.58 / v0.99.62: 채번 요청 진짜 중앙 팝업 오버레이 ===== */
+  #chaebunBackdrop.backdrop {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 16px !important;
+    z-index: 950 !important;
+  }
+  #chaebunBackdrop.backdrop .sheet {
+    width: 100% !important;
+    max-width: 420px !important;
+    max-height: 80vh !important;
+    border-radius: 22px !important;
+    margin: auto !important;
+  }
+
 </style>
 </head>
 <body>
@@ -6013,7 +6029,7 @@
     <input type="password" class="gate-input" id="gateInput" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="초대 코드">
     <button type="submit" class="gate-btn">입장하기</button>
     <div class="gate-err" id="gateErr"></div>
-    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.57</span></div>
+    <div class="gate-credit">Made by Kyoung Hwan <span id="appVer" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.58</span></div>
   </form>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -6045,7 +6061,7 @@
       </button>
     </nav>
   </header>
-  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.57</span></div>
+  <div style="text-align:right;font-size:11px;font-weight:600;color:var(--quiet);margin-top:-10px;padding-right:2px;">Made by Kyoung Hwan <span id="appVerMain" style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.22);font-size:10px;font-weight:800;letter-spacing:0.02em;">v0.99.58</span></div>
 
   <div class="install-bar" id="installBar">
     <div class="install-bar-txt">홈 화면에 앱으로 설치<span class="install-bar-sub">트럭 아이콘으로 바로 열려요</span></div>
@@ -11016,7 +11032,7 @@ if ("serviceWorker" in navigator) {
 </script>
 
 
-<div class="sheet-backdrop" id="chaebunBackdrop" aria-hidden="true" inert>
+<div class="backdrop" id="chaebunBackdrop" aria-hidden="true" inert>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="chaebunTitle" style="max-height:78vh;overflow-y:auto;">
     <div class="sheet-head">
       <div>
